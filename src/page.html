@@ -184,8 +184,10 @@ section + section { border-top: 1px solid var(--rule); }
 
 /* podpora a patička */
 .support { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+:root[data-lang="en"] .support { grid-template-columns: minmax(0, 1fr); }
 .support p { color: var(--muted); margin-top: 12px; max-width: 36rem; }
-.support .gh { margin-top: 20px; }
+.support .actions { margin-top: 20px; align-items: stretch; }
+.support .actions .cta { font-size: 1.0625rem; line-height: 1.6; padding: 14px 22px; border: 1px solid var(--s1); }
 .request p { color: var(--muted); margin-top: 12px; max-width: 36rem; }
 #track-form { margin-top: 20px; max-width: 36rem; }
 #track-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -599,15 +601,18 @@ footer .logo-sm { flex-basis: 100%; }
     </div>
   </section>
 
-  <section>
+  <section id="prispevek">
     <div class="wrap support">
       <div>
         <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
         <h2><span lang="cs">Hra je zdarma</span><span lang="en">The game is free</span></h2>
-        <p><span lang="cs">Stáhni si ji a jezdi. Když tě baví a chceš podpořit další tratě a vývoj, můžeš přispět převodem na účet: stačí naskenovat QR kód v aplikaci banky, částku jde změnit. Chybu nebo nápad napiš na GitHub.</span><span lang="en">Download it and drive. If you enjoy it and want to support more tracks and development, you can chip in with a bank transfer: Czech and Slovak banking apps scan the QR code, from abroad use the IBAN below. Report bugs and ideas on GitHub.</span></p>
-        <a class="btn-line gh" href="https://github.com/ibb-jile/onroad-rc-simulator/issues"><span lang="cs">Nahlásit chybu nebo nápad</span><span lang="en">Report a bug or idea</span></a>
+        <p><span lang="cs">Stáhni si ji a jezdi. Když tě baví a chceš podpořit další tratě a vývoj, můžeš přispět přes Ko-fi (karta, Apple Pay, Google Pay) nebo převodem na účet: stačí naskenovat QR kód v aplikaci banky, částku jde změnit. Chybu nebo nápad napiš na GitHub.</span><span lang="en">Download it and drive. If you enjoy it and want to support more tracks and development, you can chip in on Ko-fi (card, Apple Pay, Google Pay). Report bugs and ideas on GitHub.</span></p>
+        <div class="actions">
+          <a class="cta" id="kofi" href="https://ko-fi.com/onroadrc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Podpořit na Ko-fi</span><span lang="en">Support on Ko-fi</span></a>
+          <a class="btn-line" href="https://github.com/ibb-jile/onroad-rc-simulator/issues"><span lang="cs">Nahlásit chybu nebo nápad</span><span lang="en">Report a bug or idea</span></a>
+        </div>
       </div>
-      <div class="donate" id="prispevek">
+      <div class="donate" lang="cs">
         <div class="amounts" role="group" aria-label="Částka / Amount">
           <button type="button" data-qr="100" aria-pressed="false">100 Kč</button>
           <button type="button" data-qr="200" aria-pressed="true">200 Kč</button>
