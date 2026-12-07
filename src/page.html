@@ -150,9 +150,12 @@ p { margin: 0; }
 .tracks-lead + .lap-group { margin-top: 28px; }
 .laps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 12px; }
 /* dlaždice jako na monitoru časomíry: název a popis nahoře, čas dole (v řadě se zarovná) */
-.lap { display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--s1); border-radius: 10px; padding: 14px 16px 12px; }
+.lap { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--s1); border-radius: 10px; padding: 10px 10px 12px; }
 .laps-out .lap { border-left-color: var(--s3); }
-.lap > div:first-child { min-width: 0; }
+/* plánek trati ze hry (TrackMap, tmavý podklad jako ve výběru trati), 4 : 3 */
+.lap-plan { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 6px; background: #23282a; }
+.lap-info { min-width: 0; padding-inline: 6px; }
+.lap-t { padding-inline: 6px; }
 .lap-name { font: 700 1.1rem/1.2 var(--font-display); }
 .lap-meta { font-size: 0.85rem; line-height: 1.35; color: var(--muted); margin-top: 3px; }
 .lap-t { margin-top: auto; font-family: var(--font-mono); font-size: 1.75rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -257,9 +260,10 @@ footer .logo-sm { flex-basis: 100%; }
   .hero { padding-bottom: 40px; }
   .cta, .actions .btn-line { width: 100%; justify-content: center; box-sizing: border-box; }
   /* úzký displej: karta tratě jako řádek, čas vpravo */
-  .lap { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 16px; }
-  .lap > div:first-child { flex: 1 1 0; }
-  .lap-t { margin-top: 0; font-size: 1.5rem; }
+  .lap { flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
+  .lap-plan { width: 84px; flex: none; border-radius: 5px; }
+  .lap-info { flex: 1 1 0; padding-inline: 0; }
+  .lap-t { margin-top: 0; padding-inline: 0; font-size: 1.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cta { transition: filter 0.15s ease; }
@@ -389,31 +393,36 @@ footer .logo-sm { flex-basis: 100%; }
       <h3 class="lap-group"><span lang="cs">V hale · koberec 26.4 × 19.8 m</span><span lang="en">Indoor · carpet 26.4 × 19.8 m</span></h3>
       <ol class="laps">
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-mrcup-1.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup round 1 track">
+            <div class="lap-info">
               <div class="lap-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></div>
             </div>
             <div class="lap-t">13.83<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-mrcup-2.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup round 2 track">
+            <div class="lap-info">
               <div class="lap-name"><span lang="cs">MRCup 2. kolo</span><span lang="en">MRCup round 2</span></div>
             </div>
             <div class="lap-t">13.45<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-mrcup-3.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup round 3 track">
+            <div class="lap-info">
               <div class="lap-name"><span lang="cs">MRCup 3. kolo</span><span lang="en">MRCup round 3</span></div>
             </div>
             <div class="lap-t">14.39<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-mrcup-2025.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup 2025 track">
+            <div class="lap-info">
               <div class="lap-name">MRCup 2025</div>
             </div>
             <div class="lap-t">14.80<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-bohumin.png" width="400" height="300" loading="lazy" alt="Plan of the Bohumín Nationals track">
+            <div class="lap-info">
               <div class="lap-name"><span lang="cs">Bohumín MČR</span><span lang="en">Bohumín Nationals</span></div>
             </div>
             <div class="lap-t">15.58<small>s</small></div>
@@ -422,63 +431,72 @@ footer .logo-sm { flex-basis: 100%; }
       <h3 class="lap-group"><span lang="cs">Venkovní dráhy · asfalt</span><span lang="en">Outdoor · asphalt</span></h3>
       <ol class="laps laps-out">
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-svitavy.png" width="400" height="300" loading="lazy" alt="Plan of the Svitavy track">
+            <div class="lap-info">
               <div class="lap-name">Svitavy</div>
               <div class="lap-meta"><span lang="cs">Česko · 46 × 62 m</span><span lang="en">Czechia · 46 × 62 m</span></div>
             </div>
             <div class="lap-t">17.99<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-blansko.png" width="400" height="300" loading="lazy" alt="Plan of the Blansko track">
+            <div class="lap-info">
               <div class="lap-name">Blansko</div>
               <div class="lap-meta"><span lang="cs">Česko · 57 × 23 m</span><span lang="en">Czechia · 57 × 23 m</span></div>
             </div>
             <div class="lap-t">12.33<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-sokolik.png" width="400" height="300" loading="lazy" alt="Plan of the Frýdek-Místek – Sokolík track">
+            <div class="lap-info">
               <div class="lap-name">Frýdek-Místek – Sokolík</div>
               <div class="lap-meta"><span lang="cs">Česko · 43.5 × 22.4 m</span><span lang="en">Czechia · 43.5 × 22.4 m</span></div>
             </div>
             <div class="lap-t">14.95<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-roeselare.png" width="400" height="300" loading="lazy" alt="Plan of the Roeselare track">
+            <div class="lap-info">
               <div class="lap-name">Roeselare</div>
               <div class="lap-meta"><span lang="cs">Belgie · 76 × 34 m</span><span lang="en">Belgium · 76 × 34 m</span></div>
             </div>
             <div class="lap-t">19.37<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-serccc.png" width="400" height="300" loading="lazy" alt="Plan of the SERCCC track">
+            <div class="lap-info">
               <div class="lap-name">SERCCC</div>
               <div class="lap-meta"><span lang="cs">Austrálie · 45 × 29 m</span><span lang="en">Australia · 45 × 29 m</span></div>
             </div>
             <div class="lap-t">19.22<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-muehlau.png" width="400" height="300" loading="lazy" alt="Plan of the Mühlau track">
+            <div class="lap-info">
               <div class="lap-name">Mühlau</div>
               <div class="lap-meta"><span lang="cs">Německo · 93 × 31 m</span><span lang="en">Germany · 93 × 31 m</span></div>
             </div>
             <div class="lap-t">19.31<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-arac.png" width="400" height="300" loading="lazy" alt="Plan of the ARAC A Coruña track">
+            <div class="lap-info">
               <div class="lap-name">ARAC A Coruña</div>
               <div class="lap-meta"><span lang="cs">Španělsko · 47 × 36 m</span><span lang="en">Spain · 47 × 36 m</span></div>
             </div>
             <div class="lap-t">15.60<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-nussdorf.png" width="400" height="300" loading="lazy" alt="Plan of the Nussdorfring track">
+            <div class="lap-info">
               <div class="lap-name">Nussdorfring</div>
               <div class="lap-meta"><span lang="cs">Rakousko · 70 × 34 m</span><span lang="en">Austria · 70 × 34 m</span></div>
             </div>
             <div class="lap-t">21.30<small>s</small></div>
           </li>
           <li class="lap">
-            <div>
+            <img class="lap-plan" src="img/plan-mendip.png" width="400" height="300" loading="lazy" alt="Plan of the Mendip track">
+            <div class="lap-info">
               <div class="lap-name">Mendip</div>
               <div class="lap-meta"><span lang="cs">Anglie · 74 × 62 m</span><span lang="en">England · 74 × 62 m</span></div>
             </div>
