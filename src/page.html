@@ -530,8 +530,9 @@ footer .logo-sm { flex-basis: 100%; }
     <div class="wrap request">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
       <h2><span lang="cs">Další dráhy na přání</span><span lang="en">More tracks on request</span></h2>
-      <p><span lang="cs">Chybí ti tvoje domácí dráha? Rád ji do hry přidám. Stačí pár fotek, na kterých je vidět celá dráha, ideálně i nákres v měřítku.</span><span lang="en">Missing your home track? I'll gladly add it to the game. A few photos showing the whole track are enough, ideally with a drawing to scale.</span></p>
-      <form id="track-form" novalidate data-state="idle">
+      <!-- Pauza v požadavcích (2026-12-07): obnovení = vrátit úvodní odstavec, odebrat hidden u formuláře a POZASTAVENO v api/track-request.js. -->
+      <p><span lang="cs">Požadavky na nové dráhy teď na chvíli nepřijímám, abych se mohl věnovat dalším vylepšením hry. Požadavky, které už dorazily, mi zůstávají. Až zase začnu nové dráhy přijímat, objeví se tady formulář.</span><span lang="en">I'm taking a short break from new track requests to work on other improvements to the game. Requests that have already arrived are kept. When I start taking new tracks again, the form will be back here.</span></p>
+      <form id="track-form" novalidate data-state="idle" hidden>
         <fieldset>
           <div class="field">
             <label for="tf-track"><span lang="cs">Název dráhy</span><span lang="en">Track name</span></label>
@@ -581,7 +582,7 @@ footer .logo-sm { flex-basis: 100%; }
           <span data-s="err-server"><span lang="cs">Na serveru se něco pokazilo. Zkus to později, nebo napiš přes GitHub.</span><span lang="en">Something went wrong on the server. Try again later, or write on GitHub.</span></span>
         </div>
       </form>
-      <p class="facts"><span lang="cs">Nebo napiš přes <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues/new">GitHub</a>.</span><span lang="en">Or write on <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues/new">GitHub</a>.</span></p>
+      <p class="facts"><span lang="cs">Chybu nebo nápad ke hře můžeš dál napsat přes <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues/new">GitHub</a>.</span><span lang="en">You can still report bugs or ideas for the game on <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues/new">GitHub</a>.</span></p>
     </div>
   </section>
 

@@ -5,6 +5,9 @@ const API = "https://api.github.com";
 const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
 const MAX_SUM = 4000000;
+// Pauza v požadavcích na dráhy (2026-12-07): formulář je na webu skrytý a funkce nic nepřijímá.
+// Obnovení: false a na webu vrátit formulář (viz komentář v src/page.html).
+const POZASTAVENO = true;
 
 function odpoved(status, data) {
   return Response.json(data, { status, headers: { "cache-control": "no-store" } });
@@ -118,6 +121,7 @@ function telo(id, p, repo, branch, pocet) {
 export default {
   async fetch(request) {
     if (request.method !== "POST") return chyba(405, "method");
+    if (POZASTAVENO) return chyba(503, "paused");
     if (!puvodOk(request.headers.get("origin"))) return chyba(403, "origin");
     if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("multipart/form-data")) return chyba(415, "type");
 
