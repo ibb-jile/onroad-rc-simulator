@@ -99,7 +99,10 @@ p { margin: 0; }
 
 /* hlavička */
 .top { padding-block: 16px; }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
+.top .wrap { display: flex; align-items: center; gap: 14px 22px; }
+.top-nav { display: flex; align-items: center; gap: 22px; margin-left: auto; }
+.top-nav a { font: 500 0.92rem/1 var(--font-body); color: var(--muted); text-decoration: none; white-space: nowrap; }
+.top-nav a:hover { color: var(--ink); }
 .lang { display: flex; border: 1px solid #4A5258; border-radius: 6px; overflow: hidden; }
 .top-right { display: flex; align-items: center; gap: 12px; }
 .support-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 0.85rem/1 var(--font-body); padding: 9px 13px; border-radius: 6px; background: var(--surface); border: 1px solid #4A5258; color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -109,13 +112,13 @@ p { margin: 0; }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
 /* úvod */
-.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); padding-block: clamp(28px, 5vw, 56px) clamp(64px, 8vw, 96px); }
-.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); padding-block: clamp(24px, 4vw, 48px) clamp(64px, 8vw, 96px); }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
 .hero-ribbon { position: absolute; left: -4%; right: -4%; bottom: clamp(20px, 2.6vw, 34px); height: clamp(10px, 1.1vw, 16px); border-radius: 999px; transform: rotate(-1.3deg); background: linear-gradient(90deg, #E8792B 0%, #D9B13B 50%, #6DB044 100%); opacity: 0.92; }
 .eyebrow { font: 600 0.8rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 18px; }
 .hero-head { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px); }
-.hero-icon { display: block; width: clamp(96px, 12vw, 150px); height: auto; aspect-ratio: 1; flex: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
-.hero h1.lockup { font-size: clamp(2.7rem, 4.6vw, 4.4rem); gap: 0.2em; }
+.hero-icon { display: block; width: clamp(80px, 8.5vw, 120px); height: auto; aspect-ratio: 1; flex: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
+.hero h1.lockup { font-size: clamp(2.4rem, 3.7vw, 3.6rem); gap: 0.2em; }
 .hero h1 .lk-row { gap: 0.2em; }
 .hero h1 .lk-row .strip { --sw: 1.73em; --sh: 0.11em; --sg: 0.06em; }
 .hero h1 .lk-sim { font-size: 0.36em; font-weight: 500; }
@@ -128,24 +131,32 @@ p { margin: 0; }
 .facts { margin-top: 16px; color: var(--muted); font-size: 0.92rem; }
 .tip { margin-top: 14px; max-width: 34rem; padding-left: 14px; border-left: 3px solid var(--s3); color: var(--ink); font-size: 0.98rem; }
 
-/* tabule časů */
-.board { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 22px 18px; font-family: var(--font-mono); }
-.board .strip { --sw: 100%; --sh: 5px; margin-bottom: 16px; }
-.board h3 { font: 600 0.78rem/1.3 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-.board table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.board td { padding: 9px 0; border-top: 1px solid var(--rule); font-size: 1rem; }
-.board td.t { text-align: right; font-size: 1.45rem; color: var(--gold); }
-.board td.t small { font-size: 0.85rem; color: var(--muted); margin-left: 2px; }
-.board .note { margin-top: 10px; font: 400 0.8rem/1.45 var(--font-body); color: var(--muted); }
-
 /* snímek s ideální stopou */
 .shot { margin: clamp(24px, 4vw, 44px) 0 0; }
 .shot video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 12px 12px 0 0; }
 .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px 12px 0 0; }
 .racing-line { height: 10px; border-radius: 0 0 12px 12px; background: linear-gradient(90deg, var(--line-go) 0 38%, var(--line-limit) 52%, var(--line-brake) 66%, var(--line-limit) 78%, var(--line-go) 90%); }
 .shot figcaption { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+/* v úvodu: video s pruhem drží jako jeden celek se stínem */
+.hero .shot { margin: 0; min-width: 0; }
+.hero .shot-frame { border-radius: 12px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+.hero .shot figcaption { margin-top: 12px; }
 .legend { display: inline-flex; gap: 14px; margin-left: 6px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* tratě a časy autopilota */
+.tracks-lead { color: var(--muted); max-width: 36rem; margin-top: 12px; }
+.lap-group { font: 600 0.78rem/1.3 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 32px 0 12px; }
+.tracks-lead + .lap-group { margin-top: 28px; }
+.laps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 12px; }
+/* dlaždice jako na monitoru časomíry: název a popis nahoře, čas dole (v řadě se zarovná) */
+.lap { display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--s1); border-radius: 10px; padding: 14px 16px 12px; }
+.laps-out .lap { border-left-color: var(--s3); }
+.lap > div:first-child { min-width: 0; }
+.lap-name { font: 700 1.1rem/1.2 var(--font-display); }
+.lap-meta { font-size: 0.85rem; line-height: 1.35; color: var(--muted); margin-top: 3px; }
+.lap-t { margin-top: auto; font-family: var(--font-mono); font-size: 1.75rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lap-t small { font-size: 0.85rem; color: var(--muted); margin-left: 2px; }
 
 section { padding-block: clamp(40px, 7vw, 80px); }
 section + section { border-top: 1px solid var(--rule); }
@@ -230,12 +241,25 @@ footer .logo-sm { flex-basis: 100%; }
 @media (max-width: 860px) {
   .hero .wrap, .install, .support { grid-template-columns: minmax(0, 1fr); }
   .features, .gallery { grid-template-columns: minmax(0, 1fr); }
-  .hero h1.lockup { font-size: clamp(2.7rem, 9vw, 4.4rem); }
+  .hero h1.lockup { font-size: clamp(2.4rem, 9vw, 3.6rem); }
+  .top-nav { display: none; }
+  .top .wrap > .top-right { margin-left: auto; }
 }
 @media (max-width: 560px) {
   .hero-ribbon { display: none; }
+  .top { padding-block: 12px; }
+  .top .wrap { flex-wrap: nowrap; gap: 10px; }
+  .top .logo { min-width: 0; gap: 10px; }
+  .top-right { gap: 8px; }
+  .support-btn { padding: 0; width: 36px; height: 36px; justify-content: center; box-sizing: border-box; }
+  .support-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lang button { padding: 11px 10px; }
   .hero { padding-bottom: 40px; }
   .cta, .actions .btn-line { width: 100%; justify-content: center; box-sizing: border-box; }
+  /* úzký displej: karta tratě jako řádek, čas vpravo */
+  .lap { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 16px; }
+  .lap > div:first-child { flex: 1 1 0; }
+  .lap-t { margin-top: 0; font-size: 1.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cta { transition: filter 0.15s ease; }
@@ -245,13 +269,19 @@ footer .logo-sm { flex-basis: 100%; }
 <header class="top">
   <div class="wrap">
     <div class="logo"><img src="img/icon-320.png" width="44" height="44" alt="Onroad RC Simulator icon: a red touring car on a racing line fading from orange through yellow to green"><div class="lockup"><span class="lk-name">Onroad RC</span><span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-sim">Simulator</span></span></div></div>
+    <nav class="top-nav" aria-label="Menu">
+      <a href="#funkce"><span lang="cs">Funkce</span><span lang="en">Features</span></a>
+      <a href="#trate"><span lang="cs">Tratě a časy</span><span lang="en">Tracks &amp; times</span></a>
+      <a href="#galerie"><span lang="cs">Galerie</span><span lang="en">Screenshots</span></a>
+      <a href="#install"><span lang="cs">Instalace</span><span lang="en">Install</span></a>
+    </nav>
     <div class="top-right">
       <a class="support-btn" href="#prispevek"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Podpoř mě</span><span lang="en">Support me</span></a>
       <div class="lang" role="group" aria-label="Jazyk / Language">
         <button type="button" id="lang-cs" data-set="cs" aria-pressed="false">CZ</button>
         <button type="button" id="lang-en" data-set="en" aria-pressed="false">EN</button>
       </div>
-  </div>
+    </div>
   </div>
 </header>
 
@@ -281,43 +311,20 @@ footer .logo-sm { flex-basis: 100%; }
         <p class="facts"><span lang="cs">Verze 0.84 · macOS 13 a novější · Mac s čipem Apple (M1 a novější) · zip 80 MB</span><span lang="en">Version 0.84 · macOS 13 or later · Mac with Apple silicon (M1 or later) · 80 MB zip</span></p>
         <p class="facts"><span lang="cs">Windows 10 a 11 (64bit) · experimentální sestavení, na PC už běží · zip 63 MB</span><span lang="en">Windows 10 and 11 (64-bit) · experimental build, confirmed running on a PC · 63 MB zip</span></p>
       </div>
-      <aside class="board" aria-label="Lap times">
-        <span class="strip" aria-hidden="true"><i></i><i></i><i></i></span>
-        <h3><span lang="cs">Autopilot · nejlepší kolo</span><span lang="en">Autopilot · best lap</span></h3>
-        <table>
-          <tr><td><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></td><td class="t">13.83<small>s</small></td></tr>
-          <tr><td><span lang="cs">Bohumín MČR</span><span lang="en">Bohumín Nationals</span></td><td class="t">15.58<small>s</small></td></tr>
-          <tr><td><span lang="cs">MRCup 2. kolo</span><span lang="en">MRCup round 2</span></td><td class="t">13.45<small>s</small></td></tr>
-          <tr><td><span lang="cs">MRCup 3. kolo</span><span lang="en">MRCup round 3</span></td><td class="t">14.39<small>s</small></td></tr>
-          <tr><td><span lang="cs">MRCup 2025</span><span lang="en">MRCup 2025</span></td><td class="t">14.80<small>s</small></td></tr>
-          <tr><td><span lang="cs">Svitavy (venkovní)</span><span lang="en">Svitavy (outdoor)</span></td><td class="t">17.99<small>s</small></td></tr>
-          <tr><td><span lang="cs">Blansko (venkovní)</span><span lang="en">Blansko (outdoor)</span></td><td class="t">12.33<small>s</small></td></tr>
-          <tr><td><span lang="cs">Frýdek-Místek – Sokolík (venkovní)</span><span lang="en">Frýdek-Místek – Sokolík (outdoor)</span></td><td class="t">14.95<small>s</small></td></tr>
-          <tr><td><span lang="cs">Roeselare (venkovní)</span><span lang="en">Roeselare (outdoor)</span></td><td class="t">19.37<small>s</small></td></tr>
-          <tr><td><span lang="cs">SERCCC (venkovní)</span><span lang="en">SERCCC (outdoor)</span></td><td class="t">19.22<small>s</small></td></tr>
-          <tr><td><span lang="cs">Mühlau (venkovní)</span><span lang="en">Mühlau (outdoor)</span></td><td class="t">19.31<small>s</small></td></tr>
-          <tr><td><span lang="cs">ARAC A Coruña (venkovní)</span><span lang="en">ARAC A Coruña (outdoor)</span></td><td class="t">15.60<small>s</small></td></tr>
-          <tr><td><span lang="cs">Nussdorfring (venkovní)</span><span lang="en">Nussdorfring (outdoor)</span></td><td class="t">21.30<small>s</small></td></tr>
-          <tr><td><span lang="cs">Mendip (venkovní)</span><span lang="en">Mendip (outdoor)</span></td><td class="t">23.61<small>s</small></td></tr>
-        </table>
-        <p class="note"><span lang="cs">Výchozí setup: motor 17.5T, převod 4.5, koberec 26.4 × 19.8 m. Dokážeš být rychlejší?</span><span lang="en">Default setup: 17.5T motor, 4.5 ratio, 26.4 × 19.8 m carpet. Can you beat it?</span></p>
-        <p class="note"><span lang="cs">Časy jsou s plnou fyzikou, s ní byly změřené.</span><span lang="en">Times are with the full physics, which is what they were measured with.</span></p>
-      </aside>
+      <figure class="shot">
+        <div class="shot-frame">
+          <video controls playsinline preload="none" poster="img/race-intro-poster.jpg" width="1280" height="720" aria-label="Video of the final's start in the hall: the camera flies over the grid of ten cars, the announcer counts down, the siren sounds and the cars pull away">
+            <source src="video/race-intro.mp4" type="video/mp4">
+            <span lang="cs">Váš prohlížeč video nepřehraje. <a href="video/race-intro.mp4">Stáhnout video (MP4)</a>.</span><span lang="en">Your browser cannot play this video. <a href="video/race-intro.mp4">Download the video (MP4)</a>.</span>
+          </video>
+          <div class="racing-line" aria-hidden="true"></div>
+        </div>
+        <figcaption><span lang="cs">Start finále: průlet kamery nad roštem, odpočet hlasatele, houkačka a rozjezd. Se zvukem.</span><span lang="en">The start of the final: a camera flight over the grid, the announcer's countdown, the siren and the cars pulling away. With sound.</span></figcaption>
+      </figure>
     </div>
   </div>
 
-  <div class="wrap">
-    <figure class="shot">
-      <video controls playsinline preload="none" poster="img/race-intro-poster.jpg" width="1280" height="720" aria-label="Video of the final's start in the hall: the camera flies over the grid of ten cars, the announcer counts down, the siren sounds and the cars pull away">
-        <source src="video/race-intro.mp4" type="video/mp4">
-        <span lang="cs">Váš prohlížeč video nepřehraje. <a href="video/race-intro.mp4">Stáhnout video (MP4)</a>.</span><span lang="en">Your browser cannot play this video. <a href="video/race-intro.mp4">Download the video (MP4)</a>.</span>
-      </video>
-      <div class="racing-line" aria-hidden="true"></div>
-      <figcaption><span lang="cs">Start finále: průlet kamery nad roštem, odpočet hlasatele, houkačka a rozjezd. Se zvukem.</span><span lang="en">The start of the final: a camera flight over the grid, the announcer's countdown, the siren and the cars pulling away. With sound.</span></figcaption>
-    </figure>
-  </div>
-
-  <section>
+  <section id="funkce">
     <div class="wrap">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
       <h2><span lang="cs">Co v něm najdeš</span><span lang="en">What's inside</span></h2>
@@ -340,7 +347,7 @@ footer .logo-sm { flex-basis: 100%; }
         </div>
         <div>
           <h3><span lang="cs">Skutečné tratě</span><span lang="en">Real tracks</span></h3>
-          <p><span lang="cs">Šest kobercových tratí <span class="unit">26.4 × 19.8 m</span> s dělicími pásy, poklicemi a terči: MRCup 1. kolo, MRCup 2. kolo, MRCup 3. kolo, MRCup 2025 a Bohumín MČR ve dvou podobách, s mantinely nebo s nízkými pásy, které jdou přejet. Časomíra měří kola na milisekundy a kolo se zkrácenou tratí nepočítá. K tomu devět venkovních asfaltových drah: Svitavy <span class="unit">46 × 62 m</span>, Blansko <span class="unit">57 × 23 m</span>, Frýdek-Místek – Sokolík <span class="unit">43.5 × 22.4 m</span>, Roeselare v Belgii <span class="unit">76 × 34 m</span>, SERCCC v Austrálii <span class="unit">45 × 29 m</span>, Mühlau v Německu <span class="unit">93 × 31 m</span>, ARAC A Coruña ve Španělsku <span class="unit">47 × 36 m</span>, Nussdorfring v Rakousku <span class="unit">70 × 34 m</span> a Mendip v Anglii <span class="unit">74 × 62 m</span>. Posledních šest drah od Roeselare vzniklo z formuláře Další dráhy na přání. Na Svitavách, ARAC, Nussdorfringu a Mendipu jde jezdit víc variant trasy, a tak je vybraná trasa vytyčená řadami puklic přes nepoužívané pruhy. Z tribuny i za autem je jasné, kudy se jede.</span><span lang="en">Six carpet tracks <span class="unit">26.4 × 19.8 m</span> with dividers, dots and apex markers: MRCup round 1, MRCup round 2, MRCup round 3, MRCup 2025 and Bohumín Nationals in two versions, with barriers or with low strips you can drive over. Lap timing to the millisecond, and a lap with a cut track does not count. Plus nine outdoor asphalt tracks: Svitavy <span class="unit">46 × 62 m</span>, Blansko <span class="unit">57 × 23 m</span>, Frýdek-Místek – Sokolík <span class="unit">43.5 × 22.4 m</span>, Roeselare in Belgium <span class="unit">76 × 34 m</span>, SERCCC in Australia <span class="unit">45 × 29 m</span>, Mühlau in Germany <span class="unit">93 × 31 m</span>, ARAC A Coruña in Spain <span class="unit">47 × 36 m</span>, Nussdorfring in Austria <span class="unit">70 × 34 m</span> and Mendip in England <span class="unit">74 × 62 m</span>. The last six, from Roeselare on, were built from the More tracks on request form. Svitavy, ARAC, Nussdorfring and Mendip can be driven in several layouts, so the chosen route is marked out by rows of dots across the unused lanes. It is clear where to drive both from the driver stand and from behind the car.</span></p>
+          <p><span lang="cs">Šest kobercových tratí <span class="unit">26.4 × 19.8 m</span> s dělicími pásy, poklicemi a terči: MRCup 1. kolo, MRCup 2. kolo, MRCup 3. kolo, MRCup 2025 a Bohumín MČR ve dvou podobách, s mantinely nebo s nízkými pásy, které jdou přejet. K tomu devět venkovních asfaltových drah z Česka, Belgie, Německa, Rakouska, Španělska, Anglie a Austrálie; šest z nich vzniklo z formuláře Další dráhy na přání. Časomíra měří kola na milisekundy a kolo se zkrácenou tratí nepočítá. Kde jde jezdit víc variant trasy, je vybraná trasa vytyčená řadami puklic přes nepoužívané pruhy, takže z tribuny i za autem je jasné, kudy se jede. <a href="#trate">Všechny tratě s časy autopilota</a>.</span><span lang="en">Six carpet tracks <span class="unit">26.4 × 19.8 m</span> with dividers, dots and apex markers: MRCup round 1, MRCup round 2, MRCup round 3, MRCup 2025 and Bohumín Nationals in two versions, with barriers or with low strips you can drive over. Plus nine outdoor asphalt tracks from Czechia, Belgium, Germany, Austria, Spain, England and Australia; six of them were built from the More tracks on request form. Lap timing to the millisecond, and a lap with a cut track does not count. Where a track can be driven in several layouts, the chosen route is marked out by rows of dots across the unused lanes, so it is clear where to drive both from the driver stand and from behind the car. <a href="#trate">All tracks with autopilot lap times</a>.</span></p>
         </div>
         <div>
           <h3><span lang="cs">Hala podle fotek</span><span lang="en">A hall from photos</span></h3>
@@ -374,7 +381,114 @@ footer .logo-sm { flex-basis: 100%; }
     </div>
   </section>
 
-  <section>
+  <section id="trate">
+    <div class="wrap">
+      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h2><span lang="cs">Tratě a časy autopilota</span><span lang="en">Tracks and autopilot lap times</span></h2>
+      <p class="tracks-lead"><span lang="cs">Nejlepší kolo autopilota na každé trati s výchozím setupem (motor 17.5T, převod 4.5). Časy jsou měřené s plnou fyzikou, zapneš ji v menu › Fyzika. Dokážeš být rychlejší?</span><span lang="en">The autopilot's best lap on each track with the default setup (17.5T motor, 4.5 ratio). The times were measured with the full physics, which you switch on in the menu › Physics. Can you beat it?</span></p>
+      <h3 class="lap-group"><span lang="cs">V hale · koberec 26.4 × 19.8 m</span><span lang="en">Indoor · carpet 26.4 × 19.8 m</span></h3>
+      <ol class="laps">
+          <li class="lap">
+            <div>
+              <div class="lap-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></div>
+            </div>
+            <div class="lap-t">13.83<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name"><span lang="cs">MRCup 2. kolo</span><span lang="en">MRCup round 2</span></div>
+            </div>
+            <div class="lap-t">13.45<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name"><span lang="cs">MRCup 3. kolo</span><span lang="en">MRCup round 3</span></div>
+            </div>
+            <div class="lap-t">14.39<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">MRCup 2025</div>
+            </div>
+            <div class="lap-t">14.80<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name"><span lang="cs">Bohumín MČR</span><span lang="en">Bohumín Nationals</span></div>
+            </div>
+            <div class="lap-t">15.58<small>s</small></div>
+          </li>
+      </ol>
+      <h3 class="lap-group"><span lang="cs">Venkovní dráhy · asfalt</span><span lang="en">Outdoor · asphalt</span></h3>
+      <ol class="laps laps-out">
+          <li class="lap">
+            <div>
+              <div class="lap-name">Svitavy</div>
+              <div class="lap-meta"><span lang="cs">Česko · 46 × 62 m</span><span lang="en">Czechia · 46 × 62 m</span></div>
+            </div>
+            <div class="lap-t">17.99<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">Blansko</div>
+              <div class="lap-meta"><span lang="cs">Česko · 57 × 23 m</span><span lang="en">Czechia · 57 × 23 m</span></div>
+            </div>
+            <div class="lap-t">12.33<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">Frýdek-Místek – Sokolík</div>
+              <div class="lap-meta"><span lang="cs">Česko · 43.5 × 22.4 m</span><span lang="en">Czechia · 43.5 × 22.4 m</span></div>
+            </div>
+            <div class="lap-t">14.95<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">Roeselare</div>
+              <div class="lap-meta"><span lang="cs">Belgie · 76 × 34 m</span><span lang="en">Belgium · 76 × 34 m</span></div>
+            </div>
+            <div class="lap-t">19.37<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">SERCCC</div>
+              <div class="lap-meta"><span lang="cs">Austrálie · 45 × 29 m</span><span lang="en">Australia · 45 × 29 m</span></div>
+            </div>
+            <div class="lap-t">19.22<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">Mühlau</div>
+              <div class="lap-meta"><span lang="cs">Německo · 93 × 31 m</span><span lang="en">Germany · 93 × 31 m</span></div>
+            </div>
+            <div class="lap-t">19.31<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">ARAC A Coruña</div>
+              <div class="lap-meta"><span lang="cs">Španělsko · 47 × 36 m</span><span lang="en">Spain · 47 × 36 m</span></div>
+            </div>
+            <div class="lap-t">15.60<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">Nussdorfring</div>
+              <div class="lap-meta"><span lang="cs">Rakousko · 70 × 34 m</span><span lang="en">Austria · 70 × 34 m</span></div>
+            </div>
+            <div class="lap-t">21.30<small>s</small></div>
+          </li>
+          <li class="lap">
+            <div>
+              <div class="lap-name">Mendip</div>
+              <div class="lap-meta"><span lang="cs">Anglie · 74 × 62 m</span><span lang="en">England · 74 × 62 m</span></div>
+            </div>
+            <div class="lap-t">23.61<small>s</small></div>
+          </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="galerie">
     <div class="wrap">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
       <h2><span lang="cs">Jak to vypadá</span><span lang="en">Screenshots</span></h2>
