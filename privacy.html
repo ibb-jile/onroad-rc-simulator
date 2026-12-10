@@ -28,14 +28,14 @@ nav { margin-bottom: 1.5rem; }
 
 <section id="en" lang="en">
 <h1>Privacy policy</h1>
-<p class="meta">Onroad RC Simulator · last updated 7 December 2026</p>
+<p class="meta">Onroad RC Simulator · last updated 10 December 2026</p>
 
 <p>Onroad RC Simulator is a free RC car simulator made by Jiří Leták, Czech Republic, who is responsible for the data
 described here. Contact: <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a>, or <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues">GitHub issues</a>.</p>
 
 <h2>The game</h2>
 <ul>
-<li>The game does not collect personal data and does not send any data about you anywhere. There is no account, no analytics, no advertising and no tracking.</li>
+<li>On its own the game does not collect personal data and does not send any data about you anywhere. There is no account, no advertising and no tracking. The only exception are the optional drive statistics described below, which stay off unless you turn them on.</li>
 <li>Everything the game saves (settings, car setups, best laps, the learned autopilot and your own car packs) stays on your computer:
 on macOS in <code>~/Library/Application Support/Onroad RC Simulator/</code>, on Windows in <code>%APPDATA%\Onroad RC Simulator\</code>.
 In the Microsoft Store version Windows keeps this data in the app's own storage and removes it when you uninstall the game;
@@ -47,7 +47,20 @@ asking for the number of the latest version. If you click “Update”, it downl
 These requests contain nothing about you or your computer beyond what every internet request carries (your IP address
 and the generic client name “OnroadRCSimulator”). The <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> applies.
 You can turn the check off in the game menu with “Check for updates”.</li>
+<li><strong>Drive statistics (version 0.97 and later, only the version downloaded from onroadrc.cz):</strong> you can turn them on in the game. See “Drive statistics (optional)” below. The Microsoft Store version never sends them.</li>
 <li>Links in the game open in your web browser.</li>
+</ul>
+
+<h2>Drive statistics (optional)</h2>
+<ul>
+<li><strong>Purpose:</strong> to learn how many people play, on which tracks and with what (system, game version, transmitter or keyboard, car setup), what to develop next, and to compare lap times on the tracks.</li>
+<li><strong>Off by default.</strong> The game asks once and the default answer is “Don't send”. Nothing is sent until you choose to. You can change your mind at any time in the game menu.</li>
+<li><strong>What is sent</strong> (in batches, in the background, never during a drive): a random installation number the game creates when you agree (32 characters, not derived from your computer) and the fingerprint of a secret key, so that only you can delete the data (the key itself is sent only when you delete it); for each drive the day it took place, game version, operating system (macOS or Windows), game language, track, track geometry number, full or simplified physics and its version, how you steered (transmitter, RC Adapter, gamepad or keyboard), driving time and distance, number of opponents, whether it was a race, number of flips and marshal interventions, motor turns, gear ratio and tire grip, your lap times, the lap times of laps where the autopilot helped, and the number of laps that did not count.</li>
+<li><strong>What is not sent:</strong> your name, e-mail address, location, any data about your hardware, or anything from your disk. We do not store IP addresses. The installation number is a pseudonymous identifier: it carries no name, but it lets us recognise the same installation over time, so it counts as personal data.</li>
+<li><strong>Legal basis:</strong> your consent. You can withdraw it at any time in the game menu (choose “Don't send”); withdrawal does not affect processing done before it. Children under 15 may turn the statistics on only with a parent's consent.</li>
+<li><strong>How long:</strong> drives are kept for 12 months. After that only monthly totals remain, without the installation number. With the installation number the server keeps the key fingerprint and the first and last day it received something; this record is deleted when nothing has arrived for 12 months.</li>
+<li><strong>Deletion:</strong> the button “Delete my data on the server” in the game menu deletes all your drives and the installation record. Or write to <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> and include your installation number (it is in <code>settings.cfg</code>, section <code>[statistiky]</code>, in the game's data folder).</li>
+<li><strong>Processors:</strong> <a href="https://vercel.com/legal/privacy-policy">Vercel</a> runs the interface (the functions run in Frankfurt). It processes your IP address when delivering the request and it may briefly appear in Vercel's operational logs; we do not store it. <a href="https://neon.com/privacy-policy">Neon</a> hosts the database (in Frankfurt). Both companies are based in the USA.</li>
 </ul>
 
 <h2>This website (onroadrc.cz)</h2>
@@ -71,7 +84,7 @@ They are used only to answer you and are deleted when they are no longer needed.
 </ul>
 
 <h2>Your rights</h2>
-<p>You can ask what data about you is kept, have it corrected or deleted, and object to its use. You can also complain to the Czech data
+<p>You can ask what data about you is kept and get a copy of it, have it corrected or deleted, and object to its use. Where processing is based on your consent (drive statistics), you can withdraw it at any time in the game menu. You can also complain to the Czech data
 protection authority, <a href="https://uoou.gov.cz/en">Úřad pro ochranu osobních údajů</a>.</p>
 
 <h2>Changes</h2>
@@ -82,14 +95,14 @@ protection authority, <a href="https://uoou.gov.cz/en">Úřad pro ochranu osobn�
 
 <section id="cs" lang="cs">
 <h1>Zásady ochrany soukromí</h1>
-<p class="meta">Onroad RC Simulator · poslední změna 7. prosince 2026</p>
+<p class="meta">Onroad RC Simulator · poslední změna 10. prosince 2026</p>
 
 <p>Onroad RC Simulator je bezplatný RC simulátor, který vytváří Jiří Leták z České republiky. Ten odpovídá za údaje popsané níže.
 Kontakt: <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> nebo <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues">GitHub issues</a>.</p>
 
 <h2>Hra</h2>
 <ul>
-<li>Hra nesbírá osobní údaje a nikam neposílá žádné údaje o tobě. Nemá účet, analytiku, reklamy ani sledování.</li>
+<li>Hra sama od sebe nesbírá osobní údaje a nikam neposílá žádné údaje o tobě. Nemá účet, reklamy ani sledování. Jedinou výjimkou jsou nepovinné statistiky jízd popsané níže, které jsou vypnuté, dokud je nezapneš.</li>
 <li>Všechno, co hra ukládá (nastavení, setupy auta, nejlepší kola, naučený autopilot a vlastní auta), zůstává v tvém počítači:
 na macOS v <code>~/Library/Application Support/Onroad RC Simulator/</code>, na Windows v <code>%APPDATA%\Onroad RC Simulator\</code>.
 Ve verzi z Microsoft Store drží Windows tato data ve vlastním úložišti aplikace a při odinstalaci hry je smaže;
@@ -101,7 +114,20 @@ poslední verze. Když klikneš na „Aktualizovat“, stáhne novou verzi z Git
 počítači kromě toho, co nese každý dotaz na internetu (IP adresa a obecný název klienta „OnroadRCSimulator“). Platí pro ně
 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">zásady ochrany soukromí GitHubu</a>.
 Kontrolu vypneš v menu hry přepínačem „Kontrolovat aktualizace“.</li>
+<li><strong>Statistiky jízd (od verze 0.97, jen verze stažená z onroadrc.cz):</strong> můžeš je ve hře zapnout. Viz „Statistiky jízd (volitelné)“ níže. Verze z Microsoft Store je nikdy neposílá.</li>
 <li>Odkazy ve hře se otevírají ve webovém prohlížeči.</li>
+</ul>
+
+<h2>Statistiky jízd (volitelné)</h2>
+<ul>
+<li><strong>Účel:</strong> zjistit, kolik lidí hraje, na kterých tratích a s čím (systém, verze hry, vysílačka nebo klávesnice, nastavení auta), co vyvíjet dál, a porovnávat časy kol na tratích.</li>
+<li><strong>Ve výchozím stavu vypnuto.</strong> Hra se zeptá jednou a výchozí odpověď je „Neposílat“. Dokud nezvolíš jinak, nic se neodesílá. Rozhodnutí můžeš kdykoli změnit v menu hry.</li>
+<li><strong>Co se posílá</strong> (v dávkách, na pozadí, nikdy během jízdy): náhodné číslo instalace, které hra vytvoří, až souhlasíš (32 znaků, nevychází z tvého počítače), a otisk tajného klíče, aby data mohl smazat jen ty (samotný klíč se pošle, jen když data mažeš); u každé jízdy den jízdy, verze hry, systém (macOS nebo Windows), jazyk hry, trať, číslo geometrie trati, plná nebo zjednodušená fyzika a její verze, čím jsi řídil (vysílačka, RC Adapter, gamepad nebo klávesnice), čas jízdy a ujetá vzdálenost, počet soupeřů, jestli šlo o závod, počet převrácení a zásahů komisaře, závity motoru, převod a přilnavost pneumatik, časy tvých kol, časy kol, kde pomáhal autopilot, a počet kol, která se nepočítala.</li>
+<li><strong>Co se neposílá:</strong> jméno, e-mail, poloha, údaje o hardwaru ani nic z tvého disku. IP adresy neukládáme. Číslo instalace je pseudonymní údaj: neobsahuje jméno, ale umožňuje poznat tutéž instalaci v čase, takže se považuje za osobní údaj.</li>
+<li><strong>Právní základ:</strong> tvůj souhlas. Můžeš ho kdykoli odvolat v menu hry (zvol „Neposílat“); odvolání nemá vliv na zpracování před ním. Mladší 15 let smějí statistiky zapnout jen se souhlasem rodiče.</li>
+<li><strong>Jak dlouho:</strong> jízdy se uchovávají 12 měsíců. Potom zůstanou jen měsíční součty bez čísla instalace. K číslu instalace si server pamatuje otisk klíče a první a poslední den, kdy od ní něco přišlo; tento záznam se smaže, když 12 měsíců nic nepřijde.</li>
+<li><strong>Smazání:</strong> tlačítko „Smazat moje data na serveru“ v menu hry smaže všechny tvoje jízdy i záznam instalace. Nebo napiš na <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> a uveď číslo instalace (je v <code>settings.cfg</code>, oddíl <code>[statistiky]</code>, ve složce s daty hry).</li>
+<li><strong>Zpracovatelé:</strong> <a href="https://vercel.com/legal/privacy-policy">Vercel</a> provozuje rozhraní (funkce běží ve Frankfurtu). Při doručení požadavku zpracuje tvoji IP adresu a ta může krátce zůstat v jeho provozních protokolech; my ji neukládáme. <a href="https://neon.com/privacy-policy">Neon</a> provozuje databázi (ve Frankfurtu). Obě firmy sídlí v USA.</li>
 </ul>
 
 <h2>Tento web (onroadrc.cz)</h2>
@@ -125,7 +151,7 @@ a smažou se, když už nejsou potřeba.</li>
 </ul>
 
 <h2>Tvoje práva</h2>
-<p>Můžeš se zeptat, jaké údaje o tobě uchováváme, nechat je opravit nebo smazat a vznést námitku proti jejich použití. Stížnost můžeš
+<p>Můžeš se zeptat, jaké údaje o tobě uchováváme, získat jejich kopii, nechat je opravit nebo smazat a vznést námitku proti jejich použití. Tam, kde zpracování stojí na tvém souhlasu (statistiky jízd), ho můžeš kdykoli odvolat v menu hry. Stížnost můžeš
 podat u <a href="https://uoou.gov.cz/">Úřadu pro ochranu osobních údajů</a>.</p>
 
 <h2>Změny</h2>
