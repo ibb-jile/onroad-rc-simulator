@@ -35,7 +35,13 @@ export function dbHost(url = process.env.DATABASE_URL) {
   }
 }
 
-// Jen pro testy: funkce (host) => adresa /sql. V produkci je vždy https://<host>/sql.
+// Adresa SQL přes HTTP jako v ovladači @neondatabase/serverless (src/shims/net/index.ts): první část hostu nahradí
+// "api." (ep-xxx-pooler.eu-central-1.aws.neon.tech → api.eu-central-1.aws.neon.tech), databázi určí hlavička.
+export function sqlEndpoint(url) {
+  return `https://${pgUrl(url).hostname.replace(/^[^.]+\./, "api.")}/sql`;
+}
+
+// Jen pro testy: funkce (host) => adresa /sql. V produkci je vždy sqlEndpoint(DATABASE_URL).
 let endpointForTests = null;
 export function setEndpointForTests(fn) {
   endpointForTests = fn;
@@ -46,7 +52,7 @@ export async function sql(query, params = [], { timeoutMs = SQL_TIMEOUT_MS } = {
   const url = process.env.DATABASE_URL;
   const host = dbHost(url);
   if (!host) throw new DbError("config");
-  const endpoint = endpointForTests ? endpointForTests(host) : `https://${host}/sql`;
+  const endpoint = endpointForTests ? endpointForTests(host) : sqlEndpoint(url);
   let res;
   try {
     res = await fetch(endpoint, {

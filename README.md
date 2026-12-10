@@ -39,7 +39,8 @@ and the Postgres error code are logged.
 ### Environment variables (Vercel)
 
 - `DATABASE_URL`: Neon connection string (set by the Neon integration). Queries go through Neon's HTTP endpoint
-  (`POST https://<host>/sql` with the `Neon-Connection-String` header) using plain `fetch`, 5 s timeout. A missing variable
+  (`POST https://api.<region host>/sql`, the first label of the database host replaced by `api` as in Neon's serverless
+  driver, with the `Neon-Connection-String` header) using plain `fetch`, 5 s timeout. A missing variable
   gives HTTP 503 `config`, an unreachable database 502 `upstream`.
 - `STATS_ADMIN_TOKEN`: token for `/api/stats/overview`.
 - `CRON_SECRET`: Vercel Cron sends it as `Authorization: Bearer <CRON_SECRET>`.

@@ -8,7 +8,7 @@ import drive from "../api/stats/drive.js";
 import del from "../api/stats/delete.js";
 import overview from "../api/stats/overview.js";
 import cleanup from "../api/stats/cleanup.js";
-import { checkBatch, checkDrive, readBody, sha256hex, sql, tokenOk, bearerOk, setEndpointForTests } from "../api/stats/_lib.js";
+import { checkBatch, checkDrive, readBody, sha256hex, sql, tokenOk, bearerOk, setEndpointForTests, sqlEndpoint } from "../api/stats/_lib.js";
 import { applySchema, splitStatements } from "../db/apply.mjs";
 import { dbMode, setupDb } from "./dbenv.mjs";
 
@@ -612,4 +612,11 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
     assert.equal((await get(cleanup, bearer("t-admin"))).status, 401);
     assert.equal((await get(cleanup)).status, 401);
   });
+});
+
+test("adresa SQL přes HTTP jako v ovladači Neonu: api.<region>, bez hesla a portu", () => {
+  assert.equal(
+    sqlEndpoint("postgresql://u:p%40ss@ep-abc-123-pooler.eu-central-1.aws.neon.tech:5432/neondb?sslmode=require"),
+    "https://api.eu-central-1.aws.neon.tech/sql",
+  );
 });

@@ -40,10 +40,11 @@ export async function setupDb() {
     } catch {}
   };
   try {
+    // přes TCP: při inicializaci běží dočasný server jen na unixovém soketu a pak se restartuje
     let ready = false;
     for (let i = 0; i < 120 && !ready; i++) {
       try {
-        execFileSync("docker", ["exec", name, "psql", "-U", "postgres", "-d", "postgres", "-Atc", "select 1"], { stdio: "ignore" });
+        execFileSync("docker", ["exec", name, "psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres", "-Atc", "select 1"], { stdio: "ignore" });
         ready = true;
       } catch {
         await new Promise((r) => setTimeout(r, 500));
