@@ -20,15 +20,16 @@ with that label were created in the last hour. Fill time is measured in the brow
 
 ## Drive statistics API
 
-Optional drive statistics sent by the game (version 0.97 and later, only the build downloaded from this site, only after
-the player agrees; no name, a random installation number). The interface is defined by the game repository
+Optional drive statistics sent by the game (the build downloaded from this site since version 0.97, the Microsoft Store
+build since version 0.98, only after the player agrees; no name, a random installation number). Each drive carries
+`source`: `web` or `store`. The interface is defined by the game repository
 (`docs/statistiky-rozhrani.md`). Functions (Node, no dependencies, no `package.json`):
 
 | Route | Method | Purpose |
 |---|---|---|
 | `/api/stats/drive` | POST | Batch of up to 20 drive summaries (JSON, at most 64 kB). |
 | `/api/stats/delete` | POST | Deletes the drives and the installation record (installation number plus secret key). |
-| `/api/stats/overview?days=30` | GET | Totals for the workshop tool, `Authorization: Bearer <STATS_ADMIN_TOKEN>`. Never returns installation numbers. |
+| `/api/stats/overview?days=30` | GET | Totals for the workshop tool, `Authorization: Bearer <STATS_ADMIN_TOKEN>`. Never returns installation numbers. Besides the totals it has lists by version, system, language, track, control, physics, class and source (`by_source`: `web`, `store`). |
 | `/api/stats/tracks?phys=&phys_ver=&class=` | GET | Public per-track summary for the game (players, players in the last 7 days, laps, km; for the given physics, version and class the number of players and 19 quantiles of players' best laps, only from 5 players and never for `open`). All three parameters are required, unknown ones give 400. Cached 5 minutes (`s-maxage=300, max-age=60`) on 200 only. No installation numbers, no token. |
 | `/api/stats/cleanup` | GET | Daily cleanup from Vercel Cron, `Authorization: Bearer <CRON_SECRET>`; always refused when the secret is not set. |
 

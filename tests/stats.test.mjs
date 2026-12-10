@@ -63,7 +63,8 @@ describe("validace jízdy", () => {
     "verze text": { version: "abc" },
     "systém": { os: "Linux" },
     "jazyk": { lang: "de" },
-    "zdroj store": { source: "store" },
+    "zdroj neznámý": { source: "steam" },
+    "zdroj velkými": { source: "Store" },
     "trať velkými": { track: "SERCCC" },
     "trať krátká": { track: "a" },
     "geo záporné": { geo: -1 },
@@ -410,6 +411,16 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
     assert.equal(last.status, 429);
   });
 
+  test("zdroj instalace: web i store se přijmou a uloží", async () => {
+    const i = inst();
+    const r = await send(i, [mkDrive({ source: "web" }), mkDrive({ source: "store" })]);
+    assert.equal(r.status, 200);
+    assert.deepEqual(
+      (await raw("select source from stats_drives where install = $1::uuid order by source", [i.install])).map((x) => x.source),
+      ["store", "web"],
+    );
+  });
+
   test("limit 400 jízd za den na instalaci", async () => {
     const i = inst();
     await send(i, [mkDrive()]);
@@ -490,7 +501,7 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
       D({ motor: 17.5, fdr: 4.45 }),                        // open
     ]);
     await send(B, [
-      D({ motor: 17.5, fdr: 6.0, os: "Windows", lang: "en", control: "keyboard", phys: "lite", version: "0.98", track: "roeselare" }), // 17.5T
+      D({ motor: 17.5, fdr: 6.0, os: "Windows", lang: "en", control: "keyboard", phys: "lite", version: "0.98", track: "roeselare", source: "store" }), // 17.5T
       D({ motor: 17.5, fdr: 4.5, grip_f: 99 }),             // open (přilnavost)
       D({ motor: 17.5, fdr: 4.5, grip_r: 101 }),            // open
     ]);
@@ -534,8 +545,10 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
     assert.equal(o.by_control.find((x) => x.key === "keyboard").drives, 1);
     assert.ok(!o.by_control.some((x) => x.key === "adapter"));
     assert.deepEqual(key(o.by_phys), { full: { p: 2, d: 6 }, lite: { p: 1, d: 1 } });
+    assert.deepEqual(key(o.by_source), { web: { p: 2, d: 6 }, store: { p: 1, d: 1 } });
+    assert.equal(o.by_source[0].key, "web");
     assert.equal(o.by_track.find((x) => x.key === "serccc").drives, 6);
-    for (const l of [o.by_version, o.by_os, o.by_lang, o.by_track, o.by_control, o.by_phys, o.by_class]) {
+    for (const l of [o.by_version, o.by_os, o.by_lang, o.by_track, o.by_control, o.by_phys, o.by_class, o.by_source]) {
       const pl = l.map((x) => x.players);
       assert.deepEqual(pl, [...pl].sort((a, b) => b - a));
     }

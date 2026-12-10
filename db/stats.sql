@@ -199,7 +199,7 @@ returns jsonb language sql stable as $$
     select ((now() at time zone 'Europe/Prague')::date - (p_days - 1)) as f, (now() at time zone 'Europe/Prague')::date as t
   ),
   d as (
-    select s.install, s.day, s.version, s.os, s.lang, s.track, s.control, s.phys, s.class,
+    select s.install, s.day, s.version, s.os, s.lang, s.source, s.track, s.control, s.phys, s.class,
            cardinality(s.laps_ms) as laps, cardinality(s.ap_laps_ms) as ap_laps, s.dur_s, s.dist_m
     from stats_drives s, rng where s.day between rng.f and rng.t
   ),
@@ -208,7 +208,7 @@ returns jsonb language sql stable as $$
            sum(d.dur_s) as dur_s, sum(d.dist_m) as dist_m
     from d cross join lateral (values
       ('version', d.version), ('os', d.os), ('lang', d.lang), ('track', d.track),
-      ('control', d.control), ('phys', d.phys), ('class', d.class)) as v(dim, k)
+      ('control', d.control), ('phys', d.phys), ('class', d.class), ('source', d.source)) as v(dim, k)
     group by v.dim, v.k
   ),
   bd as (
@@ -257,7 +257,9 @@ returns jsonb language sql stable as $$
     'by_phys', coalesce((select jsonb_agg(jsonb_build_object('key', k, 'players', players, 'drives', drives, 'laps', laps,
         'hours', round(dur_s / 3600.0, 1), 'km', round(dist_m / 1000.0, 1)) order by players desc, drives desc, k) from g where dim = 'phys'), '[]'::jsonb),
     'by_class', coalesce((select jsonb_agg(jsonb_build_object('key', k, 'players', players, 'drives', drives, 'laps', laps,
-        'hours', round(dur_s / 3600.0, 1), 'km', round(dist_m / 1000.0, 1)) order by players desc, drives desc, k) from g where dim = 'class'), '[]'::jsonb)
+        'hours', round(dur_s / 3600.0, 1), 'km', round(dist_m / 1000.0, 1)) order by players desc, drives desc, k) from g where dim = 'class'), '[]'::jsonb),
+    'by_source', coalesce((select jsonb_agg(jsonb_build_object('key', k, 'players', players, 'drives', drives, 'laps', laps,
+        'hours', round(dur_s / 3600.0, 1), 'km', round(dist_m / 1000.0, 1)) order by players desc, drives desc, k) from g where dim = 'source'), '[]'::jsonb)
   )
 $$;
 -- @split

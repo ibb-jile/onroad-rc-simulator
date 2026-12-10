@@ -218,7 +218,7 @@ export function checkDrive(d) {
   if (!str(d.version) || !versionOk(d.version)) return bad;
   if (d.os !== "macOS" && d.os !== "Windows") return bad;
   if (d.lang !== "cs" && d.lang !== "en") return bad;
-  if (d.source !== "web") return bad;
+  if (d.source !== "web" && d.source !== "store") return bad;
   if (!str(d.track) || !/^[a-z0-9_]{2,40}$/.test(d.track)) return bad;
   if (!isInt(d.geo, 0, 4294967295)) return bad;
   if (d.phys !== "full" && d.phys !== "lite") return bad;
