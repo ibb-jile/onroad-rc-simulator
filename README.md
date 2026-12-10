@@ -29,6 +29,7 @@ the player agrees; no name, a random installation number). The interface is defi
 | `/api/stats/drive` | POST | Batch of up to 20 drive summaries (JSON, at most 64 kB). |
 | `/api/stats/delete` | POST | Deletes the drives and the installation record (installation number plus secret key). |
 | `/api/stats/overview?days=30` | GET | Totals for the workshop tool, `Authorization: Bearer <STATS_ADMIN_TOKEN>`. Never returns installation numbers. |
+| `/api/stats/tracks?phys=&phys_ver=&class=` | GET | Public per-track summary for the game (players, players in the last 7 days, laps, km; for the given physics, version and class the number of players and 19 quantiles of players' best laps, only from 5 players and never for `open`). All three parameters are required, unknown ones give 400. Cached 5 minutes (`s-maxage=300, max-age=60`) on 200 only. No installation numbers, no token. |
 | `/api/stats/cleanup` | GET | Daily cleanup from Vercel Cron, `Authorization: Bearer <CRON_SECRET>`; always refused when the secret is not set. |
 
 Shared code is in `api/stats/_lib.js` (files starting with an underscore are not deployed as functions). Responses carry
@@ -76,6 +77,6 @@ last activity is older than 12 months. Running it again changes nothing.
 `STATS_TEST_DOCKER=1` starts `postgres:18-alpine` (must already be pulled; no volumes, removed afterwards) and a small
 server in `tests/sql-shim.mjs` that speaks the Neon `/sql` shape and runs the queries through `docker exec psql`.
 `STATS_TEST_DATABASE_URL` must be a separate test branch: the test refuses to run when it equals `DATABASE_URL` (or has the
-same host) and it deletes all statistics data in that database. `node tests/serve.mjs <port>` serves the four routes on
+same host) and it deletes all statistics data in that database. `node tests/serve.mjs <port>` serves the five routes on
 `127.0.0.1` with either database mode, for trying the game against the API (`RCSIM_STATS_URL=http://127.0.0.1:<port>/api/stats`;
 token for the overview defaults to `test-admin`, for cleanup to `test-cron`).

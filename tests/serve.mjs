@@ -8,6 +8,7 @@ import drive from "../api/stats/drive.js";
 import del from "../api/stats/delete.js";
 import overview from "../api/stats/overview.js";
 import cleanup from "../api/stats/cleanup.js";
+import tracks from "../api/stats/tracks.js";
 
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -22,7 +23,7 @@ if (!db) {
 process.env.STATS_ADMIN_TOKEN ||= "test-admin";
 process.env.CRON_SECRET ||= "test-cron";
 
-const routes = { "/api/stats/drive": drive, "/api/stats/delete": del, "/api/stats/overview": overview, "/api/stats/cleanup": cleanup };
+const routes = { "/api/stats/drive": drive, "/api/stats/delete": del, "/api/stats/overview": overview, "/api/stats/cleanup": cleanup, "/api/stats/tracks": tracks };
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${port}`);
   const h = routes[url.pathname];

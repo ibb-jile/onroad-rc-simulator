@@ -8,6 +8,7 @@ import drive from "../api/stats/drive.js";
 import del from "../api/stats/delete.js";
 import overview from "../api/stats/overview.js";
 import cleanup from "../api/stats/cleanup.js";
+import tracks from "../api/stats/tracks.js";
 import { checkBatch, checkDrive, readBody, sha256hex, sql, tokenOk, bearerOk, setEndpointForTests, sqlEndpoint } from "../api/stats/_lib.js";
 import { applySchema, splitStatements } from "../db/apply.mjs";
 import { dbMode, setupDb } from "./dbenv.mjs";
@@ -230,6 +231,25 @@ describe("handlery bez databáze", () => {
     for (const q of ["?days=0", "?days=366", "?days=abc", "?days=1.5", "?days=-1", "?days="]) {
       assert.equal((await get(overview, bearer("t-admin"), q)).status, 400, q);
     }
+  });
+  test("tracks: vadné parametry, metoda, hlavičky chyb, 503", async () => {
+    noDb();
+    const q = (qs, method = "GET") => tracks.fetch(new Request(URL0 + "tracks" + qs, { method }));
+    const okq = "?phys=lite&phys_ver=g4&class=17.5T";
+    assert.equal((await q(okq, "POST")).status, 405);
+    for (const qs of [
+      "", "?phys=lite", "?phys=lite&phys_ver=g4", "?phys=x&phys_ver=g4&class=open", "?phys=lite&phys_ver=G4&class=open",
+      "?phys=lite&phys_ver=&class=open", "?phys=lite&phys_ver=g4&class=17.5", "?phys=lite&phys_ver=g4&class=OPEN",
+      okq + "&x=1", okq + "&phys=full", "?phys=lite&phys_ver=abcdefghijklm&class=open", "?phys=lite&phys_ver=g%204&class=open",
+    ]) {
+      const r = await q(qs);
+      assert.equal(r.status, 400, qs);
+      assert.deepEqual(await r.json(), { ok: false, error: "fields" });
+      assert.equal(r.headers.get("cache-control"), "no-store");
+    }
+    const r = await q(okq);
+    assert.equal(r.status, 503);
+    assert.equal(r.headers.get("cache-control"), "no-store");
   });
   test("jen vadné jízdy v dávce: odpověď bez databáze", async () => {
     process.env.DATABASE_URL = "postgresql://u:p@x.invalid/db";
@@ -612,6 +632,125 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
     assert.equal((await get(cleanup, bearer("t-admin"))).status, 401);
     assert.equal((await get(cleanup)).status, 401);
   });
+
+  test("tracks: prázdná databáze, počty, týden, geo, hranice 5 hráčů, kvantily, open, oddělení fyziky/verze/třídy", async () => {
+    const tr = (qs) => get(tracks, {}, "?" + qs);
+    const Q = (phys, ver, cls) => `phys=${phys}&phys_ver=${ver}&class=${encodeURIComponent(cls)}`;
+    await raw("delete from stats_installs");
+    const empty = await tr(Q("full", "g4", "17.5T"));
+    assert.equal(empty.status, 200);
+    assert.equal(empty.headers.get("cache-control"), "public, s-maxage=300, max-age=60");
+    assert.deepEqual(await empty.json(), { ok: true, tracks: [] });
+
+    const acc = {}; // očekávané součty podle "trať/geo"
+    const add = (key, install, d) => {
+      const a = (acc[key] ??= { installs: new Set(), week: new Set(), laps: 0, dist: 0 });
+      a.installs.add(install);
+      if (d.age_s < 7 * 86400) a.week.add(install);
+      a.laps += d.laps_ms.length;
+      a.dist += d.dist_m;
+    };
+    const play = async (track, geo, laps, o = {}, extra = []) => {
+      const i = inst();
+      const ds = [mkDrive({ track, geo, laps_ms: laps, ap_laps_ms: [], dist_m: 2000, ...o }), ...extra.map((l) => mkDrive({ track, geo, laps_ms: l, ap_laps_ms: [], dist_m: 2000, ...o }))];
+      const r = await send(i, ds);
+      assert.equal(r.body.accepted, ds.length);
+      for (const d of ds) add(`${track}/${geo}`, i.install, d);
+      return i;
+    };
+    // serccc/1: 6 hráčů ve třídě, nejlepší kola 20000..25000, první hráč má další jízdy s horšími koly
+    const bests = [23000, 20000, 25000, 21000, 24000, 22000];
+    for (let n = 0; n < 6; n++) await play("serccc", 1, [bests[n] + 5000, bests[n]], {}, n === 0 ? [[40000], [bests[0] + 100]] : []);
+    await play("serccc", 1, [15000], { phys: "lite" });                     // jiná fyzika
+    await play("serccc", 1, []);                                            // bez kol: hráč, ale ne do kvantilů
+    await play("serccc", 1, [26000, 27000], { motor: 13.5 }, [], );          // open
+    await play("serccc", 1, [12000], { phys_ver: "g5" });                   // jiná verze fyziky
+    await play("serccc", 1, [21500], { age_s: 10 * 86400, motor: 21.5, fdr: 5 }); // 21.5T, starší než týden
+    await play("serccc", 2, [30000]);                                      // jiná geometrie téže trati
+    await play("serccc", 2, [31000]);
+    for (let n = 0; n < 4; n++) await play("roeselare", 3, [19000 + n * 100]);          // 4 hráči
+    const five = [18400, 18000, 19000, 18200, 18800];
+    for (const b of five) await play("tabor", 4, [b]);                                // přesně 5 hráčů
+
+    const ref = (arr) => {
+      const a = [...arr].sort((x, y) => x - y);
+      return Array.from({ length: 19 }, (_, k) => a[Math.floor((5 * (k + 1) * a.length + 99) / 100) - 1]);
+    };
+    const get1 = async (qs) => {
+      const r = await tr(qs);
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get("cache-control"), "public, s-maxage=300, max-age=60");
+      const j = await r.json();
+      assert.equal(j.ok, true);
+      for (const x of made) assert.ok(!JSON.stringify(j).includes(x));
+      return j.tracks;
+    };
+    const row = (list, track, geo) => list.find((t) => t.track === track && t.geo === geo);
+
+    const t = await get1(Q("full", "g4", "17.5T"));
+    assert.deepEqual(t.map((x) => [x.track, x.geo]), [["serccc", 1], ["tabor", 4], ["roeselare", 3], ["serccc", 2]]);
+    const a1 = row(t, "serccc", 1);
+    assert.equal(a1.players, acc["serccc/1"].installs.size);
+    assert.equal(a1.players, 11);
+    assert.equal(a1.players_week, acc["serccc/1"].week.size);
+    assert.equal(a1.players_week, 10);
+    assert.equal(a1.laps, acc["serccc/1"].laps);
+    assert.equal(a1.km, Math.round(acc["serccc/1"].dist / 100) / 10);
+    assert.equal(a1.class_players, 6);
+    assert.deepEqual(a1.q, ref(bests));
+    assert.equal(a1.q.length, 19);
+    assert.deepEqual(a1.q, [...a1.q].sort((x, y) => x - y));
+    const a2 = row(t, "serccc", 2);
+    assert.equal(a2.players, 2);
+    assert.equal(a2.class_players, 2);
+    assert.deepEqual(a2.q, []);
+    const rb = row(t, "roeselare", 3);
+    assert.equal(rb.players, 4);
+    assert.equal(rb.class_players, 4);
+    assert.deepEqual(rb.q, []);
+    const tb = row(t, "tabor", 4);
+    assert.equal(tb.class_players, 5);
+    assert.deepEqual(tb.q, ref(five));
+    assert.equal(tb.q[0], 18000);
+    assert.equal(tb.q[18], 19000);
+    // open: bez q, ale s počtem hráčů
+    const op = await get1(Q("full", "g4", "open"));
+    assert.equal(row(op, "serccc", 1).class_players, 1);
+    assert.ok(op.every((x) => Array.isArray(x.q) && x.q.length === 0));
+    assert.equal(row(op, "serccc", 1).players, 11);
+    // jiná třída, fyzika a verze fyziky
+    const c215 = await get1(Q("full", "g4", "21.5T"));
+    assert.equal(row(c215, "serccc", 1).class_players, 1);
+    assert.deepEqual(row(c215, "serccc", 1).q, []);
+    assert.equal(row(c215, "tabor", 4).class_players, 0);
+    const lite = await get1(Q("lite", "g4", "17.5T"));
+    assert.equal(row(lite, "serccc", 1).class_players, 1);
+    assert.equal(row(lite, "serccc", 1).players, 11);
+    const g5 = await get1(Q("full", "g5", "17.5T"));
+    assert.equal(row(g5, "serccc", 1).class_players, 1);
+    assert.equal(row(g5, "tabor", 4).class_players, 0);
+    const g9 = await get1(Q("full", "g9", "17.5T"));
+    assert.ok(g9.every((x) => x.class_players === 0 && x.q.length === 0));
+    assert.equal(g9.length, 4);
+    // pod 5 hráči nikdy q, i když je hráčů na trati víc v jiných třídách
+    assert.deepEqual(row(c215, "serccc", 1).q, []);
+  });
+
+  test("tracks: nejvýš 100 tratí", async () => {
+    await raw("delete from stats_installs");
+    const i = inst();
+    await send(i, [mkDrive()]);
+    await raw(
+      `insert into stats_drives (install, id, day, received, version, os, lang, source, track, geo, phys, phys_ver, control,
+         dur_s, dist_m, opponents, race, flips, marshals, motor, fdr, grip_f, grip_r, laps_ms, ap_laps_ms, laps_cut)
+       select $1::uuid, gen_random_uuid(), (now() at time zone 'Europe/Prague')::date, (now() at time zone 'Europe/Prague')::date,
+         '0.97', 'macOS', 'cs', 'web', 'trat' || g, g, 'full', 'g4', 'radio', 10, 10, 0, false, 0, 0, 17.5, 4.5, 100, 100, '{20000}', '{}', 0
+       from generate_series(1, 120) g`,
+      [i.install],
+    );
+    const t = (await (await get(tracks, {}, "?phys=full&phys_ver=g4&class=open")).json()).tracks;
+    assert.equal(t.length, 100);
+  });
 });
 
 test("adresa SQL přes HTTP jako v ovladači Neonu: api.<region>, bez hesla a portu", () => {
@@ -619,4 +758,5 @@ test("adresa SQL přes HTTP jako v ovladači Neonu: api.<region>, bez hesla a po
     sqlEndpoint("postgresql://u:p%40ss@ep-abc-123-pooler.eu-central-1.aws.neon.tech:5432/neondb?sslmode=require"),
     "https://api.eu-central-1.aws.neon.tech/sql",
   );
+
 });

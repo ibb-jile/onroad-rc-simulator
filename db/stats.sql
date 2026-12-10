@@ -296,3 +296,42 @@ begin
   delete from stats_counters where bucket < now() - interval '3 days';
   return jsonb_build_object('moved', v_moved, 'installs_deleted', v_inst);
 end $$;
+-- @split
+-- Veřejný souhrn tratí pro hru (GET /api/stats/tracks). players, players_week, laps, km přes všechny fyziky a třídy;
+-- class_players a q jen pro zadanou fyziku, verzi a třídu (nejlepší kolo každého hráče, 19 kvantilů po 5 %,
+-- percentile_disc počítaný celočíselně: prvek ceil(5k·n/100); q jen od 5 hráčů a nikdy pro 'open').
+create or replace function stats_tracks(p_phys text, p_phys_ver text, p_class text)
+returns jsonb language sql stable as $$
+  with
+  today as (select (now() at time zone 'Europe/Prague')::date as t),
+  a as (
+    select s.track, s.geo, count(distinct s.install) as players,
+           count(distinct s.install) filter (where s.day >= today.t - 6) as players_week,
+           sum(cardinality(s.laps_ms)) as laps, sum(s.dist_m) as dist_m
+    from stats_drives s, today group by s.track, s.geo
+  ),
+  b as (
+    select s.track, s.geo, s.install, min(l.m) as best
+    from stats_drives s
+    cross join lateral (select min(x) as m from unnest(s.laps_ms) as x) l
+    where s.phys = p_phys and s.phys_ver = p_phys_ver and s.class = p_class and l.m is not null
+    group by s.track, s.geo, s.install
+  ),
+  c as (
+    select track, geo, count(*) as cp, array_agg(best order by best) as arr from b group by track, geo
+  ),
+  z as (
+    select a.*, coalesce(c.cp, 0) as class_players,
+           case when p_class <> 'open' and c.cp >= 5
+                then array(select c.arr[(5 * k * c.cp + 99) / 100] from generate_series(1, 19) as k order by k)
+                else '{}'::integer[] end as q
+    from a left join c on c.track = a.track and c.geo = a.geo
+    order by a.players desc, a.track, a.geo
+    limit 100
+  )
+  select jsonb_build_object('tracks', coalesce(
+    (select jsonb_agg(jsonb_build_object(
+        'track', track, 'geo', geo, 'players', players, 'players_week', players_week, 'laps', laps,
+        'km', round(dist_m / 1000.0, 1), 'class_players', class_players, 'q', to_jsonb(q))
+      order by players desc, track, geo) from z), '[]'::jsonb))
+$$;
