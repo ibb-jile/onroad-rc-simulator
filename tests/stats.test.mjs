@@ -588,7 +588,7 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
     assert.equal(await countDrives(B), 1);
     assert.equal(await one("select count(*)::int from stats_installs where id = $1::uuid", [emptyOld.install]), 0);
     assert.equal(await one("select count(*)::int from stats_installs where id = $1::uuid", [emptyNew.install]), 1);
-    const m = await raw("select track, drives, laps, dist_m, dur_s, player_days from stats_monthly order by track");
+    const m = await raw("select track, drives::int, laps::int, dist_m::int, dur_s::int, player_days::int from stats_monthly order by track");
     assert.equal(m.length, 2);
     const ser = m.find((x) => x.track === "serccc");
     assert.deepEqual({ ...ser }, { track: "serccc", drives: 4, laps: 5, dist_m: 2000, dur_s: 400, player_days: 3 });
