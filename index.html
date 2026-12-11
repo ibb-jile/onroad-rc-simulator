@@ -136,6 +136,22 @@ p { margin: 0; }
 .facts { margin-top: 16px; color: var(--muted); font-size: 0.92rem; }
 .tip { margin-top: 14px; max-width: 34rem; padding-left: 14px; border-left: 3px solid var(--s3); color: var(--ink); font-size: 0.98rem; }
 
+/* pruh podpory pod úvodem a okno s panelem Ko-fi */
+.tipbar { background: var(--surface); border-bottom: 1px solid var(--rule); padding-block: 18px; }
+.tipbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.tipbar p { flex: 1 1 20rem; margin: 0; }
+.tipbar p strong { font-weight: 700; }
+.tipbar .tip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.tipbar .cta { font-size: 1rem; padding: 13px 20px; }
+.tipbar .tip-actions > a:not(.cta) { color: var(--ink); font-size: 0.95rem; }
+#kofi-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid #4A5258; border-radius: 14px; background: #f9f9f9; color: #14181B; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+#kofi-dialog::backdrop { background: rgba(10, 13, 15, 0.72); }
+#kofi-dialog .kd-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; background: #14181B; color: #F4F2EC; font-size: 0.9rem; }
+#kofi-dialog .kd-bar a { color: inherit; }
+#kofi-dialog .kd-close { flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: 400 1.5rem/1 var(--font-body); cursor: pointer; }
+#kofi-dialog .kd-close:hover { background: #2E363C; }
+#kofi-dialog iframe { display: block; width: 100%; height: min(712px, calc(100dvh - 24px - 52px)); border: 0; background: #f9f9f9; }
+
 /* snímek s ideální stopou */
 .shot { margin: clamp(24px, 4vw, 44px) 0 0; }
 .shot video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 12px 12px 0 0; }
@@ -264,6 +280,7 @@ footer .logo-sm { flex-basis: 100%; }
   .lang button { padding: 11px 10px; }
   .hero { padding-bottom: 40px; }
   .cta, .actions .btn-line { width: 100%; justify-content: center; box-sizing: border-box; }
+  .tipbar .tip-actions { width: 100%; }
   /* úzký displej: karta tratě jako řádek, čas vpravo */
   .lap { flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
   .lap-plan { width: 84px; flex: none; border-radius: 5px; }
@@ -286,7 +303,7 @@ footer .logo-sm { flex-basis: 100%; }
       <a href="#install"><span lang="cs">Instalace</span><span lang="en">Install</span></a>
     </nav>
     <div class="top-right">
-      <a class="support-btn" href="#prispevek"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Podpoř mě</span><span lang="en">Support me</span></a>
+      <a class="support-btn" href="https://ko-fi.com/onroadrc" data-kofi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Pošli stovku</span><span lang="en">Chip in</span></a>
       <div class="lang" role="group" aria-label="Jazyk / Language">
         <button type="button" id="lang-cs" data-set="cs" aria-pressed="false">CZ</button>
         <button type="button" id="lang-en" data-set="en" aria-pressed="false">EN</button>
@@ -331,6 +348,16 @@ footer .logo-sm { flex-basis: 100%; }
         </div>
         <figcaption><span lang="cs">Start finále: průlet kamery nad roštem, odpočet hlasatele, houkačka a rozjezd. Se zvukem.</span><span lang="en">The start of the final: a camera flight over the grid, the announcer's countdown, the siren and the cars pulling away. With sound.</span></figcaption>
       </figure>
+    </div>
+  </div>
+
+  <div class="tipbar" id="podpora">
+    <div class="wrap">
+      <p><span lang="cs"><strong>Hra je zdarma a bez reklam.</strong> Baví tě? Pošli stovku na další vývoj.</span><span lang="en"><strong>The game is free and has no ads.</strong> Enjoying it? Chip in for further development.</span></p>
+      <div class="tip-actions">
+        <a class="cta" href="https://ko-fi.com/onroadrc" data-kofi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Pošli stovku</span><span lang="en">Chip in on Ko-fi</span></a>
+        <a href="#prispevek" lang="cs">nebo QR platbou z banky</a>
+      </div>
     </div>
   </div>
 
@@ -775,7 +802,7 @@ footer .logo-sm { flex-basis: 100%; }
         <h2><span lang="cs">Hra je zdarma</span><span lang="en">The game is free</span></h2>
         <p><span lang="cs">Stáhni si ji a jezdi. Když tě baví a chceš podpořit další tratě a vývoj, můžeš přispět přes Ko-fi (karta, Apple Pay, Google Pay) nebo převodem na účet: stačí naskenovat QR kód v aplikaci banky, částku jde změnit. Chybu nebo nápad napiš na GitHub.</span><span lang="en">Download it and drive. If you enjoy it and want to support more tracks and development, you can chip in on Ko-fi (card, Apple Pay, Google Pay). Report bugs and ideas on GitHub.</span></p>
         <div class="actions">
-          <a class="cta" id="kofi" href="https://ko-fi.com/onroadrc"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Podpořit na Ko-fi</span><span lang="en">Support on Ko-fi</span></a>
+          <a class="cta" id="kofi" href="https://ko-fi.com/onroadrc" data-kofi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Podpořit na Ko-fi</span><span lang="en">Support on Ko-fi</span></a>
           <a class="btn-line" href="https://github.com/ibb-jile/onroad-rc-simulator/issues"><span lang="cs">Nahlásit chybu nebo nápad</span><span lang="en">Report a bug or idea</span></a>
         </div>
       </div>
@@ -793,11 +820,19 @@ footer .logo-sm { flex-basis: 100%; }
   </section>
 </main>
 
+<dialog id="kofi-dialog" aria-labelledby="kofi-dialog-t">
+  <div class="kd-bar">
+    <span id="kofi-dialog-t"><span lang="cs">Platbu zpracuje Ko-fi · <a href="https://ko-fi.com/onroadrc" target="_blank" rel="noopener">otevřít v novém okně</a></span><span lang="en">Payment is handled by Ko-fi · <a href="https://ko-fi.com/onroadrc" target="_blank" rel="noopener">open in a new tab</a></span></span>
+    <button type="button" class="kd-close" aria-label="Zavřít / Close">×</button>
+  </div>
+  <iframe title="Ko-fi: Onroad RC Simulator" allow="payment" data-src="https://ko-fi.com/onroadrc/?hidefeed=true&amp;widget=true&amp;embed=true&amp;preview=true"></iframe>
+</dialog>
+
 <footer class="band">
   <div class="wrap">
     <div class="logo logo-sm"><img src="img/icon-320.png" width="32" height="32" alt=""><div class="lockup"><span class="lk-name">Onroad RC</span><span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-sim">Simulator</span></span></div></div>
     <span>© 2026 Jiří Leták · Onroad RC Simulator · <a href="#prispevek"><span lang="cs">Přispět</span><span lang="en">Chip in</span></a> · <a href="privacy.html"><span lang="cs">Ochrana soukromí</span><span lang="en">Privacy</span></a></span>
-    <span><span lang="cs">Postaveno na Godot Engine a Project Chrono. Hra sama od sebe neposílá žádné údaje o tobě, jen se verze z webu při startu zeptá GitHubu na novou verzi (jde vypnout v menu). Statistiky jízd můžeš zapnout od verze 0.97 ve verzi z webu a od verze 0.98 i ve verzi z Microsoft Store (bez jména, s náhodným číslem instalace; ve výchozím stavu vypnuté, bez zapnutí se nic neposílá). Web anonymně počítá návštěvy službou Vercel Web Analytics, bez cookies třetích stran a bez sledování mezi weby.</span><span lang="en">Built with Godot Engine and Project Chrono. On its own the game sends no data about you; the web version only asks GitHub for a new version at startup (you can turn that off in the menu). You can turn on drive statistics from version 0.97 in the web version and from version 0.98 in the Microsoft Store version too (no name, with a random installation number; off by default, nothing is sent unless you turn them on). The website counts visits anonymously with Vercel Web Analytics, with no third-party cookies and no tracking across sites.</span></span>
+    <span><span lang="cs">Postaveno na Godot Engine a Project Chrono. Hra sama od sebe neposílá žádné údaje o tobě, jen se verze z webu při startu zeptá GitHubu na novou verzi (jde vypnout v menu). Statistiky jízd můžeš zapnout od verze 0.97 ve verzi z webu a od verze 0.98 i ve verzi z Microsoft Store (bez jména, s náhodným číslem instalace; ve výchozím stavu vypnuté, bez zapnutí se nic neposílá). Web anonymně počítá návštěvy službou Vercel Web Analytics, bez cookies třetích stran a bez sledování mezi weby. Platební panel Ko-fi se načte až po kliknutí na tlačítko podpory; do té doby se z Ko-fi nic nenačítá.</span><span lang="en">Built with Godot Engine and Project Chrono. On its own the game sends no data about you; the web version only asks GitHub for a new version at startup (you can turn that off in the menu). You can turn on drive statistics from version 0.97 in the web version and from version 0.98 in the Microsoft Store version too (no name, with a random installation number; off by default, nothing is sent unless you turn them on). The website counts visits anonymously with Vercel Web Analytics, with no third-party cookies and no tracking across sites. The Ko-fi payment panel loads only after you click a support button; until then nothing is loaded from Ko-fi.</span></span>
   </div>
 </footer>
 
@@ -825,6 +860,21 @@ footer .logo-sm { flex-basis: 100%; }
       document.querySelectorAll(".amounts button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
     });
   });
+  // Ko-fi: panel se načte až po kliknutí; bez <dialog> nebo na nízkém okně odkaz vede na ko-fi.com jako dřív.
+  var kd = document.getElementById("kofi-dialog");
+  if (kd && typeof kd.showModal === "function") {
+    var kf = kd.querySelector("iframe");
+    document.querySelectorAll("a[data-kofi]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || window.innerHeight < 560) return;
+        e.preventDefault();
+        if (!kf.getAttribute("src")) kf.setAttribute("src", kf.getAttribute("data-src"));
+        kd.showModal();
+      });
+    });
+    kd.querySelector(".kd-close").addEventListener("click", function () { kd.close(); });
+    kd.addEventListener("click", function (e) { if (e.target === kd) kd.close(); });
+  }
   var copy = document.getElementById("copy");
   copy.addEventListener("click", function () {
     var text = document.getElementById("xattr").textContent;
