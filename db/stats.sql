@@ -89,9 +89,190 @@ begin
   return found;
 end $$;
 -- @split
-create or replace function stats_add(p_install uuid, p_key text, p_drives jsonb)
+-- ---------- Účet (fáze 2, viz docs/statistiky-rozhrani.md ve repozitáři hry) ----------
+-- E-mail se do našich tabulek neukládá, je jen v Neon Auth (schéma neon_auth). Token zná server jen jako otisk SHA-256.
+create table if not exists accounts (
+  id uuid primary key default gen_random_uuid(),
+  auth_user uuid not null unique,
+  nick text,
+  nick_lower text unique,
+  created date not null default (now() at time zone 'Europe/Prague')::date,
+  last_seen date not null default (now() at time zone 'Europe/Prague')::date,
+  hidden boolean not null default false
+);
+-- @split
+create table if not exists account_tokens (
+  hash text primary key,
+  account uuid not null references accounts (id) on delete cascade,
+  created date not null default (now() at time zone 'Europe/Prague')::date,
+  last_used date not null default (now() at time zone 'Europe/Prague')::date,
+  expires timestamptz not null default now() + interval '12 months'
+);
+-- @split
+create index if not exists account_tokens_account_idx on account_tokens (account);
+-- @split
+alter table stats_drives add column if not exists account uuid references accounts (id) on delete cascade;
+-- @split
+create index if not exists stats_drives_account_idx on stats_drives (account) where account is not null;
+-- @split
+-- Ověří token (jeho otisk): platný vrátí číslo účtu, posune platnost na 12 měsíců a zapíše poslední použití, jinak null.
+create or replace function account_auth_id(p_hash text)
+returns uuid language plpgsql as $$
+declare
+  v_today date := (now() at time zone 'Europe/Prague')::date;
+  v_acc uuid;
+begin
+  update account_tokens set last_used = v_today, expires = now() + interval '12 months'
+   where hash = p_hash and expires > now()
+  returning account into v_acc;
+  if not found then
+    return null;
+  end if;
+  update accounts set last_seen = v_today where id = v_acc;
+  return v_acc;
+end $$;
+-- @split
+-- Limity odeslání kódu: 5 za hodinu na e-mail (jen jeho otisk) a 200 za hodinu celkem. Nejdřív e-mail, ať jedna adresa
+-- nespotřebuje celkový strop; když neprojde strop, vrátí se i započtení e-mailu.
+create or replace function account_login_limit(p_email_hash text)
 returns jsonb language plpgsql as $$
 declare
+  v_hour timestamptz := date_trunc('hour', now());
+begin
+  if not stats_bump('lm:' || p_email_hash, v_hour, 1, 5) then
+    return jsonb_build_object('error', 'busy');
+  end if;
+  if not stats_bump('login', v_hour, 1, 200) then
+    update stats_counters set n = n - 1 where kind = 'lm:' || p_email_hash and bucket = v_hour;
+    return jsonb_build_object('error', 'busy');
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+-- @split
+-- Po ověření e-mailu: založí účet (nebo najde existující podle uživatele z Neon Auth), uloží otisk nového tokenu
+-- a s p_adopt označí účtem dosavadní jízdy instalace. Špatná instalace či klíč = error key a nic se nezmění.
+-- p_install a p_key jsou při p_adopt = false ignorované (hra smí poslat prázdný řetězec).
+create or replace function account_login(p_auth_user uuid, p_token_hash text, p_install text, p_key text, p_adopt boolean)
+returns jsonb language plpgsql as $$
+declare
+  v_today date := (now() at time zone 'Europe/Prague')::date;
+  v_acc accounts%rowtype;
+  v_inst stats_installs%rowtype;
+  v_adopted integer := 0;
+begin
+  if p_adopt then
+    select * into v_inst from stats_installs where id = nullif(p_install, '')::uuid;
+    if not found or v_inst.key_hash <> p_key then
+      return jsonb_build_object('error', 'key');
+    end if;
+  end if;
+  insert into accounts as a (auth_user) values (p_auth_user)
+  on conflict (auth_user) do update set last_seen = v_today
+  returning * into v_acc;
+  insert into account_tokens (hash, account) values (p_token_hash, v_acc.id);
+  if p_adopt then
+    update stats_drives set account = v_acc.id where install = v_inst.id and account is null;
+    get diagnostics v_adopted = row_count;
+  end if;
+  return jsonb_build_object('account', jsonb_build_object('id', v_acc.id, 'nick', v_acc.nick), 'adopted', v_adopted);
+end $$;
+-- @split
+create or replace function account_me(p_hash text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid := account_auth_id(p_hash);
+  v_row accounts%rowtype;
+begin
+  if v_acc is null then
+    return jsonb_build_object('error', 'auth');
+  end if;
+  select * into v_row from accounts where id = v_acc;
+  return jsonb_build_object('account', jsonb_build_object('id', v_row.id, 'nick', v_row.nick, 'created', v_row.created));
+end $$;
+-- @split
+-- Přezdívka: p_nick a p_lower jsou už upravené (NFC, malá písmena počítá aplikace); prázdný řetězec přezdívku smaže.
+create or replace function account_profile(p_hash text, p_nick text, p_lower text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid := account_auth_id(p_hash);
+  v_row accounts%rowtype;
+begin
+  if v_acc is null then
+    return jsonb_build_object('error', 'auth');
+  end if;
+  update accounts set nick = nullif(p_nick, ''), nick_lower = nullif(p_lower, '') where id = v_acc
+  returning * into v_row;
+  return jsonb_build_object('account', jsonb_build_object('id', v_row.id, 'nick', v_row.nick));
+exception when unique_violation then
+  return jsonb_build_object('error', 'taken');
+end $$;
+-- @split
+create or replace function account_logout(p_hash text)
+returns jsonb language plpgsql as $$
+begin
+  delete from account_tokens where hash = p_hash and expires > now();
+  if not found then
+    return jsonb_build_object('error', 'auth');
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+-- @split
+-- Smaže účet, jeho tokeny, všechny jízdy označené účtem (i z jiných instalací) a uživatele v Neon Auth (když schéma je).
+create or replace function account_delete(p_hash text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid := account_auth_id(p_hash);
+  v_auth uuid;
+  v_n integer;
+begin
+  if v_acc is null then
+    return jsonb_build_object('error', 'auth');
+  end if;
+  select auth_user into v_auth from accounts where id = v_acc for update;
+  delete from stats_drives where account = v_acc;
+  get diagnostics v_n = row_count;
+  if to_regclass('neon_auth."user"') is not null then
+    execute 'delete from neon_auth."user" where id::text = $1' using v_auth::text;
+  end if;
+  delete from accounts where id = v_acc;
+  return jsonb_build_object('deleted', v_n);
+end $$;
+-- @split
+-- Kopie údajů: účet, e-mail z Neon Auth (bez schématu null) a jízdy ve tvaru z POST /api/stats/drive, místo age_s je day.
+create or replace function account_export(p_hash text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid := account_auth_id(p_hash);
+  v_row accounts%rowtype;
+  v_email text := null;
+  v_drives jsonb;
+begin
+  if v_acc is null then
+    return jsonb_build_object('error', 'auth');
+  end if;
+  select * into v_row from accounts where id = v_acc;
+  if to_regclass('neon_auth."user"') is not null then
+    execute 'select email::text from neon_auth."user" where id::text = $1' into v_email using v_row.auth_user::text;
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', replace(s.id::text, '-', ''), 'day', to_char(s.day, 'YYYY-MM-DD'), 'version', s.version, 'os', s.os,
+    'lang', s.lang, 'source', s.source, 'track', s.track, 'geo', s.geo, 'phys', s.phys, 'phys_ver', s.phys_ver,
+    'control', s.control, 'dur_s', s.dur_s, 'dist_m', s.dist_m, 'opponents', s.opponents, 'race', s.race,
+    'flips', s.flips, 'marshals', s.marshals, 'motor', s.motor, 'fdr', s.fdr, 'grip_f', s.grip_f, 'grip_r', s.grip_r,
+    'laps_ms', to_jsonb(s.laps_ms), 'ap_laps_ms', to_jsonb(s.ap_laps_ms), 'laps_cut', s.laps_cut
+  ) order by s.day, s.id), '[]'::jsonb) into v_drives
+  from stats_drives s where s.account = v_acc;
+  return jsonb_build_object(
+    'account', jsonb_build_object('id', v_row.id, 'nick', v_row.nick, 'created', v_row.created),
+    'email', to_jsonb(v_email),
+    'drives', v_drives);
+end $$;
+-- @split
+-- p_token: otisk tokenu účtu, nebo prázdný řetězec bez účtu. Neplatný token = error auth ještě před jakýmkoli zápisem.
+create or replace function stats_add(p_install uuid, p_key text, p_drives jsonb, p_token text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid := null;
   v_now timestamptz := now();
   v_today date := (now() at time zone 'Europe/Prague')::date;
   v_hour timestamptz := date_trunc('hour', now());
@@ -101,6 +282,12 @@ declare
   v_cnt integer;
   v_have integer;
 begin
+  if p_token <> '' then
+    v_acc := account_auth_id(p_token);
+    if v_acc is null then
+      return jsonb_build_object('error', 'auth');
+    end if;
+  end if;
   select * into v_inst from stats_installs where id = p_install for update;
   if not found then
     if not stats_bump('inst', v_hour, 1, 300) then
@@ -156,14 +343,14 @@ begin
 
   insert into stats_drives (install, id, day, received, version, os, lang, source, track, geo, phys, phys_ver,
     control, dur_s, dist_m, opponents, race, flips, marshals, motor, fdr, grip_f, grip_r,
-    laps_ms, ap_laps_ms, laps_cut)
+    laps_ms, ap_laps_ms, laps_cut, account)
   select p_install, d.id::uuid,
     ((v_now - make_interval(secs => d.age_s)) at time zone 'Europe/Prague')::date, v_today,
     d.version, d.os, d.lang, d.source, d.track, d.geo, d.phys, d.phys_ver,
     d.control, d.dur_s, d.dist_m, d.opponents, d.race, d.flips, d.marshals, d.motor, d.fdr, d.grip_f, d.grip_r,
     array(select jsonb_array_elements_text(d.laps_ms)::integer),
     array(select jsonb_array_elements_text(d.ap_laps_ms)::integer),
-    d.laps_cut
+    d.laps_cut, v_acc
   from jsonb_to_recordset(v_new) as d(
     id text, age_s integer, version text, os text, lang text, source text, track text, geo bigint,
     phys text, phys_ver text, control text, dur_s integer, dist_m integer, opponents smallint,
@@ -173,6 +360,10 @@ begin
   get diagnostics v_cnt = row_count;
   return jsonb_build_object('accepted', v_cnt);
 end $$;
+-- @split
+-- Starý tvar bez tokenu (jízdy bez účtu).
+create or replace function stats_add(p_install uuid, p_key text, p_drives jsonb)
+returns jsonb language sql as $$ select stats_add(p_install, p_key, p_drives, '') $$;
 -- @split
 create or replace function stats_delete(p_install uuid, p_key text)
 returns jsonb language plpgsql as $$
@@ -270,6 +461,9 @@ declare
   v_cut date := (v_today - interval '12 months')::date;
   v_moved bigint;
   v_inst integer;
+  v_tokens integer;
+  v_accounts integer;
+  v_acut date := (v_today - interval '24 months')::date;
 begin
   with old as (
     delete from stats_drives where day < v_cut
@@ -296,7 +490,19 @@ begin
   get diagnostics v_inst = row_count;
 
   delete from stats_counters where bucket < now() - interval '3 days';
-  return jsonb_build_object('moved', v_moved, 'installs_deleted', v_inst);
+  -- čítače limitů odeslání kódů (otisk e-mailu) stačí den
+  delete from stats_counters where (kind like 'lm:%' or kind = 'login') and bucket < now() - interval '1 day';
+
+  -- účty: prošlé tokeny pryč; účet 24 měsíců bez použití se smaže i s jízdami a uživatelem v Neon Auth
+  delete from account_tokens where expires < now();
+  get diagnostics v_tokens = row_count;
+  delete from stats_drives where account in (select id from accounts where last_seen < v_acut);
+  if to_regclass('neon_auth."user"') is not null then
+    execute 'delete from neon_auth."user" where id::text in (select auth_user::text from accounts where last_seen < $1)' using v_acut;
+  end if;
+  delete from accounts where last_seen < v_acut;
+  get diagnostics v_accounts = row_count;
+  return jsonb_build_object('moved', v_moved, 'installs_deleted', v_inst, 'tokens_deleted', v_tokens, 'accounts_deleted', v_accounts);
 end $$;
 -- @split
 -- Veřejný souhrn tratí pro hru (GET /api/stats/tracks). players, players_week, laps, km přes všechny fyziky a třídy;

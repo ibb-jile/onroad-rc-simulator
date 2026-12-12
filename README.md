@@ -63,6 +63,41 @@ host, never the user or password. Limits (in the database): 30 batches per hour 
 300 new installations per hour and 50 000 drives per day in total (HTTP 429 `busy`). Duplicate drive ids are skipped, so
 re-sending a batch never changes the totals. The day of a drive is the server's day in Europe/Prague minus `age_s`.
 
+### Account API (not deployed)
+
+Optional player account (phase 2), defined in the same interface document (section "Účet"). **Not deployed yet and the game
+does not call it: the privacy policy on the site has to be published before this goes live.** Email codes are verified
+by Neon Auth; our functions only use it to check the email, close its session at once and then issue their own token
+(only its SHA-256 is stored; valid 12 months from last use). The email is never stored in our tables, only in the
+`neon_auth` schema of the same database. All routes answer `cache-control: no-store`; bodies are JSON with `"v": 1`, at most
+4 kB, unknown fields give 400 `fields`.
+
+| Route | Method | Purpose |
+|---|---|---|
+| `/api/account/login/start` | POST | `{v, email, lang}`: sends a one-time code (same answer whether the account exists or not). Limits: 5 per hour per email (only a hash is counted) and 200 per hour in total (429 `busy`). |
+| `/api/account/login/verify` | POST | `{v, email, code, install?, key_hash?, adopt?}`: verifies the code, creates or finds the account, returns `{token, account}`. `adopt: true` marks the installation's earlier drives with the account (403 `key` for an unknown installation or wrong key). 403 `code` / `attempts` for a wrong or exhausted code. |
+| `/api/account/me` | GET | Account of the `Authorization: Bearer <token>` token (also extends its validity). |
+| `/api/account/profile` | POST | `{v, nick}`: nickname (3-16 characters, unique ignoring case, word filter; `null` removes it). 400 `nick_invalid`, 409 `nick_taken`. |
+| `/api/account/logout` | POST | `{v}`: this token stops working. |
+| `/api/account/delete` | POST | `{v}`: deletes the account, its tokens, every drive marked with it and the Neon Auth user. |
+| `/api/account/export` | GET | Copy of the data: account, email (from `neon_auth`, `null` when that schema does not exist) and drives. |
+
+`POST /api/stats/drive` accepts an optional `Authorization: Bearer <token>`: accepted drives are then marked with the
+account; an invalid token gives 401 `auth` and nothing is stored. Without the header nothing changes.
+
+Shared code is in `api/account/_lib.js` (email and nickname rules, token helpers, the plain-`fetch` Neon Auth client with an 8 s
+timeout). Extra environment variables on Vercel:
+
+- `NEON_AUTH_BASE_URL`: base URL of the Neon Auth branch (missing: 503 `config` on the login routes).
+- `ACCOUNT_ORIGIN`: value of the `Origin` header sent to Neon Auth (default `https://onroadrc.cz`; it must be among the trusted
+  origins of Neon Auth).
+
+Schema (in `db/stats.sql`): `accounts`, `account_tokens`, the column `stats_drives.account`, and the functions `account_*` and
+`stats_add` with a token argument (the old three-argument form remains as a wrapper). Deleting the Neon Auth user is done
+with `delete from neon_auth."user"`, skipped when that table does not exist (so the tests and `tests/serve.mjs` work without
+it). The database role must be allowed to delete from `neon_auth."user"`. The daily cleanup also removes expired tokens, old
+login-limit counters and accounts unused for 24 months (with their drives and Neon Auth user).
+
 ### Retention and cleanup
 
 Drives are kept 12 months. The daily cleanup adds older drives to `stats_monthly` (month, version, OS, track, geometry,
@@ -75,9 +110,17 @@ last activity is older than 12 months. Running it again changes nothing.
     STATS_TEST_DOCKER=1 node --test               # plus database tests on a throwaway local container
     STATS_TEST_DATABASE_URL='postgresql://…' node --test   # plus database tests on a Neon test branch
 
+The account tests (`tests/account.test.mjs`) run against a local stand-in for Neon Auth (`tests/fake-neon-auth.mjs`, an HTTP
+server on 127.0.0.1 that remembers the issued codes and attempts, checks the `Origin` header and records `sign-out` calls);
+nothing talks to a real Neon Auth, Vercel or onroadrc.cz. In Docker mode the test creates a small `neon_auth."user"` table in the
+throwaway container; against a Neon test branch it never creates or changes the `neon_auth` schema.
+
 `STATS_TEST_DOCKER=1` starts `postgres:18-alpine` (must already be pulled; no volumes, removed afterwards) and a small
 server in `tests/sql-shim.mjs` that speaks the Neon `/sql` shape and runs the queries through `docker exec psql`.
 `STATS_TEST_DATABASE_URL` must be a separate test branch: the test refuses to run when it equals `DATABASE_URL` (or has the
-same host) and it deletes all statistics data in that database. `node tests/serve.mjs <port>` serves the five routes on
+same host) and it deletes all statistics data in that database. `node tests/serve.mjs <port>` serves the five statistics routes on
 `127.0.0.1` with either database mode, for trying the game against the API (`RCSIM_STATS_URL=http://127.0.0.1:<port>/api/stats`;
-token for the overview defaults to `test-admin`, for cleanup to `test-cron`).
+token for the overview defaults to `test-admin`, for cleanup to `test-cron`). It also serves the `/api/account/*` routes; with
+`STATS_TEST_FAKE_NEON_AUTH=1` it starts the Neon Auth stand-in with the fixed code `123456` for any email and points
+`NEON_AUTH_BASE_URL` at it (without it, `NEON_AUTH_BASE_URL` from the environment is used, or the account routes answer 503
+`config`). This shortcut exists only in `tests/`, never under `api/`.
