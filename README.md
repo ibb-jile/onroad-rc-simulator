@@ -64,10 +64,11 @@ host, never the user or password. Limits (in the database): 30 batches per hour 
 300 new installations per hour and 50 000 drives per day in total (HTTP 429 `busy`). Duplicate drive ids are skipped, so
 re-sending a batch never changes the totals. The day of a drive is the server's day in Europe/Prague minus `age_s`.
 
-### Account API (not deployed)
+### Account API
 
-Optional player account (phase 2), defined in the same interface document (section "Účet"). **Not deployed yet and the game
-does not call it: the privacy policy on the site has to be published before this goes live.** Email codes are verified
+Optional player account (phase 2), defined in the same interface document (section "Účet"). Deployed on 2026-12-12 together
+with the privacy policy that describes it; released game versions do not call it yet (the game keeps it behind a switch
+that is off). Email codes are verified
 by Neon Auth; our functions only use it to check the email, close its session at once and then issue their own token
 (only its SHA-256 is stored; valid 12 months from last use). The email is never stored in our tables, only in the
 `neon_auth` schema of the same database. All routes answer `cache-control: no-store`; bodies are JSON with `"v": 1`, at most
