@@ -28,14 +28,14 @@ nav { margin-bottom: 1.5rem; }
 
 <section id="en" lang="en">
 <h1>Privacy policy</h1>
-<p class="meta">Onroad RC Simulator · last updated 10 December 2026</p>
+<p class="meta">Onroad RC Simulator · last updated 12 December 2026</p>
 
 <p>Onroad RC Simulator is a free RC car simulator made by Jiří Leták, Czech Republic, who is responsible for the data
 described here. Contact: <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a>, or <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues">GitHub issues</a>.</p>
 
 <h2>The game</h2>
 <ul>
-<li>On its own the game does not collect personal data and does not send any data about you anywhere. There is no account, no advertising and no tracking. The only exception are the optional drive statistics described below, which stay off unless you turn them on.</li>
+<li>On its own the game does not collect personal data and does not send any data about you anywhere. You do not need an account, and there is no advertising and no tracking. The only exceptions are the optional drive statistics and the optional account described below, which stay off unless you turn them on.</li>
 <li>Everything the game saves (settings, car setups, best laps, the learned autopilot and your own car packs) stays on your computer:
 on macOS in <code>~/Library/Application Support/Onroad RC Simulator/</code>, on Windows in <code>%APPDATA%\Onroad RC Simulator\</code>.
 In the Microsoft Store version Windows keeps this data in the app's own storage and removes it when you uninstall the game;
@@ -59,11 +59,25 @@ You can turn the check off in the game menu with “Check for updates”.</li>
 <li><strong>Off by default.</strong> The game asks once and the default answer is “Don't send”. Nothing is sent until you choose to. You can change your mind at any time in the game menu.</li>
 <li><strong>What is sent</strong> (in batches, in the background, when the game starts, a track loads or the game is paused in the menu): a random installation number the game creates when you agree (32 characters, not derived from your computer) and the fingerprint of a secret key, so that only you can delete the data (the key itself is sent only when you delete it); for each drive the day it took place, game version, operating system (macOS or Windows), game language, where the game was installed from (the website or the Microsoft Store), track, track geometry number, full or simplified physics and its version, how you steered (transmitter, RC Adapter, gamepad or keyboard), driving time and distance, number of opponents, whether it was a race, number of flips and marshal interventions, motor turns, gear ratio and tire grip, your lap times, the lap times of laps where the autopilot helped, and the number of laps that did not count.</li>
 <li><strong>What the game fetches:</strong> with the statistics on, the game also downloads from onroadrc.cz a summary of the tracks (how many players, laps and kilometres, and the spread of lap times). The request carries no installation number and nothing about you except the physics and car class you have chosen. Other players see only counts and the distribution of times, without names, and the distribution only once at least 5 players are included.</li>
-<li><strong>What is not sent:</strong> your name, e-mail address, location, any data about your hardware, or anything from your disk. We do not store IP addresses. The installation number is a pseudonymous identifier: it carries no name, but it lets us recognise the same installation over time, so it counts as personal data.</li>
+<li><strong>What is not sent:</strong> your location, any data about your hardware, or anything from your disk. Without an account (see “Account (optional)” below) your name and e-mail address are not sent either. We do not store IP addresses. The installation number is a pseudonymous identifier: it carries no name, but it lets us recognise the same installation over time, so it counts as personal data.</li>
 <li><strong>Legal basis:</strong> your consent. You can withdraw it at any time in the game menu (choose “Don't send”); withdrawal does not affect processing done before it. Children under 15 may turn the statistics on only with a parent's consent.</li>
 <li><strong>How long:</strong> drives are kept for 12 months. After that only monthly totals remain, without the installation number. With the installation number the server keeps the key fingerprint and the first and last day it received something; this record is deleted when nothing has arrived for 12 months.</li>
 <li><strong>Deletion:</strong> the button “Delete my data on the server” in the game menu deletes all your drives and the installation record. Use it before you uninstall the game or delete its data folder: the installation number and the secret key are stored only there, so once they are gone the button no longer works and the data on the server is deleted only after 12 months (see above). Or write to <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> and include your installation number (it is in <code>settings.cfg</code>, section <code>[statistiky]</code>, in the game's data folder).</li>
 <li><strong>Processors:</strong> <a href="https://vercel.com/legal/privacy-policy">Vercel</a> runs the interface (the functions run in Frankfurt). It processes your IP address when delivering the request and it may briefly appear in Vercel's operational logs; we do not store it. <a href="https://neon.com/privacy-policy">Neon</a> hosts the database (in Frankfurt). Both companies are based in the USA.</li>
+</ul>
+
+<h2>Account (optional)</h2>
+<ul>
+<li><strong>What it is:</strong> in versions of the game that offer it, you can sign in with your e-mail address in the “Profile” dialog. Your drives and best lap times are then kept under your account and under a nickname you choose. The game works the same without an account.</li>
+<li><strong>Signing in:</strong> the game sends your e-mail address to onroadrc.cz and a one-time code arrives by e-mail. There is no password. When you sign in, you choose whether the drives already sent from this computer are added to the account.</li>
+<li><strong>What is stored on the server:</strong> your e-mail address (only to sign you in; it is not shown to anyone and nothing is sent to it except the sign-in codes you ask for), your nickname if you set one, the days the account was created and last used, and the drives sent while you are signed in. These drives have the same contents as under “Drive statistics” and are marked with your account.</li>
+<li><strong>What is stored on your computer:</strong> a sign-in token, your account number and a copy of your nickname in <code>settings.cfg</code>, section <code>[ucet]</code>. The server keeps only a fingerprint of the token. Your e-mail address is not saved on your computer.</li>
+<li><strong>What is public:</strong> your nickname and your best lap times can be shown to other players in the game and on this website. Your e-mail address, your installation number and your individual drives are not public. The author can hide or rename an offensive nickname.</li>
+<li><strong>Account and installation number:</strong> while you are signed in, your drives carry both the installation number and the account, so the two are linked. When you sign out, and when you sign in without adding your earlier drives, the game creates a new installation number, so that drives sent without an account cannot be linked to the account.</li>
+<li><strong>Legal basis:</strong> your consent, given by signing in. You can withdraw it at any time by signing out (nothing more is sent under the account) or by deleting the account; withdrawal does not affect processing done before it. Children under 15 may create an account only with a parent's consent.</li>
+<li><strong>How long:</strong> the account is kept until you delete it. An account that has not been used for 24 months is deleted together with its drives. Drives under the account are kept for 12 months like other drives; after that only monthly totals remain, without the account and the installation number. A sign-in stops being valid 12 months after it was last used.</li>
+<li><strong>Deletion and a copy of your data:</strong> “Delete account” in the “Profile” dialog deletes the account, your e-mail address, your nickname and all drives under the account, including those sent from other computers. “Download my data” saves a copy of everything kept under the account to a file on your computer. If you cannot sign in any more, write to <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> from the e-mail address of the account.</li>
+<li><strong>Processors:</strong> Vercel and Neon, as described under “Drive statistics”. Your e-mail address and the sign-in codes are handled by Neon Auth, a part of the Neon service running on the same database in Frankfurt, which also sends the e-mail with the code.</li>
 </ul>
 
 <h2>This website (onroadrc.cz)</h2>
@@ -88,7 +102,7 @@ They are used only to answer you and are deleted when they are no longer needed.
 </ul>
 
 <h2>Your rights</h2>
-<p>You can ask what data about you is kept and get a copy of it, have it corrected or deleted, and object to its use. Where processing is based on your consent (drive statistics), you can withdraw it at any time in the game menu. You can also complain to the Czech data
+<p>You can ask what data about you is kept and get a copy of it, have it corrected or deleted, and object to its use. Where processing is based on your consent (drive statistics and the account), you can withdraw it at any time in the game. You can also complain to the Czech data
 protection authority, <a href="https://uoou.gov.cz/en">Úřad pro ochranu osobních údajů</a>.</p>
 
 <h2>Changes</h2>
@@ -99,14 +113,14 @@ protection authority, <a href="https://uoou.gov.cz/en">Úřad pro ochranu osobn�
 
 <section id="cs" lang="cs">
 <h1>Zásady ochrany soukromí</h1>
-<p class="meta">Onroad RC Simulator · poslední změna 10. prosince 2026</p>
+<p class="meta">Onroad RC Simulator · poslední změna 12. prosince 2026</p>
 
 <p>Onroad RC Simulator je bezplatný RC simulátor, který vytváří Jiří Leták z České republiky. Ten odpovídá za údaje popsané níže.
 Kontakt: <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> nebo <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues">GitHub issues</a>.</p>
 
 <h2>Hra</h2>
 <ul>
-<li>Hra sama od sebe nesbírá osobní údaje a nikam neposílá žádné údaje o tobě. Nemá účet, reklamy ani sledování. Jedinou výjimkou jsou nepovinné statistiky jízd popsané níže, které jsou vypnuté, dokud je nezapneš.</li>
+<li>Hra sama od sebe nesbírá osobní údaje a nikam neposílá žádné údaje o tobě. Účet k ní nepotřebuješ, nemá reklamy ani sledování. Jedinou výjimkou jsou nepovinné statistiky jízd a nepovinný účet popsané níže, které jsou vypnuté, dokud je nezapneš.</li>
 <li>Všechno, co hra ukládá (nastavení, setupy auta, nejlepší kola, naučený autopilot a vlastní auta), zůstává v tvém počítači:
 na macOS v <code>~/Library/Application Support/Onroad RC Simulator/</code>, na Windows v <code>%APPDATA%\Onroad RC Simulator\</code>.
 Ve verzi z Microsoft Store drží Windows tato data ve vlastním úložišti aplikace a při odinstalaci hry je smaže;
@@ -130,11 +144,25 @@ Kontrolu vypneš v menu hry přepínačem „Kontrolovat aktualizace“.</li>
 <li><strong>Ve výchozím stavu vypnuto.</strong> Hra se zeptá jednou a výchozí odpověď je „Neposílat“. Dokud nezvolíš jinak, nic se neodesílá. Rozhodnutí můžeš kdykoli změnit v menu hry.</li>
 <li><strong>Co se posílá</strong> (v dávkách, na pozadí, po startu hry, po načtení trati nebo při pauze v menu): náhodné číslo instalace, které hra vytvoří, až souhlasíš (32 znaků, nevychází z tvého počítače), a otisk tajného klíče, aby data mohl smazat jen ty (samotný klíč se pošle, jen když data mažeš); u každé jízdy den jízdy, verze hry, systém (macOS nebo Windows), jazyk hry, odkud je hra nainstalovaná (z webu, nebo z Microsoft Store), trať, číslo geometrie trati, plná nebo zjednodušená fyzika a její verze, čím jsi řídil (vysílačka, RC Adapter, gamepad nebo klávesnice), čas jízdy a ujetá vzdálenost, počet soupeřů, jestli šlo o závod, počet převrácení a zásahů komisaře, závity motoru, převod a přilnavost pneumatik, časy tvých kol, časy kol, kde pomáhal autopilot, a počet kol, která se nepočítala.</li>
 <li><strong>Co si hra stahuje:</strong> se zapnutými statistikami hra z onroadrc.cz stahuje také souhrn tratí (kolik hráčů, kol a kilometrů a rozložení časů kol). Dotaz nenese číslo instalace ani nic o tobě kromě zvolené fyziky a třídy auta. Ostatní hráči vidí jen počty a rozložení časů bez jmen, rozložení až od 5 hráčů.</li>
-<li><strong>Co se neposílá:</strong> jméno, e-mail, poloha, údaje o hardwaru ani nic z tvého disku. IP adresy neukládáme. Číslo instalace je pseudonymní údaj: neobsahuje jméno, ale umožňuje poznat tutéž instalaci v čase, takže se považuje za osobní údaj.</li>
+<li><strong>Co se neposílá:</strong> poloha, údaje o hardwaru ani nic z tvého disku. Bez účtu (viz „Účet (volitelný)“ níže) se neposílá ani jméno a e-mail. IP adresy neukládáme. Číslo instalace je pseudonymní údaj: neobsahuje jméno, ale umožňuje poznat tutéž instalaci v čase, takže se považuje za osobní údaj.</li>
 <li><strong>Právní základ:</strong> tvůj souhlas. Můžeš ho kdykoli odvolat v menu hry (zvol „Neposílat“); odvolání nemá vliv na zpracování před ním. Mladší 15 let smějí statistiky zapnout jen se souhlasem rodiče.</li>
 <li><strong>Jak dlouho:</strong> jízdy se uchovávají 12 měsíců. Potom zůstanou jen měsíční součty bez čísla instalace. K číslu instalace si server pamatuje otisk klíče a první a poslední den, kdy od ní něco přišlo; tento záznam se smaže, když 12 měsíců nic nepřijde.</li>
 <li><strong>Smazání:</strong> tlačítko „Smazat moje data na serveru“ v menu hry smaže všechny tvoje jízdy i záznam instalace. Použij ho dřív, než hru odinstaluješ nebo smažeš složku s jejími daty: číslo instalace a tajný klíč jsou uložené jen tam, takže po jejich zmizení tlačítko už nejde použít a data na serveru se smažou až po 12 měsících (viz výše). Nebo napiš na <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> a uveď číslo instalace (je v <code>settings.cfg</code>, oddíl <code>[statistiky]</code>, ve složce s daty hry).</li>
 <li><strong>Zpracovatelé:</strong> <a href="https://vercel.com/legal/privacy-policy">Vercel</a> provozuje rozhraní (funkce běží ve Frankfurtu). Při doručení požadavku zpracuje tvoji IP adresu a ta může krátce zůstat v jeho provozních protokolech; my ji neukládáme. <a href="https://neon.com/privacy-policy">Neon</a> provozuje databázi (ve Frankfurtu). Obě firmy sídlí v USA.</li>
+</ul>
+
+<h2>Účet (volitelný)</h2>
+<ul>
+<li><strong>Co to je:</strong> ve verzích hry, které to nabízejí, se můžeš v dialogu „Profil“ přihlásit e-mailem. Tvoje jízdy a nejlepší časy kol se pak vedou pod tvým účtem a pod přezdívkou, kterou si zvolíš. Bez účtu hra funguje stejně.</li>
+<li><strong>Přihlášení:</strong> hra pošle tvůj e-mail na onroadrc.cz a na něj ti přijde jednorázový kód. Heslo není. Při přihlášení si zvolíš, jestli se k účtu přidají i jízdy, které tento počítač odeslal dřív.</li>
+<li><strong>Co je uložené na serveru:</strong> tvůj e-mail (jen pro přihlášení; nikomu se neukazuje a nic na něj neposíláme kromě přihlašovacích kódů, o které požádáš), přezdívka, pokud si ji nastavíš, den založení a posledního použití účtu a jízdy odeslané v době, kdy jsi přihlášený. Tyto jízdy mají stejný obsah jako v části „Statistiky jízd“ a jsou označené tvým účtem.</li>
+<li><strong>Co je uložené v tvém počítači:</strong> přihlašovací token, číslo účtu a kopie přezdívky v souboru <code>settings.cfg</code>, oddíl <code>[ucet]</code>. Server zná jen otisk tokenu. E-mail se v tvém počítači neukládá.</li>
+<li><strong>Co je veřejné:</strong> přezdívku a tvoje nejlepší časy kol mohou vidět ostatní hráči ve hře a na tomto webu. E-mail, číslo instalace ani jednotlivé jízdy veřejné nejsou. Nevhodnou přezdívku může autor skrýt nebo přejmenovat.</li>
+<li><strong>Účet a číslo instalace:</strong> dokud jsi přihlášený, nesou tvoje jízdy číslo instalace i účet, takže jsou spolu spojené. Při odhlášení a při přihlášení bez přidání dřívějších jízd hra vytvoří nové číslo instalace, aby jízdy odeslané bez účtu nešlo s účtem spojit.</li>
+<li><strong>Právní základ:</strong> tvůj souhlas, který dáváš přihlášením. Můžeš ho kdykoli odvolat odhlášením (pod účtem se dál nic neposílá) nebo smazáním účtu; odvolání nemá vliv na zpracování před ním. Mladší 15 let si smějí účet založit jen se souhlasem rodiče.</li>
+<li><strong>Jak dlouho:</strong> účet zůstává, dokud ho nesmažeš. Účet, který se 24 měsíců nepoužil, se smaže i se svými jízdami. Jízdy pod účtem se uchovávají 12 měsíců jako ostatní jízdy; potom zůstanou jen měsíční součty bez účtu a bez čísla instalace. Přihlášení přestane platit 12 měsíců po posledním použití.</li>
+<li><strong>Smazání a kopie údajů:</strong> „Smazat účet“ v dialogu „Profil“ smaže účet, e-mail, přezdívku a všechny jízdy pod účtem, i ty odeslané z jiných počítačů. „Stáhnout moje údaje“ uloží do souboru v tvém počítači kopii všeho, co se pod účtem vede. Když se už přihlásit nemůžeš, napiš na <a href="mailto:info@onroadrc.cz">info@onroadrc.cz</a> z e-mailu účtu.</li>
+<li><strong>Zpracovatelé:</strong> Vercel a Neon, jak je popsáno v části „Statistiky jízd“. E-mail a přihlašovací kódy zpracovává Neon Auth, součást služby Neon nad stejnou databází ve Frankfurtu, která také rozesílá e-mail s kódem.</li>
 </ul>
 
 <h2>Tento web (onroadrc.cz)</h2>
@@ -159,7 +187,7 @@ a smažou se, když už nejsou potřeba.</li>
 </ul>
 
 <h2>Tvoje práva</h2>
-<p>Můžeš se zeptat, jaké údaje o tobě uchováváme, získat jejich kopii, nechat je opravit nebo smazat a vznést námitku proti jejich použití. Tam, kde zpracování stojí na tvém souhlasu (statistiky jízd), ho můžeš kdykoli odvolat v menu hry. Stížnost můžeš
+<p>Můžeš se zeptat, jaké údaje o tobě uchováváme, získat jejich kopii, nechat je opravit nebo smazat a vznést námitku proti jejich použití. Tam, kde zpracování stojí na tvém souhlasu (statistiky jízd a účet), ho můžeš kdykoli odvolat ve hře. Stížnost můžeš
 podat u <a href="https://uoou.gov.cz/">Úřadu pro ochranu osobních údajů</a>.</p>
 
 <h2>Změny</h2>
