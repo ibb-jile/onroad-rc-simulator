@@ -88,7 +88,9 @@ by Neon Auth; our functions only use it to check the email, close its session at
 `POST /api/stats/drive` accepts an optional `Authorization: Bearer <token>`: accepted drives are then marked with the
 account; an invalid token gives 401 `auth` and nothing is stored. Without the header nothing changes.
 
-Shared code is in `api/account/_lib.js` (email and nickname rules, token helpers, the plain-`fetch` Neon Auth client with an 8 s
+All `/api/account/*` routes are served by one function, `api/account.js`, which dispatches to the handlers in
+`api/account/_*.js` (`vercel.json` rewrites `/api/account/<path>` to it; the Hobby plan allows at most 12 functions per
+deployment). Shared code is in `api/account/_lib.js` (email and nickname rules, token helpers, the plain-`fetch` Neon Auth client with an 8 s
 timeout). Extra environment variables on Vercel:
 
 - `NEON_AUTH_BASE_URL`: base URL of the Neon Auth branch (missing: 503 `config` on the login routes).

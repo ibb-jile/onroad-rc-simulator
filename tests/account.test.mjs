@@ -5,14 +5,14 @@ import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import drive from "../api/stats/drive.js";
-import loginStart from "../api/account/login/start.js";
-import loginVerify from "../api/account/login/verify.js";
-import me from "../api/account/me.js";
-import profile from "../api/account/profile.js";
-import logout from "../api/account/logout.js";
-import del from "../api/account/delete.js";
-import exp from "../api/account/export.js";
-import rank from "../api/account/rank.js";
+import loginStart from "../api/account/login/_start.js";
+import loginVerify from "../api/account/login/_verify.js";
+import me from "../api/account/_me.js";
+import profile from "../api/account/_profile.js";
+import logout from "../api/account/_logout.js";
+import del from "../api/account/_delete.js";
+import exp from "../api/account/_export.js";
+import rank from "../api/account/_rank.js";
 import leaderboard from "../api/stats/leaderboard.js";
 import statsDel from "../api/stats/delete.js";
 import cleanup from "../api/stats/cleanup.js";
@@ -63,6 +63,38 @@ function zachytVypisy() {
 }
 
 // ============ (a) bez databáze ============
+import router, { ROUTES } from "../api/account.js";
+
+describe("směrování /api/account (jedna funkce)", () => {
+  const call = (u, init) => router.fetch(new Request(u, init));
+  // obsluhy bez DATABASE_URL vracejí 503 config; adresa nikam nevede a na databázi tu nedojde
+  let puvodni;
+  before(() => { puvodni = process.env.DATABASE_URL; process.env.DATABASE_URL = "postgresql://u:p@x.invalid/db"; });
+  after(() => { if (puvodni === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = puvodni; });
+  test("neznámá cesta = 404 not_found, bez mezipaměti", async () => {
+    for (const u of ["https://x.test/api/account/nic", "https://x.test/api/account?__p=nic", "https://x.test/api/account", "https://x.test/api/account?__p=__proto__"]) {
+      const r = await call(u);
+      assert.equal(r.status, 404, u);
+      assert.deepEqual(await r.json(), { ok: false, error: "not_found" });
+      assert.equal(r.headers.get("cache-control"), "no-store");
+    }
+  });
+  test("cesta z přepisu (__p) i přímá cesta vedou na stejnou obsluhu, __p se k obsluze nedostane", async () => {
+    assert.deepEqual(Object.keys(ROUTES).sort(), ["delete", "export", "login/start", "login/verify", "logout", "me", "profile", "rank"]);
+    for (const u of ["https://x.test/api/account/me", "https://x.test/api/account?__p=me"]) {
+      const r = await call(u);
+      assert.equal(r.status, 401, u);
+    }
+    // rank kontroluje parametry přísně: kdyby __p prošlo dál, bylo by to 400; vadný parametr 400 být má
+    const q = "track=nakres&geo=1&phys=lite&phys_ver=g4&class=17.5T";
+    assert.notEqual((await call(`https://x.test/api/account?__p=rank&${q}`)).status, 400);
+    assert.equal((await call(`https://x.test/api/account?__p=rank&${q}&navic=1`)).status, 400);
+    // tělo POST projde až k obsluze (vadný tvar = 400 fields, ne chyba čtení)
+    const r = await call("https://x.test/api/account?__p=login/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ v: 1, email: "neni-adresa", lang: "cs" }) });
+    assert.deepEqual([r.status, (await r.json()).error], [400, "fields"]);
+  });
+});
+
 describe("pravidla e-mailu a přezdívky", () => {
   test("e-mail: oříznutí, malá písmena, vadné tvary", () => {
     assert.equal(normalizeEmail("  Hrac@Example.COM "), "hrac@example.com");

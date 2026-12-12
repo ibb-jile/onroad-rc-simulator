@@ -13,14 +13,7 @@ import overview from "../api/stats/overview.js";
 import cleanup from "../api/stats/cleanup.js";
 import tracks from "../api/stats/tracks.js";
 import leaderboard from "../api/stats/leaderboard.js";
-import loginStart from "../api/account/login/start.js";
-import loginVerify from "../api/account/login/verify.js";
-import accMe from "../api/account/me.js";
-import accProfile from "../api/account/profile.js";
-import accLogout from "../api/account/logout.js";
-import accDelete from "../api/account/delete.js";
-import accExport from "../api/account/export.js";
-import accRank from "../api/account/rank.js";
+import account from "../api/account.js";
 import { startFakeNeon } from "./fake-neon-auth.mjs";
 
 const port = Number(process.argv[2]);
@@ -42,13 +35,11 @@ if (process.env.STATS_TEST_FAKE_NEON_AUTH === "1") {
 }
 
 const routes = { "/api/stats/drive": drive, "/api/stats/delete": del, "/api/stats/overview": overview, "/api/stats/cleanup": cleanup, "/api/stats/tracks": tracks, "/api/stats/leaderboard": leaderboard,
-  "/api/account/login/start": loginStart, "/api/account/login/verify": loginVerify, "/api/account/me": accMe,
-  "/api/account/profile": accProfile, "/api/account/logout": accLogout, "/api/account/delete": accDelete,
-  "/api/account/export": accExport, "/api/account/rank": accRank,
 };
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${port}`);
-  const h = routes[url.pathname];
+  // účet jde přes jedinou funkci se směrováním, stejně jako na Vercelu (api/account.js)
+  const h = routes[url.pathname] || (url.pathname.startsWith("/api/account/") ? account : undefined);
   if (!h) {
     res.writeHead(404, { "content-type": "text/plain" });
     return res.end("not found");

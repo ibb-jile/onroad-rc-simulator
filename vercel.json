@@ -1,4 +1,17 @@
 {
-  "regions": ["fra1"],
-  "crons": [{ "path": "/api/stats/cleanup", "schedule": "17 3 * * *" }]
+  "regions": [
+    "fra1"
+  ],
+  "crons": [
+    {
+      "path": "/api/stats/cleanup",
+      "schedule": "17 3 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/account/:path*",
+      "destination": "/api/account?__p=:path*"
+    }
+  ]
 }
