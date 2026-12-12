@@ -12,6 +12,9 @@ import profile from "../api/account/profile.js";
 import logout from "../api/account/logout.js";
 import del from "../api/account/delete.js";
 import exp from "../api/account/export.js";
+import rank from "../api/account/rank.js";
+import leaderboard from "../api/stats/leaderboard.js";
+import statsDel from "../api/stats/delete.js";
 import cleanup from "../api/stats/cleanup.js";
 import { normalizeEmail, normalizeNick, nickNevhodny, readBearer } from "../api/account/_lib.js";
 import { sha256hex, sql } from "../api/stats/_lib.js";
@@ -654,7 +657,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     const e = await json(await get(exp, u.h));
     assert.equal(e.status, 200);
     assert.equal(e.cache, "no-store");
-    assert.deepEqual(Object.keys(e.body).sort(), ["account", "drives", "email", "ok"]);
+    assert.deepEqual(Object.keys(e.body).sort(), ["account", "best", "drives", "email", "ok"]);
     assert.deepEqual(e.body.account, { id: u.id, nick, created: e.body.account.created });
     assert.equal(e.body.email, hasUserTable ? u.adr : null);
     assert.equal(e.body.drives.length, 2);
@@ -707,6 +710,326 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     const c2 = await (await cleanup.fetch(new Request(URL0 + "x", { headers: bearer("t-cron") }))).json();
     assert.equal(c2.accounts_deleted, 0);
     assert.equal(c2.tokens_deleted, 0);
+  });
+
+  // ---------- žebříčky (fáze 3): account_best, /api/stats/leaderboard, /api/account/rank ----------
+  const trk = () => "t" + hex(8);
+  const GEO = 1072330648;
+  const Q = (track, o = {}) => ({ track, geo: String(GEO), phys: "full", phys_ver: "g4", class: "17.5T", ...o });
+  const qs = (q) => new URLSearchParams(q).toString();
+  const board = (q, headers = {}) => leaderboard.fetch(new Request("http://localhost/api/stats/leaderboard?" + (typeof q === "string" ? q : qs(q)), { headers }));
+  const rankReq = (q, headers = {}) => rank.fetch(new Request("http://localhost/api/account/rank?" + (typeof q === "string" ? q : qs(q)), { headers }));
+  const bestRows = (acc, track) =>
+    raw("select class, best_ms::int as ms, day::text as day from account_best where account = $1::uuid and track = $2 order by class", [acc, track]);
+  const dayAgo = (secs) => one("select ((now() - make_interval(secs => $1::int)) at time zone 'Europe/Prague')::date::text", [secs]);
+  const nastavNick = async (u, nick = "Rider " + hex(4)) => {
+    assert.equal((await post(profile, { v: 1, nick }, u.h)).status, 200);
+    return nick;
+  };
+  // účet s přezdívkou a jedním časem na trati t (třída 17.5T)
+  const hrac = async (t, ms, o = {}) => {
+    const u = await ucet();
+    u.nick = o.bezNicku ? null : await nastavNick(u);
+    await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [ms], ap_laps_ms: [], ...(o.drive || {}) })], u.h);
+    return u;
+  };
+
+  test("žebříček: jízda s tokenem vytvoří rekord, pomalejší kolo ho nepřepíše, rychlejší ano (i day)", async () => {
+    const u = await ucet();
+    const t = trk();
+    const i = newInstall();
+    const pred5 = await dayAgo(5 * 86400);
+    const dnes = await dayAgo(0);
+    await poslat(i, [mkDrive({ track: t, laps_ms: [20000, 19500, 21000], age_s: 5 * 86400 })], u.h);
+    assert.deepEqual(await bestRows(u.id, t), [{ class: "17.5T", ms: 19500, day: pred5 }]);
+    // pomalejší kolo (i novější den) rekord nezmění
+    await poslat(i, [mkDrive({ track: t, laps_ms: [19600, 25000] })], u.h);
+    assert.deepEqual(await bestRows(u.id, t), [{ class: "17.5T", ms: 19500, day: pred5 }]);
+    // stejný čas nepřepíše den
+    await poslat(i, [mkDrive({ track: t, laps_ms: [19500] })], u.h);
+    assert.deepEqual(await bestRows(u.id, t), [{ class: "17.5T", ms: 19500, day: pred5 }]);
+    // rychlejší přepíše čas i den
+    await poslat(i, [mkDrive({ track: t, laps_ms: [19499, 30000] })], u.h);
+    assert.deepEqual(await bestRows(u.id, t), [{ class: "17.5T", ms: 19499, day: dnes }]);
+    // jiná třída a jiná fyzika jsou jiné řádky; jízda bez účtu žádný řádek nevytvoří
+    await poslat(i, [mkDrive({ track: t, laps_ms: [22000], motor: 21.5, fdr: 5 })], u.h);
+    await poslat(i, [mkDrive({ track: t, laps_ms: [18000], phys: "lite" })], u.h);
+    await poslat(i, [mkDrive({ track: t, laps_ms: [11000] })]);
+    const rows = await raw("select class, phys, best_ms::int as ms from account_best where account = $1::uuid and track = $2 order by class, phys", [u.id, t]);
+    assert.deepEqual(rows, [{ class: "17.5T", phys: "full", ms: 19499 }, { class: "17.5T", phys: "lite", ms: 18000 }, { class: "21.5T", phys: "full", ms: 22000 }]);
+    // dávka s víc jízdami na téže trati vezme nejlepší, při shodě nejdřívější den
+    const t2 = trk();
+    await poslat(newInstall(), [
+      mkDrive({ track: t2, laps_ms: [30000], age_s: 0 }), mkDrive({ track: t2, laps_ms: [29000], age_s: 3 * 86400 }),
+      mkDrive({ track: t2, laps_ms: [29000], age_s: 6 * 86400 }),
+    ], u.h);
+    assert.deepEqual(await bestRows(u.id, t2), [{ class: "17.5T", ms: 29000, day: await dayAgo(6 * 86400) }]);
+  });
+
+  test("žebříček: opakovaně poslaná jízda rekord nezmění", async () => {
+    const u = await ucet();
+    const t = trk();
+    const i = newInstall();
+    const d = mkDrive({ track: t, laps_ms: [20000] });
+    assert.equal((await poslat(i, [d], u.h)).body.accepted, 1);
+    // rekord ručně zhoršíme: opakovaná jízda se neuloží znovu, takže ho nesmí vrátit zpět
+    await raw("update account_best set best_ms = 99999 where account = $1::uuid and track = $2", [u.id, t]);
+    const r = await poslat(i, [d, d], u.h);
+    assert.deepEqual([r.body.accepted, r.body.duplicate], [0, 2]);
+    assert.equal((await bestRows(u.id, t))[0].ms, 99999);
+  });
+
+  test("žebříček: kola autopilota se nepočítají, třída open se nezapisuje", async () => {
+    const u = await ucet();
+    const t = trk();
+    const i = newInstall();
+    await poslat(i, [mkDrive({ track: t, laps_ms: [], ap_laps_ms: [5000, 6000] })], u.h);
+    assert.deepEqual(await bestRows(u.id, t), []);
+    await poslat(i, [mkDrive({ track: t, laps_ms: [21000], ap_laps_ms: [4000] })], u.h);
+    assert.equal((await bestRows(u.id, t))[0].ms, 21000);
+    const t2 = trk();
+    await poslat(i, [mkDrive({ track: t2, laps_ms: [15000], motor: 10, fdr: 4 }), mkDrive({ track: t2, laps_ms: [16000], grip_f: 90 })], u.h);
+    assert.deepEqual(await bestRows(u.id, t2), []);
+    assert.equal(await one("select count(*)::int from account_best where class = 'open'"), 0);
+    // žebříček a pořadí pro open jsou 400 fields
+    const l = await json(await board(Q(t2, { class: "open" })));
+    assert.deepEqual([l.status, l.body], [400, { ok: false, error: "fields" }]);
+    const r = await json(await rankReq(Q(t2, { class: "open" }), u.h));
+    assert.deepEqual([r.status, r.body], [400, { ok: false, error: "fields" }]);
+  });
+
+  test("žebříček: přihlášení s adopt naplní rekordy z dřívějších jízd instalace", async () => {
+    const i = newInstall();
+    const t = trk();
+    const t2 = trk();
+    await poslat(i, [
+      mkDrive({ track: t, laps_ms: [20000, 19000], ap_laps_ms: [5000], age_s: 4 * 86400 }),
+      mkDrive({ track: t, laps_ms: [19500] }),
+      mkDrive({ track: t2, laps_ms: [25000], motor: 21.5, fdr: 5 }),
+      mkDrive({ track: t2, laps_ms: [12000], motor: 8 }),
+    ]);
+    const v = await prihlas(email(), { install: i.install, key_hash: sha256hex(i.key), adopt: true });
+    assert.equal(v.status, 200);
+    assert.deepEqual(await bestRows(v.body.account.id, t), [{ class: "17.5T", ms: 19000, day: await dayAgo(4 * 86400) }]);
+    assert.deepEqual((await bestRows(v.body.account.id, t2)).map((x) => [x.class, x.ms]), [["21.5T", 25000]]);
+    // bez adopt se nic nepřevezme
+    const j = newInstall();
+    const t3 = trk();
+    await poslat(j, [mkDrive({ track: t3, laps_ms: [20000] })]);
+    const v2 = await prihlas(email(), { install: j.install, key_hash: sha256hex(j.key) });
+    assert.deepEqual(await bestRows(v2.body.account.id, t3), []);
+  });
+
+  test("žebříček: rekord přežije úklid jízd po 12 měsících i stats/delete, smazání účtu ho smaže", async () => {
+    const u = await ucet();
+    const t = trk();
+    const i = newInstall();
+    await poslat(i, [mkDrive({ track: t, laps_ms: [20000] })], u.h);
+    await raw("update stats_drives set day = (now() - interval '13 months')::date where install = $1::uuid", [i.install]);
+    await raw("update stats_installs set last_day = (now() - interval '13 months')::date where id = $1::uuid", [i.install]);
+    const c = await json(await cleanup.fetch(new Request(URL0 + "x", { headers: bearer("t-cron") })));
+    assert.equal(c.status, 200);
+    assert.equal(await pocetUcet(u.id), 0);
+    assert.deepEqual((await bestRows(u.id, t)).map((x) => x.ms), [20000]);
+    // stats/delete: jízdy zmizí, rekord zůstane
+    const j = newInstall();
+    const t2 = trk();
+    await poslat(j, [mkDrive({ track: t2, laps_ms: [21000] })], u.h);
+    assert.equal(await pocetUcet(u.id), 1);
+    const sd = await json(await post(statsDel, { v: 1, install: j.install, key: j.key }));
+    assert.deepEqual([sd.status, sd.body], [200, { ok: true, deleted: 1 }]);
+    assert.equal(await pocetUcet(u.id), 0);
+    assert.deepEqual((await bestRows(u.id, t2)).map((x) => x.ms), [21000]);
+    assert.equal(await one("select count(*)::int from account_best where account = $1::uuid", [u.id]), 2);
+    // smazání účtu rekordy smaže
+    assert.equal((await post(del, { v: 1 }, u.h)).status, 200);
+    assert.equal(await one("select count(*)::int from account_best where account = $1::uuid", [u.id]), 0);
+  });
+
+  test("žebříček: úklid účtu po 24 měsících smaže rekordy, mladší účet je nechá", async () => {
+    const stary = await ucet();
+    const mladsi = await ucet();
+    const t = trk();
+    await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [20000] })], stary.h);
+    await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [21000] })], mladsi.h);
+    await raw("update accounts set last_seen = (now() - interval '25 months')::date where id = $1::uuid", [stary.id]);
+    await raw("update accounts set last_seen = (now() - interval '23 months')::date where id = $1::uuid", [mladsi.id]);
+    const c = await json(await cleanup.fetch(new Request(URL0 + "x", { headers: bearer("t-cron") })));
+    assert.equal(c.status, 200);
+    assert.equal(await one("select count(*)::int from account_best where account = $1::uuid", [stary.id]), 0);
+    assert.equal(await one("select count(*)::int from account_best where account = $1::uuid", [mladsi.id]), 1);
+  });
+
+  test("žebříček: vynechá účet bez přezdívky a skrytý, pořadí při shodě, players, bez čísla účtu a instalace", async () => {
+    const t = trk();
+    const a = await hrac(t, 20000);
+    const b = await hrac(t, 19000);
+    const bez = await hrac(t, 10000, { bezNicku: true });
+    const skryty = await hrac(t, 10001);
+    await raw("update accounts set hidden = true where id = $1::uuid", [skryty.id]);
+    const c = await hrac(t, 20000, { drive: { age_s: 3 * 86400 } }); // shoda s a, dřívější den
+    const d = await hrac(t, 20000); // shoda s a ve stejný den: rozhodne číslo účtu
+    const jinaTrat = await hrac(trk(), 5000);
+    const jinaTrida = await ucet();
+    await nastavNick(jinaTrida);
+    await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [9000], motor: 21.5, fdr: 5 })], jinaTrida.h);
+    const r = await board(Q(t));
+    const l = { status: r.status, body: await r.json() };
+    assert.equal(l.status, 200);
+    assert.equal(l.body.ok, true);
+    assert.equal(l.body.players, 4);
+    assert.deepEqual(Object.keys(l.body).sort(), ["ok", "players", "rows"]);
+    const ac = [a, d].sort((x, y) => (x.id < y.id ? -1 : 1));
+    assert.deepEqual(l.body.rows.map((x) => x.nick), [b.nick, c.nick, ac[0].nick, ac[1].nick]);
+    assert.deepEqual(l.body.rows.map((x) => x.rank), [1, 2, 3, 4]);
+    assert.deepEqual(l.body.rows.map((x) => x.ms), [19000, 20000, 20000, 20000]);
+    for (const x of l.body.rows) {
+      assert.deepEqual(Object.keys(x).sort(), ["day", "ms", "nick", "rank"]);
+      assert.match(x.day, /^\d{4}-\d{2}-\d{2}$/);
+    }
+    assert.equal(l.body.rows[1].day, await dayAgo(3 * 86400));
+    // v odpovědi není číslo účtu ani instalace
+    const text = JSON.stringify(l.body);
+    for (const u of [a, b, c, d, bez, skryty, jinaTrat, jinaTrida]) assert.equal(text.includes(u.id), false);
+    assert.equal(text.includes(bez.nick ?? "x@"), false);
+    assert.equal(text.includes(skryty.nick), false);
+    assert.equal(/[0-9a-f]{32}/.test(text.replace(/-/g, "")), false);
+    // třída 21.5T má jen jeden řádek, nezadaná trať je prázdná
+    const l2 = await (await board(Q(t, { class: "21.5T" }))).json();
+    assert.deepEqual([l2.players, l2.rows.length], [1, 1]);
+    const l3 = await (await board(Q(trk()))).json();
+    assert.deepEqual([l3.ok, l3.players, l3.rows], [true, 0, []]);
+    // skrytý účet znovu zviditelnit a přezdívku smazat se projeví hned v databázi
+    await raw("update accounts set hidden = false where id = $1::uuid", [skryty.id]);
+    assert.equal((await (await board(Q(t))).json()).players, 5);
+    assert.equal((await post(profile, { v: 1, nick: null }, a.h)).status, 200);
+    assert.equal((await (await board(Q(t))).json()).players, 4);
+  });
+
+  test("žebříček: strop 50 řádků, players počítá všechny viditelné účty", async () => {
+    const t = trk();
+    await raw(
+      `with n as (select g, gen_random_uuid() as id from generate_series(1, 55) g),
+       a as (insert into accounts (id, auth_user, nick, nick_lower) select id, gen_random_uuid(), 'Hrac ' || g || ' ' || $2::text, 'hrac ' || g || ' ' || $2::text from n returning id),
+       b as (insert into account_best (account, track, geo, phys, phys_ver, class, best_ms, day)
+             select n.id, $1, ${GEO}, 'full', 'g4', '17.5T', 10000 + n.g, current_date from n join a on a.id = n.id returning 1)
+       select count(*) from b`,
+      [t, hex(4)],
+    );
+    const l = await (await board(Q(t))).json();
+    assert.equal(l.players, 55);
+    assert.equal(l.rows.length, 50);
+    assert.deepEqual([l.rows[0].rank, l.rows[0].ms, l.rows[49].rank, l.rows[49].ms], [1, 10001, 50, 10050]);
+    await raw("delete from account_best where track = $1", [t]);
+  });
+
+  test("rank: účet bez času, bez přezdívky (listed false), bez tokenu, s neplatným tokenem", async () => {
+    const t = trk();
+    const a = await hrac(t, 19000);
+    const b = await hrac(t, 20000);
+    const bezNicku = await hrac(t, 19500, { bezNicku: true });
+    const bezCasu = await ucet();
+    await nastavNick(bezCasu);
+    const skryty = await hrac(t, 10000);
+    await raw("update accounts set hidden = true where id = $1::uuid", [skryty.id]);
+    const R = async (u) => json(await rankReq(Q(t), u.h));
+    const ra = await R(a);
+    assert.deepEqual([ra.status, ra.cache], [200, "no-store"]);
+    assert.deepEqual(ra.body, { ok: true, ms: 19000, day: await dayAgo(0), rank: 1, players: 2, listed: true });
+    const rb = await R(b);
+    assert.deepEqual([rb.body.rank, rb.body.ms, rb.body.listed], [2, 20000, true]);
+    // bez přezdívky: rank mezi viditelnými (a je rychlejší), ale není v žebříčku sám
+    const rn = await R(bezNicku);
+    assert.deepEqual(rn.body, { ok: true, ms: 19500, day: await dayAgo(0), rank: 2, players: 2, listed: false });
+    // skrytý
+    const rs = await R(skryty);
+    assert.deepEqual([rs.body.ms, rs.body.rank, rs.body.listed], [10000, 1, false]);
+    // bez času na této trati
+    const rc = await R(bezCasu);
+    assert.deepEqual(rc.body, { ok: true, ms: null, day: null, rank: null, players: 2, listed: true });
+    // 401
+    for (const h of [{}, bearer(hex(64)), { authorization: "Bearer abc" }]) {
+      const x = await json(await rankReq(Q(t), h));
+      assert.deepEqual([x.status, x.body, x.cache], [401, { ok: false, error: "auth" }, "no-store"]);
+    }
+    // odhlášený token
+    await post(logout, { v: 1 }, a.h);
+    assert.equal((await rankReq(Q(t), a.h)).status, 401);
+  });
+
+  test("leaderboard a rank: kontroly parametrů a metody", async () => {
+    const u = await ucet();
+    const t = trk();
+    const ok = Q(t);
+    const spatne = [
+      "", qs({ ...ok, extra: "1" }), qs({ ...ok, class: "open" }), qs({ ...ok, class: "17.5t" }), qs({ ...ok, phys: "x" }),
+      qs({ ...ok, phys_ver: "G4" }), qs({ ...ok, phys_ver: "a".repeat(13) }), qs({ ...ok, track: "Ab" }), qs({ ...ok, track: "a".repeat(41) }),
+      qs({ ...ok, track: "" }), qs({ ...ok, geo: "abc" }), qs({ ...ok, geo: "-1" }), qs({ ...ok, geo: "1.5" }), qs({ ...ok, geo: "4294967296" }),
+      qs({ ...ok, geo: "" }), qs({ ...ok, geo: "012" }), qs({ ...ok, geo: "99999999999" }),
+      qs(ok) + "&track=jina", qs(ok) + "&geo=1",
+    ];
+    for (const k of Object.keys(ok)) {
+      const { [k]: _x, ...bez } = ok;
+      spatne.push(qs(bez));
+    }
+    for (const q of spatne) {
+      for (const [nazev, r] of [["leaderboard", await board(q)], ["rank", await rankReq(q, u.h)]]) {
+        const x = await json(r);
+        assert.deepEqual([x.status, x.body, x.cache], [400, { ok: false, error: "fields" }, "no-store"], `${nazev}: ${q}`);
+      }
+    }
+    // krajní hodnoty projdou
+    for (const g of ["0", "4294967295"]) assert.equal((await board(Q(t, { geo: g }))).status, 200);
+    assert.equal((await board(Q(t, { class: "21.5T", phys: "lite", phys_ver: "a.b1" }))).status, 200);
+    // metoda
+    for (const h of [leaderboard, rank]) {
+      const x = await json(await h.fetch(new Request("http://localhost/x?" + qs(ok), { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })));
+      assert.deepEqual([x.status, x.body], [405, { ok: false, error: "method" }]);
+    }
+    // chyba parametrů má přednost před chybějícím tokenem
+    assert.equal((await rankReq("track=a")).status, 400);
+    assert.equal((await rankReq(qs(ok))).status, 401);
+  });
+
+  test("leaderboard: hlavičky mezipaměti jen na 200 veřejné adresy", async () => {
+    const t = trk();
+    const ok = await board(Q(t));
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get("cache-control"), "public, s-maxage=60, max-age=30");
+    const bad = await board(Q(t, { class: "open" }));
+    assert.equal(bad.status, 400);
+    assert.equal(bad.headers.get("cache-control"), "no-store");
+    const u = await ucet();
+    assert.equal((await rankReq(Q(t), u.h)).headers.get("cache-control"), "no-store");
+  });
+
+  test("leaderboard a rank bez DATABASE_URL = 503 config, po kontrole parametrů", async () => {
+    const u = await ucet();
+    const url = process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL;
+    try {
+      assert.equal((await board(Q("abc"))).status, 503);
+      assert.equal((await rankReq(Q("abc"), u.h)).status, 503);
+      assert.equal((await board("track=a")).status, 400);
+    } finally {
+      process.env.DATABASE_URL = url;
+    }
+  });
+
+  test("export obsahuje best (jen vlastní rekordy účtu)", async () => {
+    const u = await ucet();
+    const jiny = await ucet();
+    const t = trk();
+    await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [20000], age_s: 2 * 86400 }), mkDrive({ track: t, laps_ms: [23000], motor: 21.5, fdr: 5 })], u.h);
+    await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [10000] })], jiny.h);
+    const e = await json(await get(exp, u.h));
+    assert.deepEqual(Object.keys(e.body).sort(), ["account", "best", "drives", "email", "ok"]);
+    assert.deepEqual(e.body.best, [
+      { track: t, geo: GEO, phys: "full", phys_ver: "g4", class: "17.5T", ms: 20000, day: await dayAgo(2 * 86400) },
+      { track: t, geo: GEO, phys: "full", phys_ver: "g4", class: "21.5T", ms: 23000, day: await dayAgo(0) },
+    ]);
+    const prazdny = await ucet();
+    assert.deepEqual((await json(await get(exp, prazdny.h))).body.best, []);
   });
 
   test("stávající klíče výsledku úklidu zůstaly", async () => {

@@ -31,6 +31,7 @@ build since version 0.98, only after the player agrees; no name, a random instal
 | `/api/stats/delete` | POST | Deletes the drives and the installation record (installation number plus secret key). |
 | `/api/stats/overview?days=30` | GET | Totals for the workshop tool, `Authorization: Bearer <STATS_ADMIN_TOKEN>`. Never returns installation numbers. Besides the totals it has lists by version, system, language, track, control, physics, class and source (`by_source`: `web`, `store`). |
 | `/api/stats/tracks?phys=&phys_ver=&class=` | GET | Public per-track summary for the game (players, players in the last 7 days, laps, km; for the given physics, version and class the number of players and 19 quantiles of players' best laps, only from 5 players and never for `open`). All three parameters are required, unknown ones give 400. Cached 5 minutes (`s-maxage=300, max-age=60`) on 200 only. No installation numbers, no token. |
+| `/api/stats/leaderboard?track=&geo=&phys=&phys_ver=&class=` | GET | Public leaderboard of accounts' best laps (phase 3): up to 50 rows `{rank, nick, ms, day}` plus `players`. All five parameters are required, unknown or repeated ones give 400 `fields`; `class` is `21.5T` or `17.5T` only. Only accounts with a nickname that are not hidden. Cached 60 s (`s-maxage=60, max-age=30`) on 200 only. Never returns account or installation numbers. |
 | `/api/stats/cleanup` | GET | Daily cleanup from Vercel Cron, `Authorization: Bearer <CRON_SECRET>`; always refused when the secret is not set. |
 
 Shared code is in `api/stats/_lib.js` (files starting with an underscore are not deployed as functions). Responses carry
@@ -80,7 +81,8 @@ by Neon Auth; our functions only use it to check the email, close its session at
 | `/api/account/profile` | POST | `{v, nick}`: nickname (3-16 characters, unique ignoring case and diacritics, word filter; `null` removes it). 400 `nick_invalid`, 409 `nick_taken`. |
 | `/api/account/logout` | POST | `{v}`: this token stops working. |
 | `/api/account/delete` | POST | `{v}`: deletes the account, its tokens, every drive marked with it and the Neon Auth user. |
-| `/api/account/export` | GET | Copy of the data: account, email (from `neon_auth`, `null` when that schema does not exist) and drives. |
+| `/api/account/export` | GET | Copy of the data: account, email (from `neon_auth`, `null` when that schema does not exist), drives and `best` (the account's best laps). |
+| `/api/account/rank?track=&geo=&phys=&phys_ver=&class=` | GET | The account's own best time and rank among visible accounts: `{ms, day, rank, players, listed}` (`ms`, `day`, `rank` are `null` without a time). Same parameters and checks as the leaderboard, `no-store`, 401 `auth`. |
 
 `POST /api/stats/drive` accepts an optional `Authorization: Bearer <token>`: accepted drives are then marked with the
 account; an invalid token gives 401 `auth` and nothing is stored. Without the header nothing changes.
@@ -92,11 +94,13 @@ timeout). Extra environment variables on Vercel:
 - `ACCOUNT_ORIGIN`: value of the `Origin` header sent to Neon Auth (default `https://onroadrc.cz`; it must be among the trusted
   origins of Neon Auth).
 
-Schema (in `db/stats.sql`): `accounts`, `account_tokens`, the column `stats_drives.account`, and the functions `account_*` and
+Schema (in `db/stats.sql`): `accounts`, `account_tokens`, `account_best` (best lap per account, track, `geo`, physics, physics
+version and class; filled by `stats_add` with a token and by sign-in with `adopt`, only from `laps_ms`, never for class `open`;
+it outlives the 12-month drive cleanup and `stats/delete` and is removed with the account), the column `stats_drives.account`, and the functions `account_*` and
 `stats_add` with a token argument (the old three-argument form remains as a wrapper). Deleting the Neon Auth user is done
 with `delete from neon_auth."user"`, skipped when that table does not exist (so the tests and `tests/serve.mjs` work without
 it). The database role must be allowed to delete from `neon_auth."user"`. The daily cleanup also removes expired tokens, old
-login-limit counters and accounts unused for 24 months (with their drives and Neon Auth user).
+login-limit counters and accounts unused for 24 months (with their drives, best laps and Neon Auth user).
 
 ### Retention and cleanup
 

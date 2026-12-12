@@ -115,6 +115,40 @@ alter table stats_drives add column if not exists account uuid references accoun
 -- @split
 create index if not exists stats_drives_account_idx on stats_drives (account) where account is not null;
 -- @split
+-- ---------- Žebříčky (fáze 3) ----------
+-- Nejlepší kolo účtu na trati, fyzice a třídě auta (třída open se nezapisuje). Zůstává, dokud existuje účet: úklid jízd
+-- po 12 měsících a smazání dat instalace se jí netýkají, smazání účtu ji maže kaskádou.
+create table if not exists account_best (
+  account uuid not null references accounts (id) on delete cascade,
+  track text not null,
+  geo bigint not null,
+  phys text not null,
+  phys_ver text not null,
+  class text not null,
+  best_ms integer not null,
+  day date not null,
+  primary key (account, track, geo, phys, phys_ver, class)
+);
+-- @split
+create index if not exists account_best_board_idx on account_best (track, geo, phys, phys_ver, class, best_ms, day, account);
+-- @split
+-- Z jízd účtu (instalace p_install, čísla jízd p_ids) vylepší account_best: jen laps_ms (nikdy ap_laps_ms), třída ze
+-- sloupce stats_drives.class, open se přeskočí. Řádek se přepíše jen přísně rychlejším časem, day je den té jízdy
+-- (při shodě v dávce nejdřívější).
+create or replace function account_best_apply(p_acc uuid, p_install uuid, p_ids uuid[])
+returns void language sql as $$
+  insert into account_best as b (account, track, geo, phys, phys_ver, class, best_ms, day)
+  select distinct on (s.track, s.geo, s.phys, s.phys_ver, s.class)
+         p_acc, s.track, s.geo, s.phys, s.phys_ver, s.class, l.m, s.day
+  from stats_drives s
+  cross join lateral (select min(x) as m from unnest(s.laps_ms) as x) l
+  where s.install = p_install and s.id = any(p_ids) and s.account = p_acc and s.class <> 'open' and l.m is not null
+  order by s.track, s.geo, s.phys, s.phys_ver, s.class, l.m, s.day
+  on conflict (account, track, geo, phys, phys_ver, class) do update
+    set best_ms = excluded.best_ms, day = excluded.day
+    where excluded.best_ms < b.best_ms
+$$;
+-- @split
 -- Ověří token (jeho otisk): platný vrátí číslo účtu, posune platnost na 12 měsíců a zapíše poslední použití, jinak null.
 create or replace function account_auth_id(p_hash text)
 returns uuid language plpgsql as $$
@@ -159,6 +193,7 @@ declare
   v_acc accounts%rowtype;
   v_inst stats_installs%rowtype;
   v_adopted integer := 0;
+  v_ids uuid[];
 begin
   if p_adopt then
     -- Instalace, od které server ještě nic nedostal, není chyba: jen není co převzít (v_inst.id zůstane null).
@@ -172,8 +207,14 @@ begin
   returning * into v_acc;
   insert into account_tokens (hash, account) values (p_token_hash, v_acc.id);
   if p_adopt then
-    update stats_drives set account = v_acc.id where install = v_inst.id and account is null;
-    get diagnostics v_adopted = row_count;
+    with u as (
+      update stats_drives set account = v_acc.id where install = v_inst.id and account is null returning id
+    )
+    select coalesce(array_agg(id), '{}'::uuid[]) into v_ids from u;
+    v_adopted := cardinality(v_ids);
+    if v_adopted > 0 then
+      perform account_best_apply(v_acc.id, v_inst.id, v_ids);
+    end if;
   end if;
   return jsonb_build_object('account', jsonb_build_object('id', v_acc.id, 'nick', v_acc.nick), 'adopted', v_adopted);
 end $$;
@@ -239,7 +280,8 @@ begin
   return jsonb_build_object('deleted', v_n);
 end $$;
 -- @split
--- Kopie údajů: účet, e-mail z Neon Auth (bez schématu null) a jízdy ve tvaru z POST /api/stats/drive, místo age_s je day.
+-- Kopie údajů: účet, e-mail z Neon Auth (bez schématu null), jízdy ve tvaru z POST /api/stats/drive (místo age_s je day)
+-- a nejlepší kola účtu (best).
 create or replace function account_export(p_hash text)
 returns jsonb language plpgsql as $$
 declare
@@ -247,6 +289,7 @@ declare
   v_row accounts%rowtype;
   v_email text := null;
   v_drives jsonb;
+  v_best jsonb;
 begin
   if v_acc is null then
     return jsonb_build_object('error', 'auth');
@@ -263,10 +306,16 @@ begin
     'laps_ms', to_jsonb(s.laps_ms), 'ap_laps_ms', to_jsonb(s.ap_laps_ms), 'laps_cut', s.laps_cut
   ) order by s.day, s.id), '[]'::jsonb) into v_drives
   from stats_drives s where s.account = v_acc;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'track', b.track, 'geo', b.geo, 'phys', b.phys, 'phys_ver', b.phys_ver, 'class', b.class,
+    'ms', b.best_ms, 'day', to_char(b.day, 'YYYY-MM-DD')
+  ) order by b.track, b.geo, b.phys, b.phys_ver, b.class), '[]'::jsonb) into v_best
+  from account_best b where b.account = v_acc;
   return jsonb_build_object(
     'account', jsonb_build_object('id', v_row.id, 'nick', v_row.nick, 'created', v_row.created),
     'email', to_jsonb(v_email),
-    'drives', v_drives);
+    'drives', v_drives,
+    'best', v_best);
 end $$;
 -- @split
 -- p_token: otisk tokenu účtu, nebo prázdný řetězec bez účtu. Neplatný token = error auth ještě před jakýmkoli zápisem.
@@ -282,6 +331,7 @@ declare
   v_new jsonb;
   v_cnt integer;
   v_have integer;
+  v_ids uuid[];
 begin
   if p_token <> '' then
     v_acc := account_auth_id(p_token);
@@ -342,6 +392,7 @@ begin
     return jsonb_build_object('error', 'busy');
   end if;
 
+  with ins as (
   insert into stats_drives (install, id, day, received, version, os, lang, source, track, geo, phys, phys_ver,
     control, dur_s, dist_m, opponents, race, flips, marshals, motor, fdr, grip_f, grip_r,
     laps_ms, ap_laps_ms, laps_cut, account)
@@ -357,8 +408,15 @@ begin
     phys text, phys_ver text, control text, dur_s integer, dist_m integer, opponents smallint,
     race boolean, flips integer, marshals integer, motor numeric, fdr numeric, grip_f integer, grip_r integer,
     laps_ms jsonb, ap_laps_ms jsonb, laps_cut integer)
-  on conflict (install, id) do nothing;
-  get diagnostics v_cnt = row_count;
+  on conflict (install, id) do nothing
+  returning id
+  )
+  select coalesce(array_agg(id), '{}'::uuid[]) into v_ids from ins;
+  v_cnt := cardinality(v_ids);
+  -- nejlepší kola účtu jen z jízd, které se teď skutečně nově uložily
+  if v_acc is not null and v_cnt > 0 then
+    perform account_best_apply(v_acc, p_install, v_ids);
+  end if;
   return jsonb_build_object('accepted', v_cnt);
 end $$;
 -- @split
@@ -544,3 +602,56 @@ returns jsonb language sql stable as $$
         'km', round(dist_m / 1000.0, 1), 'class_players', class_players, 'q', to_jsonb(q))
       order by players desc, track, geo) from z), '[]'::jsonb))
 $$;
+-- @split
+-- Veřejný žebříček (GET /api/stats/leaderboard): jen účty s přezdívkou, které nejsou skryté. Pořadí čas, den, číslo účtu
+-- (takže pořadí je vždy jednoznačné), nejvýš 50 řádků, players = počet viditelných účtů s časem. Nic o účtech navíc.
+create or replace function stats_leaderboard(p_track text, p_geo bigint, p_phys text, p_phys_ver text, p_class text)
+returns jsonb language sql stable as $$
+  with
+  v as (
+    select a.nick, b.best_ms, b.day, b.account
+    from account_best b join accounts a on a.id = b.account
+    where b.track = p_track and b.geo = p_geo and b.phys = p_phys and b.phys_ver = p_phys_ver and b.class = p_class
+      and a.nick is not null and not a.hidden
+  ),
+  r as (
+    select nick, best_ms, day, row_number() over (order by best_ms, day, account) as rnk from v
+  )
+  select jsonb_build_object(
+    'players', (select count(*) from v),
+    'rows', coalesce((select jsonb_agg(jsonb_build_object(
+        'rank', rnk, 'nick', nick, 'ms', best_ms, 'day', to_char(day, 'YYYY-MM-DD')) order by rnk)
+      from r where rnk <= 50), '[]'::jsonb))
+$$;
+-- @split
+-- Vlastní pořadí (GET /api/account/rank). rank = kolik viditelných účtů je před účtem (čas, den, číslo účtu) + 1, tedy
+-- shodně s řádky žebříčku; listed = účet je v žebříčku sám vidět. Bez času na trati jsou ms, day a rank null.
+create or replace function account_rank(p_hash text, p_track text, p_geo bigint, p_phys text, p_phys_ver text, p_class text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid := account_auth_id(p_hash);
+  v_me account_best%rowtype;
+  v_listed boolean;
+  v_players integer;
+  v_rank integer := null;
+begin
+  if v_acc is null then
+    return jsonb_build_object('error', 'auth');
+  end if;
+  select count(*) into v_players
+  from account_best b join accounts a on a.id = b.account
+  where b.track = p_track and b.geo = p_geo and b.phys = p_phys and b.phys_ver = p_phys_ver and b.class = p_class
+    and a.nick is not null and not a.hidden;
+  select (nick is not null and not hidden) into v_listed from accounts where id = v_acc;
+  select * into v_me from account_best
+   where account = v_acc and track = p_track and geo = p_geo and phys = p_phys and phys_ver = p_phys_ver and class = p_class;
+  if found then
+    select count(*) + 1 into v_rank
+    from account_best b join accounts a on a.id = b.account
+    where b.track = p_track and b.geo = p_geo and b.phys = p_phys and b.phys_ver = p_phys_ver and b.class = p_class
+      and a.nick is not null and not a.hidden
+      and (b.best_ms, b.day, b.account) < (v_me.best_ms, v_me.day, v_acc);
+  end if;
+  return jsonb_build_object('ms', v_me.best_ms, 'day', to_char(v_me.day, 'YYYY-MM-DD'), 'rank', v_rank,
+    'players', v_players, 'listed', coalesce(v_listed, false));
+end $$;
