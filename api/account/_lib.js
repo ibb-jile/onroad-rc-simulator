@@ -46,7 +46,8 @@ export function nickNevhodny(nick) {
   return NEVHODNA_SLOVA.some((w) => z.includes(w));
 }
 
-// Vrací { nick, lower } (nick po NFC, oříznutí a sloučení mezer; lower malými písmeny pro jedinečnost) nebo null.
+// Vrací { nick, lower } (nick po NFC, oříznutí a sloučení mezer; lower malými písmeny a bez diakritiky pro jedinečnost,
+// takže „Jiří“ a „Jiri“ jsou táž přezdívka) nebo null.
 export function normalizeNick(s) {
   if (typeof s !== "string") return null;
   const nick = s.normalize("NFC").replace(/ {2,}/g, " ").replace(/^ +| +$/g, "");
@@ -54,7 +55,8 @@ export function normalizeNick(s) {
   if (len < 3 || len > 16) return null;
   if (!/^[\p{L}\p{N} _-]+$/u.test(nick)) return null;
   if (nickNevhodny(nick)) return null;
-  return { nick, lower: nick.toLowerCase() };
+  const lower = nick.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
+  return { nick, lower };
 }
 
 // ---------- kontrola těla ----------

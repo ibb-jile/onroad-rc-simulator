@@ -68,8 +68,8 @@ describe("pravidla e-mailu a přezdívky", () => {
     }
   });
   test("přezdívka: oříznutí a sloučení mezer, diakritika, hranice", () => {
-    assert.deepEqual(normalizeNick("  Jiří   Novák "), { nick: "Jiří Novák", lower: "jiří novák" });
-    assert.deepEqual(normalizeNick("Ábc_1-2"), { nick: "Ábc_1-2", lower: "ábc_1-2" });
+    assert.deepEqual(normalizeNick("  Jiří   Novák "), { nick: "Jiří Novák", lower: "jiri novak" });
+    assert.deepEqual(normalizeNick("Ábc_1-2"), { nick: "Ábc_1-2", lower: "abc_1-2" });
     assert.equal(normalizeNick("abc").nick, "abc");
     assert.equal(normalizeNick("a".repeat(16)).nick.length, 16);
     assert.equal(normalizeNick("ž".repeat(16)).nick.length, 16);
@@ -501,14 +501,16 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     assert.equal((await json(await get(me, b.h))).body.account.nick, null);
     // vlastní přezdívka jinou velikostí písmen jde změnit
     assert.equal((await post(profile, { v: 1, nick: "JIŘÍ žluťoučký" }, a.h)).status, 200);
-    // diakritika se rozlišuje (jiná přezdívka)
-    assert.equal((await post(profile, { v: 1, nick: "Jiri Zlutoucky" }, b.h)).status, 200);
+    // diakritika se nerozlišuje (táž přezdívka), jiná přezdívka projde
+    const bezd = await json(await post(profile, { v: 1, nick: "Jiri Zlutoucky" }, b.h));
+    assert.deepEqual([bezd.status, bezd.body], [409, { ok: false, error: "nick_taken" }]);
+    assert.equal((await post(profile, { v: 1, nick: "Jiri Zeleny" }, b.h)).status, 200);
     // vadné přezdívky
     for (const n of ["ab", "a".repeat(17), "ab!c", "kurva", "K u R v A", 5, "", "   ", "ab\tcd"]) {
       const c = await json(await post(profile, { v: 1, nick: n }, b.h));
       assert.deepEqual([c.status, c.body], [400, { ok: false, error: "nick_invalid" }], String(n));
     }
-    assert.equal((await json(await get(me, b.h))).body.account.nick, "Jiri Zlutoucky");
+    assert.equal((await json(await get(me, b.h))).body.account.nick, "Jiri Zeleny");
     // null přezdívku smaže a uvolní
     const s = await json(await post(profile, { v: 1, nick: null }, b.h));
     assert.deepEqual(s.body, { ok: true, account: { id: b.id, nick: null } });

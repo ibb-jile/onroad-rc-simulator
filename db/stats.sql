@@ -191,7 +191,7 @@ begin
   return jsonb_build_object('account', jsonb_build_object('id', v_row.id, 'nick', v_row.nick, 'created', v_row.created));
 end $$;
 -- @split
--- Přezdívka: p_nick a p_lower jsou už upravené (NFC, malá písmena počítá aplikace); prázdný řetězec přezdívku smaže.
+-- Přezdívka: p_nick a p_lower jsou už upravené (NFC; malá písmena bez diakritiky počítá aplikace); prázdný řetězec přezdívku smaže.
 create or replace function account_profile(p_hash text, p_nick text, p_lower text)
 returns jsonb language plpgsql as $$
 declare

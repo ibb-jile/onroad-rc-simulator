@@ -77,7 +77,7 @@ by Neon Auth; our functions only use it to check the email, close its session at
 | `/api/account/login/start` | POST | `{v, email, lang}`: sends a one-time code (same answer whether the account exists or not). Limits: 5 per hour per email (only a hash is counted) and 200 per hour in total (429 `busy`). |
 | `/api/account/login/verify` | POST | `{v, email, code, install?, key_hash?, adopt?}`: verifies the code, creates or finds the account, returns `{token, account}`. `adopt: true` marks the installation's earlier drives with the account (403 `key` for a wrong key; an installation the server has not seen yet is fine, there is just nothing to adopt). 403 `code` / `attempts` for a wrong or exhausted code. |
 | `/api/account/me` | GET | Account of the `Authorization: Bearer <token>` token (also extends its validity). |
-| `/api/account/profile` | POST | `{v, nick}`: nickname (3-16 characters, unique ignoring case, word filter; `null` removes it). 400 `nick_invalid`, 409 `nick_taken`. |
+| `/api/account/profile` | POST | `{v, nick}`: nickname (3-16 characters, unique ignoring case and diacritics, word filter; `null` removes it). 400 `nick_invalid`, 409 `nick_taken`. |
 | `/api/account/logout` | POST | `{v}`: this token stops working. |
 | `/api/account/delete` | POST | `{v}`: deletes the account, its tokens, every drive marked with it and the Neon Auth user. |
 | `/api/account/export` | GET | Copy of the data: account, email (from `neon_auth`, `null` when that schema does not exist) and drives. |
