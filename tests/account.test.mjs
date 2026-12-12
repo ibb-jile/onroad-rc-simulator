@@ -432,16 +432,24 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     assert.equal(await pocetUcet(v3.body.account.id), 1);
   });
 
-  test("login/verify s adopt: neznámá instalace nebo špatný klíč = 403 key, účet ani token se nezaloží", async () => {
+  test("login/verify s adopt: špatný klíč známé instalace = 403 key, účet ani token se nezaloží", async () => {
     const i = newInstall();
     await poslat(i, [mkDrive()]);
-    for (const [inst, klic] of [[newInstall().install, sha256hex(hex(64))], [i.install, sha256hex(hex(64))]]) {
-      const adr = email();
-      const v = await prihlas(adr, { install: inst, key_hash: klic, adopt: true }, { bezUzivatele: true });
-      assert.deepEqual([v.status, v.body], [403, { ok: false, error: "key" }]);
-      assert.equal(await one("select count(*)::int from accounts where auth_user = $1::uuid", [fake.userId(adr)]), 0);
-    }
+    const adr = email();
+    const v = await prihlas(adr, { install: i.install, key_hash: sha256hex(hex(64)), adopt: true }, { bezUzivatele: true });
+    assert.deepEqual([v.status, v.body], [403, { ok: false, error: "key" }]);
+    assert.equal(await one("select count(*)::int from accounts where auth_user = $1::uuid", [fake.userId(adr)]), 0);
     assert.equal(await one("select count(*)::int from stats_drives where install = $1::uuid and account is null", [i.install]), 1);
+  });
+
+  test("login/verify s adopt: instalace, kterou server nezná, není chyba, jen není co převzít", async () => {
+    const adr = email();
+    const neznama = newInstall().install;
+    const v = await prihlas(adr, { install: neznama, key_hash: sha256hex(hex(64)), adopt: true });
+    assert.equal(v.status, 200);
+    assert.match(v.body.token, /^[0-9a-f]{64}$/);
+    assert.equal(await one("select count(*)::int from stats_installs where id = $1::uuid", [neznama]), 0);
+    assert.equal(await one("select count(*)::int from stats_drives where account = $1::uuid", [v.body.account.id]), 0);
   });
 
   test("v našich tabulkách není e-mail ani čitelný token a ve výpisech nic citlivého", async () => {

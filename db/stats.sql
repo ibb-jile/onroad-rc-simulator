@@ -161,8 +161,9 @@ declare
   v_adopted integer := 0;
 begin
   if p_adopt then
+    -- Instalace, od které server ještě nic nedostal, není chyba: jen není co převzít (v_inst.id zůstane null).
     select * into v_inst from stats_installs where id = nullif(p_install, '')::uuid;
-    if not found or v_inst.key_hash <> p_key then
+    if found and v_inst.key_hash <> p_key then
       return jsonb_build_object('error', 'key');
     end if;
   end if;
