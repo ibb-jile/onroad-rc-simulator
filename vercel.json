@@ -10,8 +10,40 @@
   ],
   "rewrites": [
     {
+      "source": "/api/account/login/start",
+      "destination": "/api/account?__p=login/start"
+    },
+    {
+      "source": "/api/account/login/verify",
+      "destination": "/api/account?__p=login/verify"
+    },
+    {
+      "source": "/api/account/me",
+      "destination": "/api/account?__p=me"
+    },
+    {
+      "source": "/api/account/profile",
+      "destination": "/api/account?__p=profile"
+    },
+    {
+      "source": "/api/account/logout",
+      "destination": "/api/account?__p=logout"
+    },
+    {
+      "source": "/api/account/delete",
+      "destination": "/api/account?__p=delete"
+    },
+    {
+      "source": "/api/account/export",
+      "destination": "/api/account?__p=export"
+    },
+    {
+      "source": "/api/account/rank",
+      "destination": "/api/account?__p=rank"
+    },
+    {
       "source": "/api/account/:path*",
-      "destination": "/api/account?__p=:path*"
+      "destination": "/api/account?__p="
     }
   ]
 }

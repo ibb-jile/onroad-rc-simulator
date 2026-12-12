@@ -1,5 +1,7 @@
 // Jediná funkce pro všechny adresy /api/account/* (tarif Vercelu dovoluje nejvýš 12 funkcí na nasazení, proto účet
-// nemá funkci na každou adresu). vercel.json přepisuje /api/account/<cesta> na /api/account?__p=<cesta>; místní server
+// nemá funkci na každou adresu). vercel.json přepisuje každou známou adresu /api/account/<cesta> zvlášť na
+// /api/account?__p=<cesta> (pravidlo s pojmenovanou částí cesty by Vercel doplnil do dotazu jako další parametr a adresy
+// s přísnou kontrolou parametrů by ho odmítly); neznámé adresy jdou sem s prázdným __p a končí 404. Místní server
 // (tests/serve.mjs) volá s původní cestou. Obsluhy jsou v api/account/_*.js (soubory s podtržítkem se nenasazují).
 import { chyba } from "./stats/_lib.js";
 import loginStart from "./account/login/_start.js";

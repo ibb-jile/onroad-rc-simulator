@@ -71,8 +71,16 @@ describe("směrování /api/account (jedna funkce)", () => {
   let puvodni;
   before(() => { puvodni = process.env.DATABASE_URL; process.env.DATABASE_URL = "postgresql://u:p@x.invalid/db"; });
   after(() => { if (puvodni === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = puvodni; });
+  test("vercel.json přepisuje každou adresu účtu zvlášť, bez pojmenovaných částí cesty", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const cfg = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+    const map = Object.fromEntries(cfg.rewrites.map((r) => [r.source, r.destination]));
+    for (const k of Object.keys(ROUTES)) assert.equal(map[`/api/account/${k}`], `/api/account?__p=${k}`, k);
+    assert.equal(cfg.rewrites.at(-1).source, "/api/account/:path*");
+    assert.equal(cfg.rewrites.at(-1).destination, "/api/account?__p=");
+  });
   test("neznámá cesta = 404 not_found, bez mezipaměti", async () => {
-    for (const u of ["https://x.test/api/account/nic", "https://x.test/api/account?__p=nic", "https://x.test/api/account", "https://x.test/api/account?__p=__proto__"]) {
+    for (const u of ["https://x.test/api/account/nic", "https://x.test/api/account?__p=nic", "https://x.test/api/account", "https://x.test/api/account?__p=&path=nic", "https://x.test/api/account?__p=__proto__"]) {
       const r = await call(u);
       assert.equal(r.status, 404, u);
       assert.deepEqual(await r.json(), { ok: false, error: "not_found" });
