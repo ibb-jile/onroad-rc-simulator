@@ -219,6 +219,103 @@ begin
   return jsonb_build_object('account', jsonb_build_object('id', v_acc.id, 'nick', v_acc.nick), 'adopted', v_adopted);
 end $$;
 -- @split
+-- ---------- Nahlášení a správa přezdívek ----------
+-- Jeden účet nahlásí jiný pod touž přezdívkou jen jednou (i když už je hlášení uzavřené). reported_nick je přezdívka v době nahlášení,
+-- pending = správce ho ještě nevyřídil. Hlášení mizí kaskádou se smazáním kteréhokoli z obou účtů, tedy i v úklidu
+-- účtů po 24 měsících.
+create table if not exists nick_reports (
+  reported uuid not null references accounts (id) on delete cascade,
+  reporter uuid not null references accounts (id) on delete cascade,
+  reported_nick text not null,
+  day date not null default (now() at time zone 'Europe/Prague')::date,
+  pending boolean not null default true,
+  primary key (reported, reporter)
+);
+-- @split
+create index if not exists nick_reports_reporter_idx on nick_reports (reporter);
+-- @split
+-- p_lower: přezdívka upravená jako při volbě (malá písmena bez diakritiky). Neznámá, vlastní a opakovaně nahlášená
+-- přezdívka vrací totéž co nové hlášení. first a nick se vrací jen u prvního nevyřízeného hlášení účtu (pro upozornění
+-- správce, hráči se neposílají). Limit 10 pokusů za den na účet, ať míří kamkoli.
+create or replace function account_report(p_hash text, p_lower text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid := account_auth_id(p_hash);
+  v_today date := (now() at time zone 'Europe/Prague')::date;
+  v_target accounts%rowtype;
+  v_first boolean;
+begin
+  if v_acc is null then
+    return jsonb_build_object('error', 'auth');
+  end if;
+  if not stats_bump('rp:' || v_acc::text, (v_today::timestamp at time zone 'Europe/Prague'), 1, 10) then
+    return jsonb_build_object('error', 'busy');
+  end if;
+  select * into v_target from accounts where nick_lower = p_lower and id <> v_acc;
+  if not found then
+    return jsonb_build_object('ok', true);
+  end if;
+  -- dvě současná hlášení téhož účtu nesmějí být obě první (zámek drží do konce transakce)
+  perform pg_advisory_xact_lock(hashtextextended('nick_report:' || v_target.id::text, 0));
+  v_first := not exists (select 1 from nick_reports where reported = v_target.id and pending);
+  insert into nick_reports (reported, reporter, reported_nick) values (v_target.id, v_acc, v_target.nick)
+  on conflict (reported, reporter) do update
+    set reported_nick = excluded.reported_nick, day = excluded.day, pending = true
+    where nick_reports.reported_nick <> excluded.reported_nick;   -- po změně přezdívky jde nahlásit znovu
+  -- upozornění nejvýš 10 za hodinu dohromady; hlášení se uloží i tak
+  if found and v_first and stats_bump('rpi', date_trunc('hour', now()), 1, 10) then
+    return jsonb_build_object('ok', true, 'first', true, 'nick', v_target.nick);
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+-- @split
+-- Pro správce: nevyřízená hlášení po účtech (jen účty, které přezdívku mají, jinak by na ně nešla žádná akce) a všechny
+-- přezdívky. Nikdy e-maily ani čísla účtů.
+create or replace function account_admin_list()
+returns jsonb language sql stable as $$
+  with
+  r as (
+    select a.nick, a.hidden, (array_agg(n.reported_nick order by n.day desc, n.reported_nick))[1] as reported_nick,
+           count(*) as cnt, min(n.day) as first_day, max(n.day) as last_day
+    from nick_reports n join accounts a on a.id = n.reported
+    where n.pending and a.nick is not null
+    group by a.id
+  )
+  select jsonb_build_object(
+    'reports', coalesce((select jsonb_agg(jsonb_build_object(
+        'nick', nick, 'reported_nick', reported_nick, 'count', cnt, 'first_day', to_char(first_day, 'YYYY-MM-DD'),
+        'last_day', to_char(last_day, 'YYYY-MM-DD'), 'hidden', hidden) order by last_day desc, cnt desc, nick) from r), '[]'::jsonb),
+    'accounts', coalesce((select jsonb_agg(jsonb_build_object(
+        'nick', nick, 'hidden', hidden, 'created', to_char(created, 'YYYY-MM-DD')) order by nick_lower)
+      from accounts where nick is not null), '[]'::jsonb))
+$$;
+-- @split
+-- Zásah správce. p_lower hledá účet podle současné přezdívky; p_new a p_new_lower jen pro rename (jinak prázdné).
+-- Každá akce uzavře nevyřízená hlášení účtu. Přejmenování skrytí nemění.
+create or replace function account_admin_action(p_action text, p_lower text, p_new text, p_new_lower text)
+returns jsonb language plpgsql as $$
+declare
+  v_acc uuid;
+begin
+  select id into v_acc from accounts where nick_lower = p_lower for update;
+  if not found then
+    return jsonb_build_object('error', 'not_found');
+  end if;
+  if p_action = 'hide' then
+    update accounts set hidden = true where id = v_acc;
+  elsif p_action = 'unhide' then
+    update accounts set hidden = false where id = v_acc;
+  elsif p_action = 'rename' then
+    update accounts set nick = p_new, nick_lower = p_new_lower where id = v_acc;
+  elsif p_action <> 'dismiss' then
+    return jsonb_build_object('error', 'fields');
+  end if;
+  update nick_reports set pending = false where reported = v_acc and pending;
+  return jsonb_build_object('ok', true);
+exception when unique_violation then
+  return jsonb_build_object('error', 'taken');
+end $$;
+-- @split
 create or replace function account_me(p_hash text)
 returns jsonb language plpgsql as $$
 declare
@@ -229,7 +326,8 @@ begin
     return jsonb_build_object('error', 'auth');
   end if;
   select * into v_row from accounts where id = v_acc;
-  return jsonb_build_object('account', jsonb_build_object('id', v_row.id, 'nick', v_row.nick, 'created', v_row.created));
+  return jsonb_build_object('account',
+    jsonb_build_object('id', v_row.id, 'nick', v_row.nick, 'created', v_row.created, 'hidden', v_row.hidden));
 end $$;
 -- @split
 -- Přezdívka: p_nick a p_lower jsou už upravené (NFC; malá písmena bez diakritiky počítá aplikace); prázdný řetězec přezdívku smaže.
@@ -273,6 +371,7 @@ begin
   select auth_user into v_auth from accounts where id = v_acc for update;
   delete from stats_drives where account = v_acc;
   get diagnostics v_n = row_count;
+  delete from stats_counters where kind = 'rp:' || v_acc::text;
   if to_regclass('neon_auth."user"') is not null then
     execute 'delete from neon_auth."user" where id::text = $1' using v_auth::text;
   end if;
@@ -280,8 +379,8 @@ begin
   return jsonb_build_object('deleted', v_n);
 end $$;
 -- @split
--- Kopie údajů: účet, e-mail z Neon Auth (bez schématu null), jízdy ve tvaru z POST /api/stats/drive (místo age_s je day)
--- a nejlepší kola účtu (best).
+-- Kopie údajů: účet, e-mail z Neon Auth (bez schématu null), jízdy ve tvaru z POST /api/stats/drive (místo age_s je day),
+-- nejlepší kola účtu (best) a hlášení přezdívek, která účet sám poslal (reports).
 create or replace function account_export(p_hash text)
 returns jsonb language plpgsql as $$
 declare
@@ -290,6 +389,7 @@ declare
   v_email text := null;
   v_drives jsonb;
   v_best jsonb;
+  v_reports jsonb;
 begin
   if v_acc is null then
     return jsonb_build_object('error', 'auth');
@@ -311,11 +411,15 @@ begin
     'ms', b.best_ms, 'day', to_char(b.day, 'YYYY-MM-DD')
   ) order by b.track, b.geo, b.phys, b.phys_ver, b.class), '[]'::jsonb) into v_best
   from account_best b where b.account = v_acc;
+  select coalesce(jsonb_agg(jsonb_build_object('reported_nick', n.reported_nick, 'day', to_char(n.day, 'YYYY-MM-DD'))
+    order by n.day, n.reported_nick), '[]'::jsonb) into v_reports
+  from nick_reports n where n.reporter = v_acc;
   return jsonb_build_object(
     'account', jsonb_build_object('id', v_row.id, 'nick', v_row.nick, 'created', v_row.created),
     'email', to_jsonb(v_email),
     'drives', v_drives,
-    'best', v_best);
+    'best', v_best,
+    'reports', v_reports);
 end $$;
 -- @split
 -- p_token: otisk tokenu účtu, nebo prázdný řetězec bez účtu. Neplatný token = error auth ještě před jakýmkoli zápisem.

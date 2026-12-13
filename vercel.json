@@ -42,6 +42,18 @@
       "destination": "/api/account?__p=rank"
     },
     {
+      "source": "/api/account/report",
+      "destination": "/api/account?__p=report"
+    },
+    {
+      "source": "/api/account/admin/list",
+      "destination": "/api/account?__p=admin/list"
+    },
+    {
+      "source": "/api/account/admin/action",
+      "destination": "/api/account?__p=admin/action"
+    },
+    {
       "source": "/api/account/:path*",
       "destination": "/api/account?__p="
     }

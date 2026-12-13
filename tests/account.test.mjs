@@ -1,9 +1,10 @@
 // Testy API účtu (/api/account/*) a značení jízd účtem. Spuštění: node --test tests/
 //  (a) validace, chybějící nastavení a klient Neon Auth bez databáze vždy (proti místní náhradě tests/fake-neon-auth.mjs);
 //  (b) databázové testy jen s STATS_TEST_DATABASE_URL (testovací větev Neonu) nebo STATS_TEST_DOCKER=1.
-import { test, describe, before, after } from "node:test";
+import { test, describe, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { createServer } from "node:http";
 import drive from "../api/stats/drive.js";
 import loginStart from "../api/account/login/_start.js";
 import loginVerify from "../api/account/login/_verify.js";
@@ -13,10 +14,12 @@ import logout from "../api/account/_logout.js";
 import del from "../api/account/_delete.js";
 import exp from "../api/account/_export.js";
 import rank from "../api/account/_rank.js";
+import report, { REPORT_LABEL, setGithubApiForTests } from "../api/account/_report.js";
+import { adminAction, adminList } from "../api/account/_admin.js";
 import leaderboard from "../api/stats/leaderboard.js";
 import statsDel from "../api/stats/delete.js";
 import cleanup from "../api/stats/cleanup.js";
-import { normalizeEmail, normalizeNick, nickNevhodny, readBearer } from "../api/account/_lib.js";
+import { nickKey, normalizeEmail, normalizeNick, nickNevhodny, readBearer } from "../api/account/_lib.js";
 import { sha256hex, sql } from "../api/stats/_lib.js";
 import { applySchema } from "../db/apply.mjs";
 import { dbMode, setupDb } from "./dbenv.mjs";
@@ -48,7 +51,7 @@ const mkBatch = (i, drives) => ({ v: 1, install: i.install, key_hash: sha256hex(
 
 const saved = { ...process.env };
 function restoreEnv() {
-  for (const k of ["DATABASE_URL", "NEON_AUTH_BASE_URL", "ACCOUNT_ORIGIN", "CRON_SECRET", "STATS_ADMIN_TOKEN"]) {
+  for (const k of ["DATABASE_URL", "NEON_AUTH_BASE_URL", "ACCOUNT_ORIGIN", "CRON_SECRET", "STATS_ADMIN_TOKEN", "GITHUB_REQUESTS_TOKEN", "REQUESTS_REPO"]) {
     if (saved[k] === undefined) delete process.env[k];
     else process.env[k] = saved[k];
   }
@@ -88,7 +91,7 @@ describe("směrování /api/account (jedna funkce)", () => {
     }
   });
   test("cesta z přepisu (__p) i přímá cesta vedou na stejnou obsluhu, __p se k obsluze nedostane", async () => {
-    assert.deepEqual(Object.keys(ROUTES).sort(), ["delete", "export", "login/start", "login/verify", "logout", "me", "profile", "rank"]);
+    assert.deepEqual(Object.keys(ROUTES).sort(), ["admin/action", "admin/list", "delete", "export", "login/start", "login/verify", "logout", "me", "profile", "rank", "report"]);
     for (const u of ["https://x.test/api/account/me", "https://x.test/api/account?__p=me"]) {
       const r = await call(u);
       assert.equal(r.status, 401, u);
@@ -127,6 +130,14 @@ describe("pravidla e-mailu a přezdívky", () => {
     }
     for (const x of ["Karel Novák", "Skokan", "Passat", "Pepa Racer", "Jiří", "Hancock", "Ahoj_123"]) {
       assert.equal(normalizeNick(x) === null, false, x);
+    }
+  });
+  test("klíč pro vyhledání přezdívky: jako při volbě, ale bez filtru a délkových pravidel", () => {
+    assert.equal(nickKey("  Jiří   Novák "), "jiri novak");
+    assert.equal(nickKey("KURVA"), "kurva");
+    assert.equal(nickKey("ab"), "ab");
+    for (const x of ["", "   ", "a".repeat(65), "ab\u0000cd", "ab\ncd", "ab\ud800", 5, null, undefined, ["abc"]]) {
+      assert.equal(nickKey(x), null, JSON.stringify(x));
     }
   });
   test("hlavička Authorization", () => {
@@ -225,6 +236,55 @@ describe("účet bez databáze", () => {
         }
       }
     }
+  });
+
+  test("report: tvar těla, token a nastavení (bez dotazu do databáze)", async () => {
+    nastav();
+    assert.equal((await get(report)).status, 405);
+    assert.equal((await post(report, "{}", { "content-type": "text/plain" })).status, 415);
+    assert.equal((await post(report, "x".repeat(4097))).status, 413);
+    for (const b of [{ v: 1 }, { v: 1, nick: null }, { v: 1, nick: "" }, { v: 1, nick: 5 }, { v: 1, nick: "a".repeat(65) }, { v: 1, nick: "abc", extra: 1 }]) {
+      assert.deepEqual((await json(await post(report, b, bearer(hex(64))))).body, { ok: false, error: "fields" }, JSON.stringify(b));
+    }
+    const a = await json(await post(report, { v: 1, nick: "abc" }));
+    assert.deepEqual([a.status, a.body, a.cache], [401, { ok: false, error: "auth" }, "no-store"]);
+    delete process.env.DATABASE_URL;
+    assert.equal((await post(report, { v: 1, nick: "abc" }, bearer(hex(64)))).status, 503);
+  });
+
+  test("správa: bez STATS_ADMIN_TOKEN nebo se špatným 401, pak metoda, tělo a nastavení", async () => {
+    nastav();
+    const call = async (h, method, headers = {}, body) =>
+      json(await h.fetch(new Request(URL0 + "x", { method, headers: { "content-type": "application/json", ...headers }, body })));
+    const akce = (b, headers) => call(adminAction, "POST", headers, typeof b === "string" ? b : JSON.stringify(b));
+    delete process.env.STATS_ADMIN_TOKEN;
+    for (const h of [{}, bearer(""), bearer("undefined"), bearer("t-admin")]) {
+      assert.equal((await call(adminList, "GET", h)).status, 401);
+      assert.equal((await akce({ v: 1, action: "hide", nick: "abc" }, h)).status, 401);
+    }
+    process.env.STATS_ADMIN_TOKEN = "t-admin";
+    for (const h of [{}, bearer("jiny"), bearer(hex(64)), { authorization: "Basic t-admin" }]) {
+      const a = await call(adminList, "GET", h);
+      assert.deepEqual([a.status, a.body, a.cache], [401, { ok: false, error: "auth" }, "no-store"]);
+      assert.equal((await akce("{nejson", h)).status, 401);
+    }
+    const ok = bearer("t-admin");
+    assert.equal((await call(adminList, "POST", ok, "{}")).status, 405);
+    assert.equal((await call(adminAction, "GET", ok)).status, 405);
+    assert.equal((await akce("{nejson", ok)).body.error, "json");
+    assert.equal((await akce("x".repeat(4097), ok)).status, 413);
+    const hide = { v: 1, action: "hide", nick: "abc" };
+    for (const b of [
+      { v: 1, action: "delete", nick: "abc" }, { v: 1, action: "hide" }, { v: 1, nick: "abc" }, { ...hide, extra: 1 },
+      { ...hide, v: 2 }, { ...hide, nick: "" }, { ...hide, nick: 5 }, { ...hide, new_nick: "Nova" }, { ...hide, action: "rename" },
+    ]) assert.deepEqual((await akce(b, ok)).body, { ok: false, error: "fields" }, JSON.stringify(b));
+    for (const n of ["ab", "kurva", "ab!c", null, ""]) {
+      assert.deepEqual((await akce({ ...hide, action: "rename", new_nick: n }, ok)).body, { ok: false, error: "nick_invalid" }, String(n));
+    }
+    delete process.env.DATABASE_URL;
+    assert.equal((await call(adminList, "GET", ok)).status, 503);
+    assert.equal((await akce(hide, ok)).status, 503);
+    restoreEnv();
   });
 
   test("login/verify: špatný kód, vyčerpané pokusy, prošlý kód, Origin a nedostupná služba", async () => {
@@ -420,7 +480,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
       const m = await json(await get(me, bearer(t)));
       assert.equal(m.status, 200);
       assert.equal(m.cache, "no-store");
-      assert.deepEqual(Object.keys(m.body.account).sort(), ["created", "id", "nick"]);
+      assert.deepEqual(Object.keys(m.body.account).sort(), ["created", "hidden", "id", "nick"]);
       assert.equal(m.body.account.id, v1.body.account.id);
       assert.match(m.body.account.created, /^\d{4}-\d{2}-\d{2}$/);
     }
@@ -697,7 +757,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     const e = await json(await get(exp, u.h));
     assert.equal(e.status, 200);
     assert.equal(e.cache, "no-store");
-    assert.deepEqual(Object.keys(e.body).sort(), ["account", "best", "drives", "email", "ok"]);
+    assert.deepEqual(Object.keys(e.body).sort(), ["account", "best", "drives", "email", "ok", "reports"]);
     assert.deepEqual(e.body.account, { id: u.id, nick, created: e.body.account.created });
     assert.equal(e.body.email, hasUserTable ? u.adr : null);
     assert.equal(e.body.drives.length, 2);
@@ -1063,7 +1123,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [20000], age_s: 2 * 86400 }), mkDrive({ track: t, laps_ms: [23000], motor: 21.5, fdr: 5 })], u.h);
     await poslat(newInstall(), [mkDrive({ track: t, laps_ms: [10000] })], jiny.h);
     const e = await json(await get(exp, u.h));
-    assert.deepEqual(Object.keys(e.body).sort(), ["account", "best", "drives", "email", "ok"]);
+    assert.deepEqual(Object.keys(e.body).sort(), ["account", "best", "drives", "email", "ok", "reports"]);
     assert.deepEqual(e.body.best, [
       { track: t, geo: GEO, phys: "full", phys_ver: "g4", class: "17.5T", ms: 20000, day: await dayAgo(2 * 86400) },
       { track: t, geo: GEO, phys: "full", phys_ver: "g4", class: "21.5T", ms: 23000, day: await dayAgo(0) },
@@ -1075,5 +1135,236 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
   test("stávající klíče výsledku úklidu zůstaly", async () => {
     const c = await (await cleanup.fetch(new Request(URL0 + "x", { headers: bearer("t-cron") }))).json();
     for (const k of ["moved", "installs_deleted"]) assert.ok(k in c, k);
+  });
+
+  // ---------- nahlášení a správa přezdívek ----------
+  describe("nahlášení a správa přezdívek", () => {
+    let gh; // místní náhrada GitHubu, na skutečný se testy nikdy nedostanou
+    const issues = [];
+    let ghStatus = 201;
+    before(async () => {
+      gh = createServer(async (req, res) => {
+        let text = "";
+        for await (const c of req) text += c;
+        issues.push({ method: req.method, url: req.url, auth: req.headers.authorization, body: JSON.parse(text) });
+        res.writeHead(ghStatus, { "content-type": "application/json" });
+        res.end("{}");
+      });
+      await new Promise((ok) => gh.listen(0, "127.0.0.1", ok));
+    });
+    after(async () => {
+      setGithubApiForTests(null);
+      await new Promise((ok) => gh.close(ok));
+    });
+    beforeEach(async () => {
+      issues.length = 0;
+      ghStatus = 201;
+      setGithubApiForTests(`http://127.0.0.1:${gh.address().port}`);
+      process.env.GITHUB_REQUESTS_TOKEN = "t-github";
+      process.env.REQUESTS_REPO = "nekdo/zkusebni";
+      process.env.STATS_ADMIN_TOKEN = "t-admin";
+      // přihlášení v testech nesmí narazit na strop 200 kódů za hodinu
+      await raw("update stats_counters set n = 0 where kind = 'login'");
+    });
+
+    const jmeno = () => "N" + hex(12);
+    const sNickem = async (nick = jmeno()) => {
+      const u = await ucet();
+      u.nick = await nastavNick(u, nick);
+      return u;
+    };
+    const nahlas = async (u, nick) => json(await post(report, { v: 1, nick }, u.h));
+    const seznam = async () => {
+      const r = await json(await adminList.fetch(new Request(URL0 + "x", { headers: bearer("t-admin") })));
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      return r;
+    };
+    const akce = async (action, nick, o = {}) => json(await post(adminAction, { v: 1, action, nick, ...o }, bearer("t-admin")));
+    const hlaseni = async (nick) => (await seznam()).body.reports.find((x) => x.nick === nick);
+    const pocetHlaseni = (id) => one("select count(*)::int from nick_reports where reported = $1::uuid", [id]);
+    const zHracu = async (t) => (await (await board(Q(t))).json()).rows.map((x) => x.nick);
+
+    test("stejná odpověď pro existující, neexistující, vlastní i opakované; issue jen u prvního nevyřízeného", async () => {
+      const cil = await sNickem("Žluťák " + hex(6));
+      const a = await sNickem();
+      const b = await ucet();
+      for (const [kdo, nick] of [[a, cil.nick.toUpperCase()], [a, cil.nick], [a, jmeno()], [a, a.nick]]) {
+        const r = await nahlas(kdo, nick);
+        assert.deepEqual([r.status, r.body, r.cache], [200, { ok: true }, "no-store"], nick);
+      }
+      assert.equal(await pocetHlaseni(cil.id), 1);
+      assert.equal(await pocetHlaseni(a.id), 0);
+      assert.equal(issues.length, 1);
+      const i = issues[0];
+      assert.deepEqual([i.method, i.url, i.auth], ["POST", "/repos/nekdo/zkusebni/issues", "Bearer t-github"]);
+      assert.deepEqual(i.body.labels, [REPORT_LABEL]);
+      assert.equal(REPORT_LABEL, "nahlášená přezdívka");
+      assert.ok(i.body.body.includes("```\n" + cil.nick + "\n```"), i.body.body);
+      assert.equal(i.body.title.includes(cil.nick), false);
+      const cele = JSON.stringify(i.body);
+      for (const x of [a.nick, a.id, a.adr, cil.id, cil.adr]) assert.equal(cele.includes(x), false, x);
+      // druhý nahlašovatel: přibude hlášení, ne issue
+      assert.equal((await nahlas(b, cil.nick)).status, 200);
+      assert.equal(await pocetHlaseni(cil.id), 2);
+      assert.equal(issues.length, 1);
+      const h = await hlaseni(cil.nick);
+      const dnes = await dayAgo(0);
+      assert.deepEqual(h, { nick: cil.nick, reported_nick: cil.nick, count: 2, first_day: dnes, last_day: dnes, hidden: false });
+      // po zamítnutí: stejný nahlašovatel nic nezaloží, nový založí další issue
+      assert.deepEqual((await akce("dismiss", cil.nick)).body, { ok: true });
+      assert.equal(await hlaseni(cil.nick), undefined);
+      assert.equal((await nahlas(a, cil.nick)).status, 200);
+      assert.equal(await hlaseni(cil.nick), undefined);
+      assert.equal(issues.length, 1);
+      assert.equal((await nahlas(await ucet(), cil.nick)).status, 200);
+      assert.equal(issues.length, 2);
+      assert.equal((await hlaseni(cil.nick)).count, 1);
+    });
+
+    test("současná hlášení téhož účtu založí jen jedno issue", async () => {
+      const cil = await sNickem();
+      const lide = [];
+      for (let i = 0; i < 5; i++) lide.push(await ucet());
+      const rs = await Promise.all(lide.map((u) => nahlas(u, cil.nick)));
+      assert.deepEqual(rs.map((r) => r.status), [200, 200, 200, 200, 200]);
+      assert.equal(await pocetHlaseni(cil.id), 5);
+      assert.equal(issues.length, 1);
+    });
+
+    test("chyba GitHubu ani chybějící nastavení hlášení neshodí; ve výpisu není přezdívka ani token", async () => {
+      const u = await ucet();
+      const logy = zachytVypisy();
+      const cile = [];
+      try {
+        for (const pripad of ["500", "nedostupny", "bez tokenu", "bez repa"]) {
+          const cil = await sNickem();
+          cile.push(cil);
+          ghStatus = pripad === "500" ? 500 : 201;
+          setGithubApiForTests(pripad === "nedostupny" ? "http://127.0.0.1:1" : `http://127.0.0.1:${gh.address().port}`);
+          process.env.GITHUB_REQUESTS_TOKEN = "t-github";
+          process.env.REQUESTS_REPO = "nekdo/zkusebni";
+          if (pripad === "bez tokenu") delete process.env.GITHUB_REQUESTS_TOKEN;
+          if (pripad === "bez repa") delete process.env.REQUESTS_REPO;
+          const r = await nahlas(u, cil.nick);
+          assert.deepEqual([r.status, r.body], [200, { ok: true }], pripad);
+          assert.equal(await pocetHlaseni(cil.id), 1, pripad);
+        }
+      } finally {
+        logy.konec();
+      }
+      assert.equal(issues.length, 1, "na náhradu došel jen případ se stavem 500");
+      assert.equal(logy.logy.length, 4);
+      for (const l of logy.logy) for (const x of [...cile.map((c) => c.nick), "t-github", u.token]) assert.equal(l.includes(x), false, l);
+    });
+
+    test("nejvýš 10 pokusů za den na účet, ať míří kamkoli", async () => {
+      const u = await ucet();
+      const cil = await sNickem();
+      for (let i = 0; i < 10; i++) assert.equal((await nahlas(u, jmeno())).status, 200, String(i));
+      const r = await nahlas(u, cil.nick);
+      assert.deepEqual([r.status, r.body], [429, { ok: false, error: "busy" }]);
+      assert.equal(await pocetHlaseni(cil.id), 0);
+      // jiný účet limit nemá vyčerpaný
+      assert.equal((await nahlas(await ucet(), cil.nick)).status, 200);
+      // druhý den jde zase
+      await raw("update stats_counters set bucket = bucket - interval '1 day' where kind = $1", ["rp:" + u.id]);
+      assert.equal((await nahlas(u, cil.nick)).status, 200);
+      assert.equal(await pocetHlaseni(cil.id), 2);
+    });
+
+    test("správa: skrýt, vrátit, přejmenovat, zamítnout; skrytí přežije volbu nové přezdívky", async () => {
+      const t = trk();
+      const cil = await hrac(t, 20000);
+      const jiny = await sNickem();
+      const u = await ucet();
+      await nahlas(u, cil.nick);
+      assert.deepEqual(await zHracu(t), [cil.nick]);
+      const skryt = await akce("hide", cil.nick.toLowerCase());
+      assert.deepEqual([skryt.status, skryt.body, skryt.cache], [200, { ok: true }, "no-store"]);
+      assert.equal(await hlaseni(cil.nick), undefined, "zásah uzavírá hlášení");
+      assert.deepEqual(await zHracu(t), []);
+      assert.equal((await json(await get(me, cil.h))).body.account.hidden, true);
+      assert.equal((await json(await get(me, jiny.h))).body.account.hidden, false);
+      const nova = await nastavNick(cil, jmeno());
+      assert.equal((await json(await get(me, cil.h))).body.account.hidden, true);
+      assert.deepEqual(await zHracu(t), []);
+      assert.deepEqual((await akce("unhide", nova)).body, { ok: true });
+      assert.deepEqual(await zHracu(t), [nova]);
+
+      await nahlas(await ucet(), nova);
+      const obsazena = await akce("rename", nova, { new_nick: jiny.nick.toUpperCase() });
+      assert.deepEqual([obsazena.status, obsazena.body], [409, { ok: false, error: "nick_taken" }]);
+      assert.equal((await hlaseni(nova)).count, 1, "nezdařená akce hlášení neuzavře");
+      const prejm = jmeno();
+      assert.deepEqual((await akce("rename", nova, { new_nick: `  ${prejm} ` })).body, { ok: true });
+      assert.equal((await json(await get(me, cil.h))).body.account.nick, prejm);
+      assert.equal(await hlaseni(prejm), undefined);
+      assert.deepEqual(await zHracu(t), [prejm]);
+
+      for (const a of ["hide", "unhide", "dismiss"]) {
+        const r = await akce(a, jmeno());
+        assert.deepEqual([r.status, r.body], [404, { ok: false, error: "not_found" }], a);
+      }
+      assert.equal((await akce("rename", nova, { new_nick: jmeno() })).status, 404);
+    });
+
+    test("přezdívku, kterou dnešní filtr nepustí, jde nahlásit, skrýt i přejmenovat", async () => {
+      const cil = await ucet();
+      const nick = "Kurva " + hex(6);
+      await raw("update accounts set nick = $2, nick_lower = $3 where id = $1::uuid", [cil.id, nick, nick.toLowerCase()]);
+      assert.equal((await nahlas(await ucet(), nick)).status, 200);
+      assert.equal((await hlaseni(nick)).count, 1);
+      assert.deepEqual((await akce("hide", nick)).body, { ok: true });
+      assert.deepEqual((await akce("rename", nick, { new_nick: jmeno() })).body, { ok: true });
+    });
+
+    test("seznam: všechny přezdívky bez e-mailů a čísel účtů; účet bez přezdívky v hlášeních není", async () => {
+      const cil = await sNickem();
+      const u = await sNickem();
+      await nahlas(u, cil.nick);
+      const s = await seznam();
+      assert.equal(s.cache, "no-store");
+      assert.deepEqual(Object.keys(s.body).sort(), ["accounts", "ok", "reports"]);
+      const a = s.body.accounts.find((x) => x.nick === u.nick);
+      assert.deepEqual(a, { nick: u.nick, hidden: false, created: await dayAgo(0) });
+      assert.ok(s.body.accounts.every((x) => typeof x.nick === "string" && Object.keys(x).length === 3));
+      const text = JSON.stringify(s.body);
+      for (const x of [cil.id, u.id, cil.adr, u.adr]) assert.equal(text.includes(x), false, x);
+      // smazaná přezdívka: hlášení čeká, až si účet zvolí další, a ukáže i tu nahlášenou
+      assert.equal((await post(profile, { v: 1, nick: null }, cil.h)).status, 200);
+      assert.equal((await seznam()).body.reports.some((x) => x.reported_nick === cil.nick), false);
+      const dalsi = await nastavNick(cil, jmeno());
+      assert.equal((await hlaseni(dalsi)).reported_nick, cil.nick);
+    });
+
+    test("export vrací jen vlastní hlášení; smazání kteréhokoli účtu hlášení smaže", async () => {
+      const cil = await sNickem();
+      const a = await sNickem();
+      const b = await ucet();
+      await nahlas(a, cil.nick);
+      await nahlas(b, cil.nick);
+      await nahlas(cil, a.nick);
+      const e = await json(await get(exp, a.h));
+      assert.deepEqual(e.body.reports, [{ reported_nick: cil.nick, day: await dayAgo(0) }]);
+      assert.deepEqual((await json(await get(exp, (await ucet()).h))).body.reports, []);
+      assert.equal((await post(del, { v: 1 }, b.h)).status, 200);
+      assert.equal(await one("select count(*)::int from stats_counters where kind = $1", ["rp:" + b.id]), 0);
+      assert.equal(await pocetHlaseni(cil.id), 1);
+      assert.equal((await post(del, { v: 1 }, cil.h)).status, 200);
+      assert.equal(await one("select count(*)::int from nick_reports where reported = $1::uuid or reporter = $1::uuid", [cil.id]), 0);
+    });
+
+    test("úklid účtu po 24 měsících smaže hlášení nahlášeného i nahlašovatele", async () => {
+      const cil = await sNickem();
+      const a = await sNickem();
+      const b = await sNickem();
+      await nahlas(a, cil.nick);
+      await nahlas(cil, b.nick);
+      await nahlas(b, a.nick);
+      await raw("update accounts set last_seen = (now() - interval '25 months')::date where id = $1::uuid", [cil.id]);
+      assert.equal((await cleanup.fetch(new Request(URL0 + "x", { headers: bearer("t-cron") }))).status, 200);
+      assert.equal(await one("select count(*)::int from nick_reports where reported = $1::uuid or reporter = $1::uuid", [cil.id]), 0);
+      assert.equal(await pocetHlaseni(a.id), 1);
+    });
   });
 });

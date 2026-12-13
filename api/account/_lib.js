@@ -46,17 +46,30 @@ export function nickNevhodny(nick) {
   return NEVHODNA_SLOVA.some((w) => z.includes(w));
 }
 
+// Úprava zapsané přezdívky (NFC, ořez, sloučení mezer) a klíč pro jedinečnost (malými písmeny bez diakritiky).
+const upravitNick = (s) => s.normalize("NFC").replace(/ {2,}/g, " ").replace(/^ +| +$/g, "");
+const klicNicku = (nick) => nick.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
+
+// Klíč pro vyhledání existující přezdívky (nahlášení, správa). Záměrně bez pravidel a filtru slov: přezdívka, kterou by
+// dnešní filtr už nepustil, musí jít nahlásit i skrýt. Vrací null, když to přezdívka být nemůže (ne řetězec, prázdná,
+// delší než 64 znaků, řídicí znaky nebo neúplný pár UTF-16, který by databáze odmítla).
+export function nickKey(s) {
+  if (typeof s !== "string" || !s.isWellFormed() || /\p{Cc}/u.test(s)) return null;
+  const nick = upravitNick(s);
+  if (nick === "" || [...nick].length > 64) return null;
+  return klicNicku(nick);
+}
+
 // Vrací { nick, lower } (nick po NFC, oříznutí a sloučení mezer; lower malými písmeny a bez diakritiky pro jedinečnost,
 // takže „Jiří“ a „Jiri“ jsou táž přezdívka) nebo null.
 export function normalizeNick(s) {
   if (typeof s !== "string") return null;
-  const nick = s.normalize("NFC").replace(/ {2,}/g, " ").replace(/^ +| +$/g, "");
+  const nick = upravitNick(s);
   const len = [...nick].length;
   if (len < 3 || len > 16) return null;
   if (!/^[\p{L}\p{N} _-]+$/u.test(nick)) return null;
   if (nickNevhodny(nick)) return null;
-  const lower = nick.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
-  return { nick, lower };
+  return { nick, lower: klicNicku(nick) };
 }
 
 // ---------- kontrola těla ----------

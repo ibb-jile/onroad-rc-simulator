@@ -12,6 +12,8 @@ import logout from "./account/_logout.js";
 import del from "./account/_delete.js";
 import exportData from "./account/_export.js";
 import rank from "./account/_rank.js";
+import report from "./account/_report.js";
+import { adminAction, adminList } from "./account/_admin.js";
 
 export const ROUTES = {
   "login/start": loginStart,
@@ -22,6 +24,9 @@ export const ROUTES = {
   delete: del,
   export: exportData,
   rank,
+  report,
+  "admin/list": adminList,
+  "admin/action": adminAction,
 };
 
 export default {

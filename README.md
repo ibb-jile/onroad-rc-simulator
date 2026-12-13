@@ -84,6 +84,9 @@ by Neon Auth; our functions only use it to check the email, close its session at
 | `/api/account/delete` | POST | `{v}`: deletes the account, its tokens, every drive marked with it and the Neon Auth user. |
 | `/api/account/export` | GET | Copy of the data: account, email (from `neon_auth`, `null` when that schema does not exist), drives and `best` (the account's best laps). |
 | `/api/account/rank?track=&geo=&phys=&phys_ver=&class=` | GET | The account's own best time and rank among visible accounts: `{ms, day, rank, players, listed}` (`ms`, `day`, `rank` are `null` without a time). Same parameters and checks as the leaderboard, `no-store`, 401 `auth`. |
+| `/api/account/report` | POST | Not deployed yet. `{v, nick}` with a token: reports another player's nickname. The answer is `{ok: true}` for an existing, unknown, own or already reported one; at most 10 a day per account (429 `busy`). The first pending report of an account opens a GitHub issue (only the nickname in it); a GitHub failure does not fail the report. |
+| `/api/account/admin/list` | GET | Not deployed yet. `Authorization: Bearer <STATS_ADMIN_TOKEN>`: pending reports and all nicknames, never emails or account numbers. |
+| `/api/account/admin/action` | POST | Not deployed yet. Same token; `{v, action, nick, new_nick?}` with `hide`, `unhide`, `rename` or `dismiss`; closes the account's pending reports. 404 `not_found`, 409 `nick_taken`, 400 `nick_invalid` / `fields`. |
 
 `POST /api/stats/drive` accepts an optional `Authorization: Bearer <token>`: accepted drives are then marked with the
 account; an invalid token gives 401 `auth` and nothing is stored. Without the header nothing changes.
@@ -96,6 +99,10 @@ timeout). Extra environment variables on Vercel:
 - `NEON_AUTH_BASE_URL`: base URL of the Neon Auth branch (missing: 503 `config` on the login routes).
 - `ACCOUNT_ORIGIN`: value of the `Origin` header sent to Neon Auth (default `https://onroadrc.cz`; it must be among the trusted
   origins of Neon Auth).
+- `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO` (the same as for track requests) for the nickname report issue (label
+  `nahlášená přezdívka`), and `STATS_ADMIN_TOKEN` for the two admin routes.
+
+The nickname rules page is `rules.html`. Reports are in the table `nick_reports` (removed with either account).
 
 Schema (in `db/stats.sql`): `accounts`, `account_tokens`, `account_best` (best lap per account, track, `geo`, physics, physics
 version and class; filled by `stats_add` with a token and by sign-in with `adopt`, only from `laps_ms`, never for class `open`;
