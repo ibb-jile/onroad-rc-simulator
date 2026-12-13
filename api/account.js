@@ -13,6 +13,7 @@ import del from "./account/_delete.js";
 import exportData from "./account/_export.js";
 import rank from "./account/_rank.js";
 import report from "./account/_report.js";
+import otpHook from "./account/_otphook.js";
 import { adminAction, adminList } from "./account/_admin.js";
 
 export const ROUTES = {
@@ -27,6 +28,7 @@ export const ROUTES = {
   report,
   "admin/list": adminList,
   "admin/action": adminAction,
+  "otp-hook": otpHook,
 };
 
 export default {

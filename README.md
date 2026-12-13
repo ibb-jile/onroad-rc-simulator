@@ -76,8 +76,9 @@ by Neon Auth; our functions only use it to check the email, close its session at
 
 | Route | Method | Purpose |
 |---|---|---|
-| `/api/account/login/start` | POST | `{v, email, lang}`: sends a one-time code (same answer whether the account exists or not). Limits: 5 per hour per email (only a hash is counted) and 200 per hour in total (429 `busy`). |
+| `/api/account/login/start` | POST | `{v, email, lang}`: sends a one-time code (the email comes in the language `cs`/`en` given here, via the `otp-hook` webhook; same answer whether the account exists or not). Limits: 5 per hour per email (only a hash is counted) and 200 per hour in total (429 `busy`). |
 | `/api/account/login/verify` | POST | `{v, email, code, install?, key_hash?, adopt?}`: verifies the code, creates or finds the account, returns `{token, account}`. `adopt: true` marks the installation's earlier drives with the account (403 `key` for a wrong key; an installation the server has not seen yet is fine, there is just nothing to adopt). 403 `code` / `attempts` for a wrong or exhausted code. |
+| `/api/account/otp-hook` | POST | Webhook of Neon Auth (event `send.otp`), not for the game: Neon creates the code and posts it here, the function emails it through Resend (see below). No player token, protected only by the signature. |
 | `/api/account/me` | GET | Account of the `Authorization: Bearer <token>` token (also extends its validity). |
 | `/api/account/profile` | POST | `{v, nick}`: nickname (3-16 characters, unique ignoring case and diacritics, word filter; `null` removes it). 400 `nick_invalid`, 409 `nick_taken`. |
 | `/api/account/logout` | POST | `{v}`: this token stops working. |
@@ -102,11 +103,38 @@ timeout). Extra environment variables on Vercel:
 - `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO` (the same as for track requests) for the nickname report issue (label
   `nahlášená přezdívka`), and `STATS_ADMIN_TOKEN` for the two admin routes.
 
+- `RESEND_API_KEY`: Resend API key for the sign-in emails (missing: `otp-hook` answers 503 and logs `config`).
+- `MAIL_FROM`: sender of the emails, default `Onroad RC Simulator <noreply@onroadrc.cz>` (the domain must be verified in Resend).
+- `RESEND_API_URL`: base URL of the Resend API, default `https://api.resend.com` (only changed in tests).
+
+#### Sign-in code email (webhook `send.otp`)
+
+Neon Auth only creates the code; the email is sent by us. In the Neon Auth settings add a webhook for the event `send.otp`
+with the URL `https://onroadrc.cz/api/account/otp-hook` (the earlier Neon sender is then not used). The handler
+(`api/account/_otphook.js`):
+
+- reads the raw request body (the router passes the original bytes on; the body is limited to 16 kB, more gives 413) and verifies
+  the detached JWS in `Neon-Better-Auth-Signature` over exactly these bytes (Ed25519, key chosen by
+  `Neon-Better-Auth-Signature-Kid` from `${NEON_AUTH_BASE_URL}/.well-known/jwks.json`, cached in memory, refreshed for an unknown
+  key at most once a minute; signed text is `timestamp "." base64url(body)`). A missing or invalid signature, or a timestamp older
+  than 5 minutes (or more than a minute in the future), gives 401. Only the `Neon-Better-Auth-*` headers are read;
+- ignores (200) every event other than `send.otp` and every `otp_type` other than `sign-in`;
+- takes the language from `login/start` (stored for 15 minutes in `account_login_lang` under the SHA-256 of the lowercase
+  email, the same hash as the login limit; no email in the clear). No record means English;
+- remembers the event id in `account_otp_events`, so a repeated delivery of the same event sends nothing (200);
+- sends the email by `POST {RESEND_API_URL}/emails` (5 s timeout, `Idempotency-Key` = event id). Resend 5xx, 429, 408 or a network
+  error give 502 and release the event id (Neon retries up to 3 times within 15 s); any other 4xx is logged and answered 200
+  because repeating cannot help. The log never contains an email or a code, only the kind of failure.
+
+If the webhook fails for good (no `RESEND_API_KEY`, Resend down, wrong domain), Neon Auth still answers the game with success
+and the player gets no email, so watch the function log for `account: otp-hook` lines. The daily cleanup removes the language
+records and event ids.
+
 The nickname rules page is `rules.html`. Reports are in the table `nick_reports` (removed with either account).
 
 Schema (in `db/stats.sql`): `accounts`, `account_tokens`, `account_best` (best lap per account, track, `geo`, physics, physics
 version and class; filled by `stats_add` with a token and by sign-in with `adopt`, only from `laps_ms`, never for class `open`;
-it outlives the 12-month drive cleanup and `stats/delete` and is removed with the account), the column `stats_drives.account`, and the functions `account_*` and
+it outlives the 12-month drive cleanup and `stats/delete` and is removed with the account), the column `stats_drives.account`, the small tables `account_login_lang` and `account_otp_events` (sign-in email language, webhook event ids), and the functions `account_*` and
 `stats_add` with a token argument (the old three-argument form remains as a wrapper). Deleting the Neon Auth user is done
 with `delete from neon_auth."user"`, skipped when that table does not exist (so the tests and `tests/serve.mjs` work without
 it). The database role must be allowed to delete from `neon_auth."user"`. The daily cleanup also removes expired tokens, old

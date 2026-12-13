@@ -12,6 +12,7 @@ export function fakeUserId(email) {
 
 // opts.fixedCode: pevný kód platný pro libovolný e-mail (i bez odeslání), jinak náhodný kód na každé odeslání.
 // opts.origin: očekávaná hlavička Origin (výchozí https://onroadrc.cz).
+// opts.jwks: objekt, který se vrací na GET /.well-known/jwks.json (pro zkoušku webhooku send.otp); state.jwksHits počítá volání.
 export async function startFakeNeon(opts = {}) {
   const origin = opts.origin || "https://onroadrc.cz";
   const state = {
@@ -21,6 +22,7 @@ export async function startFakeNeon(opts = {}) {
     signOuts: [], // hodnoty cookie z volání sign-out
     sessions: new Set(), // otevřené relace (hodnota cookie)
     origins: [], // hlavičky Origin ze všech volání
+    jwksHits: 0,
     mode: null, // null | "down" (všechna volání končí 500)
     userId: fakeUserId,
   };
@@ -33,6 +35,10 @@ export async function startFakeNeon(opts = {}) {
     for await (const c of req) raw += c;
     state.origins.push(req.headers.origin || "");
     if (state.mode === "down") return send(500, { code: "INTERNAL_SERVER_ERROR" });
+    if (req.method === "GET" && req.url === "/.well-known/jwks.json" && opts.jwks) {
+      state.jwksHits++;
+      return send(200, opts.jwks);
+    }
     if (req.method !== "POST") return send(404, { code: "NOT_FOUND" });
     if (req.headers.origin !== origin) return send(403, { code: "INVALID_ORIGIN" });
     let body = {};

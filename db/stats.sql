@@ -183,6 +183,53 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 -- @split
+-- Jazyk e-mailu s kódem: login/start si ho zapíše k otisku e-mailu (SHA-256 malými písmeny, stejný otisk jako u limitu,
+-- žádný e-mail), webhook Neon Auth send.otp ho podle otisku najde. Platí 15 minut, úklid maže zbytky.
+create table if not exists account_login_lang (
+  email_hash text primary key,
+  lang text not null check (lang in ('cs', 'en')),
+  created timestamptz not null default now()
+);
+-- @split
+-- Čísla událostí webhooku, které už se zpracovávají nebo zpracovaly (opakované doručení téhož čísla e-mail neposílá znovu).
+create table if not exists account_otp_events (
+  event_id text primary key,
+  created timestamptz not null default now()
+);
+-- @split
+create or replace function account_login_lang_set(p_email_hash text, p_lang text)
+returns jsonb language plpgsql as $$
+begin
+  insert into account_login_lang as l (email_hash, lang, created) values (p_email_hash, p_lang, now())
+  on conflict (email_hash) do update set lang = excluded.lang, created = now();
+  return jsonb_build_object('ok', true);
+end $$;
+-- @split
+-- Zabere číslo události a vrátí jazyk e-mailu (bez čerstvého záznamu en). Číslo, které už zabrané je, vrací dup = true.
+create or replace function account_otp_claim(p_event_id text, p_email_hash text)
+returns jsonb language plpgsql as $$
+declare
+  v_n integer;
+  v_lang text;
+begin
+  insert into account_otp_events (event_id) values (p_event_id) on conflict (event_id) do nothing;
+  get diagnostics v_n = row_count;
+  if v_n = 0 then
+    return jsonb_build_object('dup', true);
+  end if;
+  delete from account_login_lang where email_hash = p_email_hash and created <= now() - interval '15 minutes';
+  select lang into v_lang from account_login_lang where email_hash = p_email_hash;
+  return jsonb_build_object('dup', false, 'lang', coalesce(v_lang, 'en'));
+end $$;
+-- @split
+-- Uvolní číslo události, když se e-mail nepodařilo odeslat (další pokus Neon Auth ho pošle znovu).
+create or replace function account_otp_release(p_event_id text)
+returns jsonb language plpgsql as $$
+begin
+  delete from account_otp_events where event_id = p_event_id;
+  return jsonb_build_object('ok', true);
+end $$;
+-- @split
 -- Po ověření e-mailu: založí účet (nebo najde existující podle uživatele z Neon Auth), uloží otisk nového tokenu
 -- a s p_adopt označí účtem dosavadní jízdy instalace. Špatná instalace či klíč = error key a nic se nezmění.
 -- p_install a p_key jsou při p_adopt = false ignorované (hra smí poslat prázdný řetězec).
@@ -655,6 +702,10 @@ begin
   delete from stats_counters where bucket < now() - interval '3 days';
   -- čítače limitů odeslání kódů (otisk e-mailu) stačí den
   delete from stats_counters where (kind like 'lm:%' or kind = 'login') and bucket < now() - interval '1 day';
+
+  -- jazyky e-mailů s kódem (platí 15 minut) a čísla událostí webhooku (stačí den)
+  delete from account_login_lang where created < now() - interval '1 hour';
+  delete from account_otp_events where created < now() - interval '1 day';
 
   -- účty: prošlé tokeny pryč; účet 24 měsíců bez použití se smaže i s jízdami a uživatelem v Neon Auth
   delete from account_tokens where expires < now();

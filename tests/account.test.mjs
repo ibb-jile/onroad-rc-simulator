@@ -91,7 +91,7 @@ describe("směrování /api/account (jedna funkce)", () => {
     }
   });
   test("cesta z přepisu (__p) i přímá cesta vedou na stejnou obsluhu, __p se k obsluze nedostane", async () => {
-    assert.deepEqual(Object.keys(ROUTES).sort(), ["admin/action", "admin/list", "delete", "export", "login/start", "login/verify", "logout", "me", "profile", "rank", "report"]);
+    assert.deepEqual(Object.keys(ROUTES).sort(), ["admin/action", "admin/list", "delete", "export", "login/start", "login/verify", "logout", "me", "otp-hook", "profile", "rank", "report"]);
     for (const u of ["https://x.test/api/account/me", "https://x.test/api/account?__p=me"]) {
       const r = await call(u);
       assert.equal(r.status, 401, u);

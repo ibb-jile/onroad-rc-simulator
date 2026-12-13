@@ -54,6 +54,10 @@
       "destination": "/api/account?__p=admin/action"
     },
     {
+      "source": "/api/account/otp-hook",
+      "destination": "/api/account?__p=otp-hook"
+    },
+    {
       "source": "/api/account/:path*",
       "destination": "/api/account?__p="
     }

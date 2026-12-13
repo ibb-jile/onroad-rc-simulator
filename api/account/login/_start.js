@@ -1,4 +1,4 @@
-// POST /api/account/login/start: pošle e-mailem jednorázový kód (Neon Auth). Odpověď je stejná, ať účet existuje, nebo ne.
+// POST /api/account/login/start: pošle e-mailem jednorázový kód (kód vytvoří Neon Auth, e-mail odešle webhook otp-hook v jazyce hry). Odpověď je stejná, ať účet existuje, nebo ne.
 import { callJson, chyba, dbOdpoved, odpoved, sha256hex } from "../../stats/_lib.js";
 import { accountPost, neonConfigured, neonSendOtp, normalizeEmail } from "../_lib.js";
 
@@ -13,6 +13,8 @@ export default {
       // limit: 5 kódů za hodinu na e-mail (jen otisk) a 200 za hodinu celkem
       const lim = await callJson("account_login_limit($1)", [sha256hex(email)]);
       if (lim.error === "busy") return chyba(429, "busy");
+      // jazyk e-mailu s kódem pro webhook send.otp (k otisku téže normalizované adresy, jakou Neon Auth pošle malými písmeny)
+      await callJson("account_login_lang_set($1, $2)", [sha256hex(email), r.body.lang]);
     } catch (e) {
       return dbOdpoved(e);
     }
