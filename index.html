@@ -217,10 +217,6 @@ p { margin: 0; }
 .board-msg .btn-line { margin-top: 14px; background: transparent; font: 600 1rem/1.2 var(--font-body); cursor: pointer; }
 .board-out [hidden] { display: none !important; }
 
-/* poděkování */
-.thanks-names { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; max-width: 54rem; }
-.thanks-names li { font: 700 1.25rem/1.3 var(--font-display); overflow-wrap: anywhere; }
-
 section { padding-block: clamp(40px, 7vw, 80px); }
 section + section { border-top: 1px solid var(--rule); }
 
@@ -894,14 +890,6 @@ footer .logo-sm { flex-basis: 100%; }
     </div>
   </section>
 
-  <section id="podekovani" hidden>
-    <div class="wrap">
-      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h2><span lang="cs">Děkujeme za podporu a testování</span><span lang="en">Thank you for your support and testing</span></h2>
-      <ul class="thanks-names" id="thanks-names"></ul>
-    </div>
-  </section>
-
   <section id="prispevek">
     <div class="wrap support">
       <div>
@@ -1066,27 +1054,6 @@ footer .logo-sm { flex-basis: 100%; }
       }, function () { fail("err-network"); });
     }, function () { fail("err-image"); });
   });
-})();
-</script>
-<script>
-// Poděkování: jména z thanks.json (stejný soubor čte hra). Prázdný seznam nebo chyba = sekce zůstane skrytá.
-// Čištění jmen je stejné jako ve hře: bez řídicích, obousměrných a nulových znaků, 1 až 40 znaků, bez duplicit, nejvýš 300.
-(function () {
-  var sec = document.getElementById("podekovani"), ul = document.getElementById("thanks-names");
-  fetch("/thanks.json").then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (j) {
-    if (!j || j.v !== 1 || !Array.isArray(j.names)) return;
-    var seen = new Set();
-    j.names.forEach(function (n) {
-      if (typeof n !== "string") return;
-      n = n.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, "").trim();
-      if (!n || Array.from(n).length > 40 || seen.has(n) || seen.size >= 300) return;
-      seen.add(n);
-      var li = document.createElement("li");
-      li.textContent = n;
-      ul.appendChild(li);
-    });
-    sec.hidden = !seen.size;
-  }).catch(function () {});
 })();
 </script>
 <script>
