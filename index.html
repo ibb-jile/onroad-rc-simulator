@@ -182,6 +182,35 @@ p { margin: 0; }
 .lap-t { margin-top: auto; font-family: var(--font-mono); font-size: 1.75rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lap-t small { font-size: 0.85rem; color: var(--muted); margin-left: 2px; }
 
+/* online žebříček */
+.board-filters { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 28px; }
+.board-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; margin: 0; padding: 0; }
+.board-l { font-size: 0.85rem; font-weight: 600; line-height: 1.3; color: var(--muted); padding: 0; }
+.board-f select { font: 500 1rem/1.3 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--muted); border-radius: 8px; height: 44px; padding: 0 12px; min-width: 17rem; max-width: 100%; box-sizing: border-box; }
+.board-f select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.seg { display: flex; border: 1px solid var(--muted); border-radius: 8px; overflow: hidden; height: 44px; box-sizing: border-box; background: var(--surface); }
+.seg button { flex: 1 1 auto; font: 600 0.95rem/1 var(--font-body); padding: 0 16px; border: 0; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.seg button + button { border-left: 1px solid var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
+.seg button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+.board-out { margin-top: 24px; max-width: 44rem; min-height: 9rem; }
+.board-t { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.board-t th { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: left; }
+.board-t th, .board-t td { padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+.board-t tbody tr:last-child td { border-bottom: 0; }
+.board-t .b-rank { width: 3.5rem; box-sizing: border-box; font-family: var(--font-display); font-weight: 700; }
+.board-t .b-nick { font-weight: 600; overflow-wrap: anywhere; }
+.board-t .b-ms { text-align: right; white-space: nowrap; }
+.board-t td.b-ms { font-family: var(--font-mono); font-size: 1.15rem; color: var(--gold); }
+.board-t .b-day { text-align: right; white-space: nowrap; color: var(--muted); font-size: 0.92rem; }
+.board-msg { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 20px; }
+.board-msg .btn-line { margin-top: 14px; background: transparent; font: 600 1rem/1.2 var(--font-body); cursor: pointer; }
+.board-out [hidden] { display: none !important; }
+
+/* poděkování */
+.thanks-names { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; max-width: 54rem; }
+.thanks-names li { font: 700 1.25rem/1.3 var(--font-display); overflow-wrap: anywhere; }
+
 section { padding-block: clamp(40px, 7vw, 80px); }
 section + section { border-top: 1px solid var(--rule); }
 
@@ -270,6 +299,11 @@ footer .logo-sm { flex-basis: 100%; }
   .top .wrap > .top-right { margin-left: auto; }
 }
 @media (max-width: 560px) {
+  .board-f { flex: 1 1 100%; }
+  .board-f select { width: 100%; min-width: 0; }
+  .board-t th, .board-t td { padding: 10px 8px; }
+  .board-t .b-rank { width: 2.4rem; padding-left: 12px; }
+  .board-t .b-day { padding-right: 12px; font-size: 0.85rem; }
   .hero-ribbon { display: none; }
   .top { padding-block: 12px; }
   .top .wrap { flex-wrap: nowrap; gap: 10px; }
@@ -299,6 +333,7 @@ footer .logo-sm { flex-basis: 100%; }
     <nav class="top-nav" aria-label="Menu">
       <a href="#funkce"><span lang="cs">Funkce</span><span lang="en">Features</span></a>
       <a href="#trate"><span lang="cs">Tratě a časy</span><span lang="en">Tracks &amp; times</span></a>
+      <a href="#zebricek"><span lang="cs">Žebříček</span><span lang="en">Leaderboard</span></a>
       <a href="#galerie"><span lang="cs">Galerie</span><span lang="en">Screenshots</span></a>
       <a href="#install"><span lang="cs">Instalace</span><span lang="en">Install</span></a>
     </nav>
@@ -412,7 +447,7 @@ footer .logo-sm { flex-basis: 100%; }
         </div>
         <div>
           <h3><span lang="cs">Profil, účet a žebříček</span><span lang="en">Profile, account and leaderboard</span></h3>
-          <p><span lang="cs">V Profilu vidíš svoje jízdy na každé trati. Statistiky jízd jsou nepovinné a ve výchozím stavu vypnuté: buď bez jména, s náhodným číslem instalace, nebo od verze 0.107 pod přezdívkou, s účtem na e-mail. Přihlašuješ se jednorázovým kódem z e-mailu, heslo nepotřebuješ. S účtem vidíš žebříček trati s přezdívkami ostatních jezdců ve své třídě. Nevhodnou přezdívku nahlásíš přímo ve hře, platí <a href="rules.html">pravidla přezdívek</a>. Účet i data smažeš v Profilu.</span><span lang="en">The Profile shows your drives on each track. Drive statistics are optional and off by default: either without a name, with a random installation number, or, since version 0.107, under a nickname, with an account tied to an e-mail address. You sign in with a one-time code from your e-mail, no password needed. With an account you see the track leaderboard with the nicknames of other drivers in your class. You can report an inappropriate nickname right in the game; the <a href="rules.html">nickname rules</a> apply. You can delete the account and your data in the Profile.</span></p>
+          <p><span lang="cs">V Profilu vidíš svoje jízdy na každé trati. Statistiky jízd jsou nepovinné a ve výchozím stavu vypnuté: buď bez jména, s náhodným číslem instalace, nebo od verze 0.107 pod přezdívkou, s účtem na e-mail. Přihlašuješ se jednorázovým kódem z e-mailu, heslo nepotřebuješ. S účtem vidíš žebříček trati s přezdívkami ostatních jezdců ve své třídě; stejný <a href="#zebricek">žebříček je i tady na webu</a>. Nevhodnou přezdívku nahlásíš přímo ve hře, platí <a href="rules.html">pravidla přezdívek</a>. Účet i data smažeš v Profilu.</span><span lang="en">The Profile shows your drives on each track. Drive statistics are optional and off by default: either without a name, with a random installation number, or, since version 0.107, under a nickname, with an account tied to an e-mail address. You sign in with a one-time code from your e-mail, no password needed. With an account you see the track leaderboard with the nicknames of other drivers in your class; the same <a href="#zebricek">leaderboard is on this page</a>. You can report an inappropriate nickname right in the game; the <a href="rules.html">nickname rules</a> apply. You can delete the account and your data in the Profile.</span></p>
         </div>
         <div>
           <h3><span lang="cs">Tvoje vysílačka</span><span lang="en">Your transmitter</span></h3>
@@ -426,7 +461,7 @@ footer .logo-sm { flex-basis: 100%; }
     <div class="wrap">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
       <h2><span lang="cs">Tratě a časy autopilota</span><span lang="en">Tracks and autopilot lap times</span></h2>
-      <p class="tracks-lead"><span lang="cs">Nejlepší kolo autopilota na každé trati s výchozím setupem (motor 17.5T, převod 4.5). Časy jsou měřené s plnou fyzikou, zapneš ji v menu › Fyzika. Dokážeš být rychlejší?</span><span lang="en">The autopilot's best lap on each track with the default setup (17.5T motor, 4.5 ratio). The times were measured with the full physics, which you switch on in the menu › Physics. Can you beat it?</span></p>
+      <p class="tracks-lead"><span lang="cs">Nejlepší kolo autopilota na každé trati s výchozím setupem (motor 17.5T, převod 4.5). Časy jsou měřené s plnou fyzikou, zapneš ji v menu › Fyzika. Dokážeš být rychlejší? Časy jezdců jsou v <a href="#zebricek">žebříčku</a>.</span><span lang="en">The autopilot's best lap on each track with the default setup (17.5T motor, 4.5 ratio). The times were measured with the full physics, which you switch on in the menu › Physics. Can you beat it? Drivers' times are in the <a href="#zebricek">leaderboard</a>.</span></p>
       <h3 class="lap-group"><span lang="cs">V hale · koberec 26.4 × 19.8 m</span><span lang="en">Indoor · carpet 26.4 × 19.8 m</span></h3>
       <ol class="laps">
           <li class="lap">
@@ -540,6 +575,51 @@ footer .logo-sm { flex-basis: 100%; }
             <div class="lap-t">23.60<small>s</small></div>
           </li>
       </ol>
+    </div>
+  </section>
+
+  <section id="zebricek">
+    <div class="wrap">
+      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h2><span lang="cs">Online žebříček</span><span lang="en">Online leaderboard</span></h2>
+      <p class="tracks-lead"><span lang="cs">Nejlepší kola hráčů, kteří jezdí s účtem a přezdívkou (od verze 0.107). Účet si založíš ve hře v Profilu, platí <a href="rules.html#cs">pravidla přezdívek</a>.</span><span lang="en">Best laps of players who drive with an account and a nickname (since version 0.107). You create the account in the game, in the Profile; the <a href="rules.html#en">nickname rules</a> apply.</span></p>
+      <div class="board-filters">
+        <div class="board-f">
+          <label class="board-l" for="board-track"><span lang="cs">Trať</span><span lang="en">Track</span></label>
+          <select id="board-track" disabled></select>
+        </div>
+        <div class="board-f" role="group" aria-labelledby="board-class-l">
+          <span class="board-l" id="board-class-l"><span lang="cs">Třída</span><span lang="en">Class</span></span>
+          <div class="seg" id="board-class">
+            <button type="button" data-v="17.5T" aria-pressed="true">17.5T</button>
+            <button type="button" data-v="21.5T" aria-pressed="false">21.5T</button>
+          </div>
+        </div>
+        <div class="board-f" role="group" aria-labelledby="board-phys-l">
+          <span class="board-l" id="board-phys-l"><span lang="cs">Fyzika</span><span lang="en">Physics</span></span>
+          <div class="seg" id="board-phys">
+            <button type="button" data-v="lite" aria-pressed="true"><span lang="cs">Zjednodušená</span><span lang="en">Simplified</span></button>
+            <button type="button" data-v="full" aria-pressed="false"><span lang="cs">Plná</span><span lang="en">Full</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="board-out" id="board-out">
+        <div role="status">
+          <p class="board-msg" data-b="loading"><span lang="cs">Načítám časy…</span><span lang="en">Loading times…</span></p>
+          <p class="board-msg" data-b="empty" hidden><span lang="cs">V této kombinaci tratě, třídy a fyziky zatím nikdo nemá čas. Můžeš být první.</span><span lang="en">Nobody has a time for this track, class and physics yet. You can be the first.</span></p>
+        </div>
+        <div class="board-msg" data-b="error" role="alert" hidden>
+          <p><span lang="cs">Žebříček se nepodařilo načíst.</span><span lang="en">The leaderboard could not be loaded.</span></p>
+          <button type="button" class="btn-line" id="board-retry"><span lang="cs">Zkusit znovu</span><span lang="en">Try again</span></button>
+        </div>
+        <div data-b="table" hidden>
+          <table class="board-t" aria-label="Online žebříček / Online leaderboard">
+            <thead><tr><th scope="col" class="b-rank"><abbr title="Pořadí / Rank" style="text-decoration:none">#</abbr></th><th scope="col"><span lang="cs">Přezdívka</span><span lang="en">Nickname</span></th><th scope="col" class="b-ms"><span lang="cs">Nejlepší kolo</span><span lang="en">Best lap</span></th><th scope="col" class="b-day"><span lang="cs">Den</span><span lang="en">Date</span></th></tr></thead>
+            <tbody id="board-rows"></tbody>
+          </table>
+          <p class="facts" id="board-more" hidden><span lang="cs">Prvních <span data-n></span> z <span data-p></span> jezdců.</span><span lang="en">Top <span data-n></span> of <span data-p></span> drivers.</span></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -811,6 +891,14 @@ footer .logo-sm { flex-basis: 100%; }
     </div>
   </section>
 
+  <section id="podekovani" hidden>
+    <div class="wrap">
+      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h2><span lang="cs">Děkujeme za podporu a testování</span><span lang="en">Thank you for your support and testing</span></h2>
+      <ul class="thanks-names" id="thanks-names"></ul>
+    </div>
+  </section>
+
   <section id="prispevek">
     <div class="wrap support">
       <div>
@@ -975,6 +1063,138 @@ footer .logo-sm { flex-basis: 100%; }
       }, function () { fail("err-network"); });
     }, function () { fail("err-image"); });
   });
+})();
+</script>
+<script>
+// Poděkování: jména z thanks.json (stejný soubor čte hra). Prázdný seznam nebo chyba = sekce zůstane skrytá.
+// Čištění jmen je stejné jako ve hře: bez řídicích, obousměrných a nulových znaků, 1 až 40 znaků, bez duplicit, nejvýš 300.
+(function () {
+  var sec = document.getElementById("podekovani"), ul = document.getElementById("thanks-names");
+  fetch("/thanks.json").then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (j) {
+    if (!j || j.v !== 1 || !Array.isArray(j.names)) return;
+    var seen = new Set();
+    j.names.forEach(function (n) {
+      if (typeof n !== "string") return;
+      n = n.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, "").trim();
+      if (!n || Array.from(n).length > 40 || seen.has(n) || seen.size >= 300) return;
+      seen.add(n);
+      var li = document.createElement("li");
+      li.textContent = n;
+      ul.appendChild(li);
+    });
+    sec.hidden = !seen.size;
+  }).catch(function () {});
+})();
+</script>
+<script>
+// Online žebříček z veřejného API (/api/stats/tracks a /api/stats/leaderboard). Přezdívky jsou cizí data: jen textContent.
+(function () {
+  // Verze fyziky, stejná jako Autopilot.BRAIN_VER ve hře. Když ji hra zvedne, změň ji i tady, jinak stránka ukazuje staré časy.
+  var PHYS_VER = "g4";
+  // Názvy tratí podle hry (Track.LAYOUTS): klíč: [česky, anglicky]. Trať, která tu chybí, se ukáže pod svým klíčem.
+  var NAMES = {
+    nakres: ["MRCup 1. kolo", "MRCup round 1"], jedovnice: ["MRCup 2. kolo", "MRCup round 2"],
+    mrcup3: ["MRCup 3. kolo", "MRCup round 3"], mrcup2025: ["MRCup 2025", "MRCup 2025"],
+    rychvald: ["Bohumín MČR", "Bohumín Nationals"], rychvald_nizke: ["Bohumín MČR (nízké pásy)", "Bohumín Nationals (low strips)"],
+    svitavy: ["Svitavy", "Svitavy"], blansko: ["Blansko", "Blansko"], sokolik: ["Frýdek-Místek – Sokolík", "Frýdek-Místek – Sokolík"],
+    otrokovice: ["Otrokovice", "Otrokovice"], roeselare: ["Roeselare", "Roeselare"], serccc: ["SERCCC", "SERCCC"],
+    muehlau: ["Mühlau", "Mühlau"], arac: ["ARAC A Coruña", "ARAC A Coruña"], nussdorf: ["Nussdorfring", "Nussdorfring"], mendip: ["Mendip", "Mendip"]
+  };
+  // Starší podoby tratí (geo), které už současná hra nemá; jejich časy se s dnešní podobou nedají srovnat.
+  var OLD_GEO = [2186882427];
+  var sec = document.getElementById("zebricek"), sel = document.getElementById("board-track");
+  var out = document.getElementById("board-out"), body = document.getElementById("board-rows"), more = document.getElementById("board-more");
+  var cls = "17.5T", phys = "lite", tracks = null, last = null, run = 0;
+  function en() { return document.documentElement.getAttribute("data-lang") === "en"; }
+  function show(s) { out.querySelectorAll("[data-b]").forEach(function (e) { e.hidden = e.getAttribute("data-b") !== s; }); }
+  function get(url) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 10000);
+    return fetch(url, { signal: c.signal }).then(function (r) {
+      if (!r.ok) throw new Error("http");
+      return r.json();
+    }).then(function (j) { if (!j || j.ok !== true) throw new Error("data"); return j; }).finally(function () { clearTimeout(t); });
+  }
+  function query() { return "phys=" + phys + "&phys_ver=" + PHYS_VER + "&class=" + encodeURIComponent(cls); }
+  function lap(ms) {
+    var m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
+    return m ? m + ":" + s.padStart(6, "0") : s;
+  }
+  function day(d) {
+    var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (!p) return "";
+    return new Date(+p[1], +p[2] - 1, +p[3]).toLocaleDateString(en() ? "en-GB" : "cs-CZ", { day: "numeric", month: en() ? "short" : "numeric", year: "numeric" });
+  }
+  function names() {
+    Array.prototype.forEach.call(sel.options, function (o, i) {
+      var n = Object.prototype.hasOwnProperty.call(NAMES, tracks[i].track) ? NAMES[tracks[i].track] : null;
+      o.textContent = n ? n[en() ? 1 : 0] : tracks[i].track;
+    });
+  }
+  function render() {
+    body.textContent = "";
+    last.rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      [["b-rank", r.rank], ["b-nick", r.nick], ["b-ms", lap(r.ms)], ["b-day", day(r.day)]].forEach(function (c) {
+        var td = document.createElement("td");
+        td.className = c[0];
+        td.textContent = String(c[1]);
+        if (c[0] === "b-nick") td.dir = "auto";
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    more.hidden = last.players <= last.rows.length;
+    more.querySelectorAll("[data-n]").forEach(function (e) { e.textContent = last.rows.length; });
+    more.querySelectorAll("[data-p]").forEach(function (e) { e.textContent = last.players; });
+    show(last.rows.length ? "table" : "empty");
+  }
+  function loadTracks() {
+    return get("/api/stats/tracks?" + query()).then(function (j) {
+      var t = j.tracks.filter(function (x) { return x && typeof x.track === "string" && Number.isInteger(x.geo) && OLD_GEO.indexOf(x.geo) < 0; });
+      if (!t.length) throw new Error("data");
+      tracks = t; // pořadí z API: nejjezdenější trať první
+      sel.textContent = "";
+      t.forEach(function (x, i) { var o = document.createElement("option"); o.value = String(i); sel.appendChild(o); });
+      names();
+      sel.disabled = false;
+    });
+  }
+  function load() {
+    var me = ++run; // odpověď na starší volbu se zahodí
+    last = null;
+    show("loading");
+    (tracks ? Promise.resolve() : loadTracks()).then(function () {
+      if (me !== run) return;
+      var t = tracks[+sel.value];
+      return get("/api/stats/leaderboard?track=" + encodeURIComponent(t.track) + "&geo=" + t.geo + "&" + query()).then(function (j) {
+        if (me !== run) return;
+        last = { players: Number(j.players) || 0, rows: j.rows.filter(function (r) { return r && typeof r.nick === "string" && Number.isInteger(r.ms) && Number.isInteger(r.rank); }) };
+        render();
+      });
+    }).catch(function () { if (me === run) show("error"); });
+  }
+  function seg(id, set) {
+    var bs = document.querySelectorAll("#" + id + " button");
+    bs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.getAttribute("aria-pressed") === "true") return;
+        bs.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        set(b.getAttribute("data-v"));
+        load();
+      });
+    });
+  }
+  seg("board-class", function (v) { cls = v; });
+  seg("board-phys", function (v) { phys = v; });
+  sel.addEventListener("change", load);
+  document.getElementById("board-retry").addEventListener("click", load);
+  // přepnutí jazyka: názvy tratí a data se přepíšou bez nového dotazu
+  new MutationObserver(function () { if (tracks) names(); if (last) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+  // Načte se, až když se návštěvník k žebříčku blíží.
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: "600px 0px" });
+    io.observe(sec);
+  } else load();
 })();
 </script>
 </body>
