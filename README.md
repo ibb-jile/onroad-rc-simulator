@@ -31,11 +31,15 @@ build): `{"v": 1, "names": ["Name", "Nickname"]}`. The game downloads it once af
 - Run `python3 -m json.tool thanks.json` after editing: with invalid JSON the game keeps the last downloaded list, so a removed
   name would stay visible. Do not move the file or redirect its address, the game does not follow redirects.
 
-## Leaderboard on the home page
+## Tracks and leaderboards on the home page
 
-The section `#zebricek` reads the public `/api/stats/tracks` (list of tracks) and `/api/stats/leaderboard`. Three constants in
-the script at the end of `src/page.html` follow the game: `PHYS_VER` (the physics version, change it together with the game),
-`NAMES` (track names; a missing track is shown under its key) and `OLD_GEO` (geometry ids of retired track versions to hide).
+The section `#trate` has one card per publicly released track (`.lap`, `data-track` = the track key in the game, `data-img` = the
+picture name) and a panel (`#zebricek`) with the selected track and its leaderboard. Pictures are drone-style views from the game:
+`img/dron-<name>.jpg` (1280 × 720) and `img/dron-<name>-s.jpg` (640 × 360). A new track needs a card and both pictures.
+
+The script at the end of `src/page.html` reads the public `/api/stats/tracks` (only to get `geo`) and `/api/stats/leaderboard`.
+Two constants there follow the game: `PHYS_VER` (the physics version, change it together with the game) and `OLD_GEO` (geometry
+ids of retired track versions to hide).
 
 ## Drive statistics API
 

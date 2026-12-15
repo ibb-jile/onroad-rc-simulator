@@ -165,45 +165,55 @@ p { margin: 0; }
 .legend { display: inline-flex; gap: 14px; margin-left: 6px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 
-/* tratě a časy autopilota */
+/* tratě a žebříčky */
 .tracks-lead { color: var(--muted); max-width: 36rem; margin-top: 12px; }
 .lap-group { font: 600 0.78rem/1.3 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 32px 0 12px; }
 .tracks-lead + .lap-group { margin-top: 28px; }
-.laps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 12px; }
-/* dlaždice jako na monitoru časomíry: název a popis nahoře, čas dole (v řadě se zarovná) */
-.lap { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--s1); border-radius: 10px; padding: 10px 10px 12px; }
-.laps-out .lap { border-left-color: var(--s3); }
-/* plánek trati ze hry (TrackMap, tmavý podklad jako ve výběru trati), 4 : 3 */
-.lap-plan { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 6px; background: #23282a; }
-.lap-info { min-width: 0; padding-inline: 6px; }
-.lap-t { padding-inline: 6px; }
-.lap-name { font: 700 1.1rem/1.2 var(--font-display); }
-.lap-meta { font-size: 0.85rem; line-height: 1.35; color: var(--muted); margin-top: 3px; }
-.lap-t { margin-top: auto; font-family: var(--font-mono); font-size: 1.75rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.laps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.laps li { display: flex; min-width: 0; }
+/* karta trati je tlačítko: snímek z dronu, název a čas autopilota; vybere trať do panelu se žebříčkem */
+.lap { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 10px 12px; align-items: start; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 0 0 12px; overflow: hidden; cursor: pointer; }
+.lap:hover { border-color: var(--muted); }
+.lap[aria-pressed="true"] { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+.lap-pic { grid-column: 1 / -1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #23282a; }
+.lap-info { min-width: 0; padding-left: 14px; }
+.lap-name { display: block; font: 700 1.1rem/1.2 var(--font-display); }
+.lap-meta { display: block; font-size: 0.85rem; line-height: 1.35; color: var(--muted); margin-top: 3px; }
+.lap-ap { padding-right: 14px; text-align: right; }
+.lap-apl { display: block; font-size: 0.78rem; line-height: 1.3; color: var(--muted); }
+.lap-t { font-family: var(--font-mono); font-size: 1.3rem; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lap-t small { font-size: 0.85rem; color: var(--muted); margin-left: 2px; }
 
-/* online žebříček */
-.board-filters { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 28px; }
-.board-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; margin: 0; padding: 0; }
-.board-l { font-size: 0.85rem; font-weight: 600; line-height: 1.3; color: var(--muted); padding: 0; }
-.board-f select { font: 500 1rem/1.3 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--muted); border-radius: 8px; height: 44px; padding: 0 12px; min-width: 17rem; max-width: 100%; box-sizing: border-box; }
-.board-f select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* vybraná trať: snímek z dronu a její žebříček */
+.tb { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 28px; scroll-margin-top: 20px; }
+.tb-pic { margin: 0; min-width: 0; }
+.tb-pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: #23282a; }
+.tb-pic figcaption { margin-top: 12px; }
+.tb-pic .lap-name { font-size: 1.5rem; }
+.tb-pic .lap-meta { font-size: 0.95rem; }
+.tb + .tracks-lead { margin-top: 40px; }
+.board-filters { display: flex; flex-wrap: wrap; gap: 14px 20px; }
+.board-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.board-l { font-size: 0.85rem; font-weight: 600; line-height: 1.3; color: var(--muted); }
 .seg { display: flex; border: 1px solid var(--muted); border-radius: 8px; overflow: hidden; height: 44px; box-sizing: border-box; background: var(--surface); }
-.seg button { flex: 1 1 auto; font: 600 0.95rem/1 var(--font-body); padding: 0 16px; border: 0; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.seg button { flex: 1 1 auto; font: 600 0.95rem/1 var(--font-body); padding: 0 14px; border: 0; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
 .seg button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
-.board-out { margin-top: 24px; max-width: 44rem; min-height: 9rem; }
-.board-t { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
-.board-t th { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: left; }
-.board-t th, .board-t td { padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+.board-out { margin-top: 16px; min-height: 9rem; }
+/* dlouhý žebříček (až 50 řádků) se posouvá uvnitř */
+.board-scroll { max-height: 22rem; overflow-y: auto; border: 1px solid var(--rule); background: var(--surface); }
+.board-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.board-t { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.board-t th { position: sticky; top: 0; background: var(--surface); font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: left; }
+.board-t th, .board-t td { padding: 9px 8px; border-bottom: 1px solid var(--rule); }
 .board-t tbody tr:last-child td { border-bottom: 0; }
-.board-t .b-rank { width: 3.5rem; box-sizing: border-box; font-family: var(--font-display); font-weight: 700; }
+.board-t .b-rank { width: 2.6rem; box-sizing: border-box; padding-left: 14px; font-family: var(--font-display); font-weight: 700; }
 .board-t .b-nick { font-weight: 600; overflow-wrap: anywhere; }
 .board-t .b-ms { text-align: right; white-space: nowrap; }
-.board-t td.b-ms { font-family: var(--font-mono); font-size: 1.15rem; color: var(--gold); }
-.board-t .b-day { text-align: right; white-space: nowrap; color: var(--muted); font-size: 0.92rem; }
-.board-msg { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 20px; }
+.board-t td.b-ms { font-family: var(--font-mono); font-size: 1.1rem; color: var(--gold); }
+.board-t .b-day { text-align: right; white-space: nowrap; padding-right: 14px; color: var(--muted); font-size: 0.85rem; }
+.board-msg { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; }
 .board-msg .btn-line { margin-top: 14px; background: transparent; font: 600 1rem/1.2 var(--font-body); cursor: pointer; }
 .board-out [hidden] { display: none !important; }
 
@@ -293,17 +303,14 @@ footer .logo-sm { flex-basis: 100%; }
 
 @media (max-width: 860px) {
   .hero .wrap, .install, .support { grid-template-columns: minmax(0, 1fr); }
-  .features, .gallery { grid-template-columns: minmax(0, 1fr); }
+  .features, .gallery, .tb { grid-template-columns: minmax(0, 1fr); }
+  .laps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero h1.lockup { font-size: clamp(2.4rem, 9vw, 3.6rem); }
   .top-nav { display: none; }
   .top .wrap > .top-right { margin-left: auto; }
 }
 @media (max-width: 560px) {
   .board-f { flex: 1 1 100%; }
-  .board-f select { width: 100%; min-width: 0; }
-  .board-t th, .board-t td { padding: 10px 8px; }
-  .board-t .b-rank { width: 2.4rem; padding-left: 12px; }
-  .board-t .b-day { padding-right: 12px; font-size: 0.85rem; }
   .hero-ribbon { display: none; }
   .top { padding-block: 12px; }
   .top .wrap { flex-wrap: nowrap; gap: 10px; }
@@ -315,11 +322,12 @@ footer .logo-sm { flex-basis: 100%; }
   .hero { padding-bottom: 40px; }
   .cta, .actions .btn-line { width: 100%; justify-content: center; box-sizing: border-box; }
   .tipbar .tip-actions { width: 100%; }
-  /* úzký displej: karta tratě jako řádek, čas vpravo */
-  .lap { flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; }
-  .lap-plan { width: 84px; flex: none; border-radius: 5px; }
-  .lap-info { flex: 1 1 0; padding-inline: 0; }
-  .lap-t { margin-top: 0; padding-inline: 0; font-size: 1.5rem; }
+  /* úzký displej: karta tratě jako řádek, snímek vlevo, čas vpravo */
+  .laps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .lap { grid-template-columns: 124px minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 12px; padding: 0; }
+  .lap-pic { grid-column: auto; height: 100%; min-height: 70px; }
+  .lap-info { padding: 8px 0; }
+  .lap-name { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cta { transition: filter 0.15s ease; }
@@ -332,8 +340,7 @@ footer .logo-sm { flex-basis: 100%; }
     <div class="logo"><img src="img/icon-320.png" width="44" height="44" alt="Onroad RC Simulator icon: a red touring car on a racing line fading from orange through yellow to green"><div class="lockup"><span class="lk-name">Onroad RC</span><span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-sim">Simulator</span></span></div></div>
     <nav class="top-nav" aria-label="Menu">
       <a href="#funkce"><span lang="cs">Funkce</span><span lang="en">Features</span></a>
-      <a href="#trate"><span lang="cs">Tratě a časy</span><span lang="en">Tracks &amp; times</span></a>
-      <a href="#zebricek"><span lang="cs">Žebříček</span><span lang="en">Leaderboard</span></a>
+      <a href="#trate"><span lang="cs">Tratě a žebříčky</span><span lang="en">Tracks &amp; leaderboards</span></a>
       <a href="#galerie"><span lang="cs">Galerie</span><span lang="en">Screenshots</span></a>
       <a href="#install"><span lang="cs">Instalace</span><span lang="en">Install</span></a>
     </nav>
@@ -460,134 +467,15 @@ footer .logo-sm { flex-basis: 100%; }
   <section id="trate">
     <div class="wrap">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h2><span lang="cs">Tratě a časy autopilota</span><span lang="en">Tracks and autopilot lap times</span></h2>
-      <p class="tracks-lead"><span lang="cs">Nejlepší kolo autopilota na každé trati s výchozím setupem (motor 17.5T, převod 4.5). Časy jsou měřené s plnou fyzikou, zapneš ji v menu › Fyzika. Dokážeš být rychlejší? Časy jezdců jsou v <a href="#zebricek">žebříčku</a>.</span><span lang="en">The autopilot's best lap on each track with the default setup (17.5T motor, 4.5 ratio). The times were measured with the full physics, which you switch on in the menu › Physics. Can you beat it? Drivers' times are in the <a href="#zebricek">leaderboard</a>.</span></p>
-      <h3 class="lap-group"><span lang="cs">V hale · koberec 26.4 × 19.8 m</span><span lang="en">Indoor · carpet 26.4 × 19.8 m</span></h3>
-      <ol class="laps">
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-mrcup-1.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup round 1 track">
-            <div class="lap-info">
-              <div class="lap-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></div>
-            </div>
-            <div class="lap-t">13.80<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-mrcup-2.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup round 2 track">
-            <div class="lap-info">
-              <div class="lap-name"><span lang="cs">MRCup 2. kolo</span><span lang="en">MRCup round 2</span></div>
-            </div>
-            <div class="lap-t">13.54<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-mrcup-3.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup round 3 track">
-            <div class="lap-info">
-              <div class="lap-name"><span lang="cs">MRCup 3. kolo</span><span lang="en">MRCup round 3</span></div>
-            </div>
-            <div class="lap-t">14.40<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-mrcup-2025.png" width="400" height="300" loading="lazy" alt="Plan of the MRCup 2025 track">
-            <div class="lap-info">
-              <div class="lap-name">MRCup 2025</div>
-            </div>
-            <div class="lap-t">14.81<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-bohumin.png" width="400" height="300" loading="lazy" alt="Plan of the Bohumín Nationals track">
-            <div class="lap-info">
-              <div class="lap-name"><span lang="cs">Bohumín MČR</span><span lang="en">Bohumín Nationals</span></div>
-            </div>
-            <div class="lap-t">15.56<small>s</small></div>
-          </li>
-      </ol>
-      <h3 class="lap-group"><span lang="cs">Venkovní dráhy · asfalt</span><span lang="en">Outdoor · asphalt</span></h3>
-      <ol class="laps laps-out">
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-svitavy.png" width="400" height="300" loading="lazy" alt="Plan of the Svitavy track">
-            <div class="lap-info">
-              <div class="lap-name">Svitavy</div>
-              <div class="lap-meta"><span lang="cs">Česko · 46 × 62 m</span><span lang="en">Czechia · 46 × 62 m</span></div>
-            </div>
-            <div class="lap-t">17.98<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-blansko.png" width="400" height="300" loading="lazy" alt="Plan of the Blansko track">
-            <div class="lap-info">
-              <div class="lap-name">Blansko</div>
-              <div class="lap-meta"><span lang="cs">Česko · 57 × 23 m</span><span lang="en">Czechia · 57 × 23 m</span></div>
-            </div>
-            <div class="lap-t">12.33<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-sokolik.png" width="400" height="300" loading="lazy" alt="Plan of the Frýdek-Místek – Sokolík track">
-            <div class="lap-info">
-              <div class="lap-name">Frýdek-Místek – Sokolík</div>
-              <div class="lap-meta"><span lang="cs">Česko · 43.5 × 22.4 m</span><span lang="en">Czechia · 43.5 × 22.4 m</span></div>
-            </div>
-            <div class="lap-t">14.95<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-roeselare.png" width="400" height="300" loading="lazy" alt="Plan of the Roeselare track">
-            <div class="lap-info">
-              <div class="lap-name">Roeselare</div>
-              <div class="lap-meta"><span lang="cs">Belgie · 76 × 34 m</span><span lang="en">Belgium · 76 × 34 m</span></div>
-            </div>
-            <div class="lap-t">19.37<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-serccc.png" width="400" height="300" loading="lazy" alt="Plan of the SERCCC track">
-            <div class="lap-info">
-              <div class="lap-name">SERCCC</div>
-              <div class="lap-meta"><span lang="cs">Austrálie · 45 × 29 m</span><span lang="en">Australia · 45 × 29 m</span></div>
-            </div>
-            <div class="lap-t">19.21<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-muehlau.png" width="400" height="300" loading="lazy" alt="Plan of the Mühlau track">
-            <div class="lap-info">
-              <div class="lap-name">Mühlau</div>
-              <div class="lap-meta"><span lang="cs">Německo · 93 × 31 m</span><span lang="en">Germany · 93 × 31 m</span></div>
-            </div>
-            <div class="lap-t">19.31<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-arac.png" width="400" height="300" loading="lazy" alt="Plan of the ARAC A Coruña track">
-            <div class="lap-info">
-              <div class="lap-name">ARAC A Coruña</div>
-              <div class="lap-meta"><span lang="cs">Španělsko · 47 × 36 m</span><span lang="en">Spain · 47 × 36 m</span></div>
-            </div>
-            <div class="lap-t">15.69<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-nussdorf.png" width="400" height="300" loading="lazy" alt="Plan of the Nussdorfring track">
-            <div class="lap-info">
-              <div class="lap-name">Nussdorfring</div>
-              <div class="lap-meta"><span lang="cs">Rakousko · 70 × 34 m</span><span lang="en">Austria · 70 × 34 m</span></div>
-            </div>
-            <div class="lap-t">21.31<small>s</small></div>
-          </li>
-          <li class="lap">
-            <img class="lap-plan" src="img/plan-mendip.png" width="400" height="300" loading="lazy" alt="Plan of the Mendip track">
-            <div class="lap-info">
-              <div class="lap-name">Mendip</div>
-              <div class="lap-meta"><span lang="cs">Anglie · 74 × 62 m</span><span lang="en">England · 74 × 62 m</span></div>
-            </div>
-            <div class="lap-t">23.60<small>s</small></div>
-          </li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="zebricek">
-    <div class="wrap">
-      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h2><span lang="cs">Online žebříček</span><span lang="en">Online leaderboard</span></h2>
-      <p class="tracks-lead"><span lang="cs">Nejlepší kola hráčů, kteří jezdí s účtem a přezdívkou (od verze 0.107). Účet si založíš ve hře v Profilu, platí <a href="rules.html#cs">pravidla přezdívek</a>.</span><span lang="en">Best laps of players who drive with an account and a nickname (since version 0.107). You create the account in the game, in the Profile; the <a href="rules.html#en">nickname rules</a> apply.</span></p>
-      <div class="board-filters">
-        <div class="board-f">
-          <label class="board-l" for="board-track"><span lang="cs">Trať</span><span lang="en">Track</span></label>
-          <select id="board-track" disabled></select>
-        </div>
+      <h2><span lang="cs">Tratě a žebříčky</span><span lang="en">Tracks and leaderboards</span></h2>
+      <p class="tracks-lead"><span lang="cs">Vyber trať a uvidíš nejlepší kola hráčů, kteří jezdí s účtem a přezdívkou (od verze 0.107). Účet si založíš ve hře v Profilu, platí <a href="rules.html#cs">pravidla přezdívek</a>.</span><span lang="en">Pick a track to see the best laps of players who drive with an account and a nickname (since version 0.107). You create the account in the game, in the Profile; the <a href="rules.html#en">nickname rules</a> apply.</span></p>
+      <div class="tb" id="zebricek">
+        <figure class="tb-pic">
+          <img id="tb-img" src="img/dron-mrcup-1.jpg" width="1280" height="720" loading="lazy" alt="">
+          <figcaption aria-live="polite"><span class="lap-name" id="tb-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></span><span class="lap-meta" id="tb-meta"></span></figcaption>
+        </figure>
+        <div class="tb-board">
+          <div class="board-filters">
         <div class="board-f" role="group" aria-labelledby="board-class-l">
           <span class="board-l" id="board-class-l"><span lang="cs">Třída</span><span lang="en">Class</span></span>
           <div class="seg" id="board-class">
@@ -613,13 +501,128 @@ footer .logo-sm { flex-basis: 100%; }
           <button type="button" class="btn-line" id="board-retry"><span lang="cs">Zkusit znovu</span><span lang="en">Try again</span></button>
         </div>
         <div data-b="table" hidden>
+          <div class="board-scroll" tabindex="0" role="region" aria-label="Online žebříček / Online leaderboard">
           <table class="board-t" aria-label="Online žebříček / Online leaderboard">
             <thead><tr><th scope="col" class="b-rank"><abbr title="Pořadí / Rank" style="text-decoration:none">#</abbr></th><th scope="col"><span lang="cs">Přezdívka</span><span lang="en">Nickname</span></th><th scope="col" class="b-ms"><span lang="cs">Nejlepší kolo</span><span lang="en">Best lap</span></th><th scope="col" class="b-day"><span lang="cs">Den</span><span lang="en">Date</span></th></tr></thead>
             <tbody id="board-rows"></tbody>
           </table>
+          </div>
           <p class="facts" id="board-more" hidden><span lang="cs">Prvních <span data-n></span> z <span data-p></span> jezdců.</span><span lang="en">Top <span data-n></span> of <span data-p></span> drivers.</span></p>
         </div>
       </div>
+        </div>
+      </div>
+      <p class="tracks-lead"><span lang="cs">Čas na kartě je nejlepší kolo autopilota s výchozím setupem (motor 17.5T, převod 4.5) a plnou fyzikou, kterou zapneš v menu › Fyzika. Dokážeš být rychlejší?</span><span lang="en">The time on each card is the autopilot's best lap with the default setup (17.5T motor, 4.5 ratio) and the full physics, which you switch on in the menu › Physics. Can you beat it?</span></p>
+      <h3 class="lap-group"><span lang="cs">V hale · koberec 26.4 × 19.8 m</span><span lang="en">Indoor · carpet 26.4 × 19.8 m</span></h3>
+      <ol class="laps">
+          <li>
+            <button type="button" class="lap" data-track="nakres" data-img="mrcup-1" aria-pressed="true">
+              <img class="lap-pic" src="img/dron-mrcup-1-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">13.80<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="jedovnice" data-img="mrcup-2" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mrcup-2-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 2. kolo</span><span lang="en">MRCup round 2</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">13.54<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="mrcup3" data-img="mrcup-3" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mrcup-3-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 3. kolo</span><span lang="en">MRCup round 3</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">14.40<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="mrcup2025" data-img="mrcup-2025" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mrcup-2025-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">MRCup 2025</span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">14.81<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="rychvald" data-img="bohumin" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-bohumin-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">Bohumín MČR</span><span lang="en">Bohumín Nationals</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">15.56<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="rychvald_nizke" data-img="bohumin-nizke" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-bohumin-nizke-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">Bohumín MČR (nízké pásy)</span><span lang="en">Bohumín Nationals (low strips)</span></span></span>
+            </button>
+          </li>
+      </ol>
+      <h3 class="lap-group"><span lang="cs">Venkovní dráhy · asfalt</span><span lang="en">Outdoor · asphalt</span></h3>
+      <ol class="laps laps-out">
+          <li>
+            <button type="button" class="lap" data-track="svitavy" data-img="svitavy" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-svitavy-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Svitavy</span><span class="lap-meta"><span lang="cs">Česko · 46 × 62 m</span><span lang="en">Czechia · 46 × 62 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">17.98<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="blansko" data-img="blansko" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-blansko-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Blansko</span><span class="lap-meta"><span lang="cs">Česko · 57 × 23 m</span><span lang="en">Czechia · 57 × 23 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">12.33<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="sokolik" data-img="sokolik" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-sokolik-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Frýdek-Místek – Sokolík</span><span class="lap-meta"><span lang="cs">Česko · 43.5 × 22.4 m</span><span lang="en">Czechia · 43.5 × 22.4 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">14.95<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="roeselare" data-img="roeselare" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-roeselare-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Roeselare</span><span class="lap-meta"><span lang="cs">Belgie · 76 × 34 m</span><span lang="en">Belgium · 76 × 34 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">19.37<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="serccc" data-img="serccc" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-serccc-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">SERCCC</span><span class="lap-meta"><span lang="cs">Austrálie · 45 × 29 m</span><span lang="en">Australia · 45 × 29 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">19.21<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="muehlau" data-img="muehlau" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-muehlau-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Mühlau</span><span class="lap-meta"><span lang="cs">Německo · 93 × 31 m</span><span lang="en">Germany · 93 × 31 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">19.31<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="arac" data-img="arac" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-arac-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">ARAC A Coruña</span><span class="lap-meta"><span lang="cs">Španělsko · 47 × 36 m</span><span lang="en">Spain · 47 × 36 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">15.69<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="nussdorf" data-img="nussdorf" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-nussdorf-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Nussdorfring</span><span class="lap-meta"><span lang="cs">Rakousko · 70 × 34 m</span><span lang="en">Austria · 70 × 34 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">21.31<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="mendip" data-img="mendip" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mendip-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Mendip</span><span class="lap-meta"><span lang="cs">Anglie · 74 × 62 m</span><span lang="en">England · 74 × 62 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">23.60<small>s</small></span></span>
+            </button>
+          </li>
+      </ol>
     </div>
   </section>
 
@@ -1091,20 +1094,11 @@ footer .logo-sm { flex-basis: 100%; }
 (function () {
   // Verze fyziky, stejná jako Autopilot.BRAIN_VER ve hře. Když ji hra zvedne, změň ji i tady, jinak stránka ukazuje staré časy.
   var PHYS_VER = "g4";
-  // Názvy tratí podle hry (Track.LAYOUTS): klíč: [česky, anglicky]. Trať, která tu chybí, se ukáže pod svým klíčem.
-  var NAMES = {
-    nakres: ["MRCup 1. kolo", "MRCup round 1"], jedovnice: ["MRCup 2. kolo", "MRCup round 2"],
-    mrcup3: ["MRCup 3. kolo", "MRCup round 3"], mrcup2025: ["MRCup 2025", "MRCup 2025"],
-    rychvald: ["Bohumín MČR", "Bohumín Nationals"], rychvald_nizke: ["Bohumín MČR (nízké pásy)", "Bohumín Nationals (low strips)"],
-    svitavy: ["Svitavy", "Svitavy"], blansko: ["Blansko", "Blansko"], sokolik: ["Frýdek-Místek – Sokolík", "Frýdek-Místek – Sokolík"],
-    otrokovice: ["Otrokovice", "Otrokovice"], roeselare: ["Roeselare", "Roeselare"], serccc: ["SERCCC", "SERCCC"],
-    muehlau: ["Mühlau", "Mühlau"], arac: ["ARAC A Coruña", "ARAC A Coruña"], nussdorf: ["Nussdorfring", "Nussdorfring"], mendip: ["Mendip", "Mendip"]
-  };
   // Starší podoby tratí (geo), které už současná hra nemá; jejich časy se s dnešní podobou nedají srovnat.
   var OLD_GEO = [2186882427];
-  var sec = document.getElementById("zebricek"), sel = document.getElementById("board-track");
+  var sec = document.getElementById("zebricek"), cards = document.querySelectorAll(".lap[data-track]");
   var out = document.getElementById("board-out"), body = document.getElementById("board-rows"), more = document.getElementById("board-more");
-  var cls = "17.5T", phys = "lite", tracks = null, last = null, run = 0;
+  var cls = "17.5T", phys = "lite", track = "nakres", geo = null, last = null, run = 0;
   function en() { return document.documentElement.getAttribute("data-lang") === "en"; }
   function show(s) { out.querySelectorAll("[data-b]").forEach(function (e) { e.hidden = e.getAttribute("data-b") !== s; }); }
   function get(url) {
@@ -1124,12 +1118,6 @@ footer .logo-sm { flex-basis: 100%; }
     if (!p) return "";
     return new Date(+p[1], +p[2] - 1, +p[3]).toLocaleDateString(en() ? "en-GB" : "cs-CZ", { day: "numeric", month: en() ? "short" : "numeric", year: "numeric" });
   }
-  function names() {
-    Array.prototype.forEach.call(sel.options, function (o, i) {
-      var n = Object.prototype.hasOwnProperty.call(NAMES, tracks[i].track) ? NAMES[tracks[i].track] : null;
-      o.textContent = n ? n[en() ? 1 : 0] : tracks[i].track;
-    });
-  }
   function render() {
     body.textContent = "";
     last.rows.forEach(function (r) {
@@ -1147,26 +1135,25 @@ footer .logo-sm { flex-basis: 100%; }
     more.querySelectorAll("[data-n]").forEach(function (e) { e.textContent = last.rows.length; });
     more.querySelectorAll("[data-p]").forEach(function (e) { e.textContent = last.players; });
     show(last.rows.length ? "table" : "empty");
+    out.querySelector(".board-scroll").scrollTop = 0;
   }
-  function loadTracks() {
+  // Seznam tratí z API dává jen geo (ID geometrie), bez kterého žebříček nejde načíst. Řadí podle počtu hráčů, platí první.
+  function loadGeo() {
     return get("/api/stats/tracks?" + query()).then(function (j) {
-      var t = j.tracks.filter(function (x) { return x && typeof x.track === "string" && Number.isInteger(x.geo) && OLD_GEO.indexOf(x.geo) < 0; });
-      if (!t.length) throw new Error("data");
-      tracks = t; // pořadí z API: nejjezdenější trať první
-      sel.textContent = "";
-      t.forEach(function (x, i) { var o = document.createElement("option"); o.value = String(i); sel.appendChild(o); });
-      names();
-      sel.disabled = false;
+      geo = new Map();
+      j.tracks.forEach(function (x) {
+        if (x && Number.isInteger(x.geo) && OLD_GEO.indexOf(x.geo) < 0 && !geo.has(x.track)) geo.set(x.track, x.geo);
+      });
     });
   }
   function load() {
     var me = ++run; // odpověď na starší volbu se zahodí
     last = null;
     show("loading");
-    (tracks ? Promise.resolve() : loadTracks()).then(function () {
+    (geo ? Promise.resolve() : loadGeo()).then(function () {
       if (me !== run) return;
-      var t = tracks[+sel.value];
-      return get("/api/stats/leaderboard?track=" + encodeURIComponent(t.track) + "&geo=" + t.geo + "&" + query()).then(function (j) {
+      if (!geo.has(track)) { last = { players: 0, rows: [] }; render(); return; } // trať ještě nikdo nejel
+      return get("/api/stats/leaderboard?track=" + encodeURIComponent(track) + "&geo=" + geo.get(track) + "&" + query()).then(function (j) {
         if (me !== run) return;
         last = { players: Number(j.players) || 0, rows: j.rows.filter(function (r) { return r && typeof r.nick === "string" && Number.isInteger(r.ms) && Number.isInteger(r.rank); }) };
         render();
@@ -1186,13 +1173,30 @@ footer .logo-sm { flex-basis: 100%; }
   }
   seg("board-class", function (v) { cls = v; });
   seg("board-phys", function (v) { phys = v; });
-  sel.addEventListener("change", load);
+  var img = document.getElementById("tb-img"), started = false;
+  cards.forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.getAttribute("data-track") !== track) {
+        cards.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        track = b.getAttribute("data-track");
+        img.src = "img/dron-" + b.getAttribute("data-img") + ".jpg";
+        [["tb-name", ".lap-name"], ["tb-meta", ".lap-meta"]].forEach(function (x) { // názvy jsou z této stránky, ne z dat hráčů
+          var from = b.querySelector(x[1]), to = document.getElementById(x[0]);
+          to.textContent = "";
+          if (from) from.childNodes.forEach(function (n) { to.appendChild(n.cloneNode(true)); });
+        });
+        started = true;
+        load();
+      }
+      sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  });
   document.getElementById("board-retry").addEventListener("click", load);
-  // přepnutí jazyka: názvy tratí a data se přepíšou bez nového dotazu
-  new MutationObserver(function () { if (tracks) names(); if (last) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+  // přepnutí jazyka: dny v tabulce se přepíšou bez nového dotazu
+  new MutationObserver(function () { if (last) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
   // Načte se, až když se návštěvník k žebříčku blíží.
   if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: "600px 0px" });
+    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); if (!started) load(); } }, { rootMargin: "600px 0px" });
     io.observe(sec);
   } else load();
 })();
