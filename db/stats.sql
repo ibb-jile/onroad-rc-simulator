@@ -40,13 +40,44 @@ create table if not exists stats_drives (
   laps_cut integer not null,
   class text generated always as (
     case
-      when grip_f = 100 and grip_r = 100 and motor = 21.5 and fdr >= 5.0 then '21.5T'
-      when grip_f = 100 and grip_r = 100 and motor = 17.5 and fdr >= 4.5 then '17.5T'
+      when ((grip_f = 100 and grip_r = 100) or (grip_f between 125 and 145 and grip_r between 125 and 145))
+           and motor = 21.5 and fdr >= 5.0 then '21.5T'
+      when ((grip_f = 100 and grip_r = 100) or (grip_f between 125 and 145 and grip_r between 125 and 145))
+           and motor = 17.5 and fdr >= 4.5 then '17.5T'
       else 'open'
     end
   ) stored,
   primary key (install, id)
 );
+-- @split
+-- Pravidlo třídy se změnilo (přilnavost 100/100 nebo obě hodnoty 125–145): u už existující tabulky se generovaný sloupec
+-- class musí přepsat. Generovaný sloupec nejde změnit jinak než drop + add (set expression je až od PG 17 a taky
+-- přepisuje tabulku), obojí v jednom příkazu alter table, tedy atomicky. Na class nic nevisí (žádný index ani pohled na
+-- stats_drives, funkce jsou plpgsql/sql s tělem jako text). Podmínka: přepisuje se jen tehdy, když uložený výraz ještě
+-- neobsahuje 125, takže opakované spuštění souboru je bez zámku a bez přepisu. Řádky stats_monthly a account_best se
+-- nemění (historické součty a nejlepší kola zůstávají ve třídě, ve které vznikly).
+do $mig$
+begin
+  if exists (
+    select 1 from pg_attrdef d
+    join pg_attribute a on a.attrelid = d.adrelid and a.attnum = d.adnum
+    where d.adrelid = 'stats_drives'::regclass and a.attname = 'class'
+      and pg_get_expr(d.adbin, d.adrelid) not like '%125%'
+  ) then
+    alter table stats_drives
+      drop column class,
+      add column class text generated always as (
+        case
+          when ((grip_f = 100 and grip_r = 100) or (grip_f between 125 and 145 and grip_r between 125 and 145))
+               and motor = 21.5 and fdr >= 5.0 then '21.5T'
+          when ((grip_f = 100 and grip_r = 100) or (grip_f between 125 and 145 and grip_r between 125 and 145))
+               and motor = 17.5 and fdr >= 4.5 then '17.5T'
+          else 'open'
+        end
+      ) stored;
+  end if;
+end
+$mig$;
 -- @split
 create index if not exists stats_drives_day_idx on stats_drives (day);
 -- @split

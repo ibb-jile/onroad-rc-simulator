@@ -590,14 +590,47 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
       [17.5, 4.5, 100, 100, "17.5T"], [17.5, 4.49, 100, 100, "open"], [17.5, 4.51, 100, 100, "17.5T"],
       [17.5, 4.5, 100, 99, "open"], [17.5, 4.5, 101, 100, "open"], [21.5, 5.0, 99, 100, "open"],
       [21.0, 5.0, 100, 100, "open"], [13.5, 8.0, 100, 100, "open"],
+      // přilnavost 125–145 u obou (včetně krajů), jinak open
+      [21.5, 5.0, 125, 125, "21.5T"], [21.5, 5.0, 145, 145, "21.5T"], [17.5, 4.5, 130, 140, "17.5T"],
+      [21.5, 4.99, 130, 130, "open"], [17.5, 4.49, 130, 130, "open"], [13.5, 8.0, 130, 130, "open"],
+      [21.5, 5.0, 124, 130, "open"], [21.5, 5.0, 130, 146, "open"], [21.5, 5.0, 100, 130, "open"],
+      [21.5, 5.0, 130, 100, "open"], [21.5, 5.0, 99, 100, "open"], [21.5, 5.0, 101, 100, "open"],
+      [21.5, 5.0, 124, 124, "open"], [21.5, 5.0, 146, 146, "open"],
     ];
     const ds = cases.map(([motor, fdr, grip_f, grip_r]) => mkDrive({ motor, fdr, grip_f, grip_r }));
-    const r = await send(i, ds);
-    assert.equal(r.body.accepted, cases.length);
+    let accepted = 0;
+    for (let k = 0; k < ds.length; k += 20) accepted += (await send(i, ds.slice(k, k + 20))).body.accepted; // dávka má nejvýš 20 jízd
+    assert.equal(accepted, cases.length);
     for (let n = 0; n < cases.length; n++) {
       const c = await one("select class from stats_drives where install = $1::uuid and id = $2::uuid", [i.install, ds[n].id]);
       assert.equal(c, cases[n][4], JSON.stringify(cases[n]));
     }
+  });
+
+  test("migrace třídy: staré pravidlo se přepíše, data zůstanou, druhé spuštění nic nepřepisuje", async () => {
+    const i = inst();
+    const ds = [
+      mkDrive({ motor: 21.5, fdr: 5.0, grip_f: 100, grip_r: 100 }),
+      mkDrive({ motor: 21.5, fdr: 5.0, grip_f: 130, grip_r: 130 }),
+      mkDrive({ motor: 17.5, fdr: 4.5, grip_f: 99, grip_r: 100 }),
+    ];
+    assert.equal((await send(i, ds)).body.accepted, 3);
+    const cls = async () => Promise.all(ds.map((d) => one("select class from stats_drives where install = $1::uuid and id = $2::uuid", [i.install, d.id])));
+    assert.deepEqual(await cls(), ["21.5T", "21.5T", "open"]);
+    // vrátí sloupec do původní definice (jako živá tabulka před nasazením)
+    await raw(`alter table stats_drives drop column class, add column class text generated always as (
+      case when grip_f = 100 and grip_r = 100 and motor = 21.5 and fdr >= 5.0 then '21.5T'
+           when grip_f = 100 and grip_r = 100 and motor = 17.5 and fdr >= 4.5 then '17.5T' else 'open' end) stored`);
+    assert.deepEqual(await cls(), ["21.5T", "open", "open"]);
+    const relfile = () => one("select relfilenode::text from pg_class where oid = 'stats_drives'::regclass");
+    const before = await relfile();
+    await applySchema();
+    assert.deepEqual(await cls(), ["21.5T", "21.5T", "open"]);
+    const after = await relfile();
+    assert.notEqual(after, before, "první spuštění tabulku přepíše");
+    await applySchema();
+    assert.equal(await relfile(), after, "druhé spuštění tabulku nepřepisuje");
+    assert.deepEqual(await cls(), ["21.5T", "21.5T", "open"]);
   });
 
   test("úklid: jízdy starší 12 měsíců do měsíčních součtů, instalace bez jízd pryč, opakování nic nezdvojí", async () => {
