@@ -151,7 +151,8 @@ p { margin: 0; }
 .totals dl > div { display: flex; flex-direction: column-reverse; gap: 4px; }
 .totals dt { color: var(--muted); font-size: 0.95rem; line-height: 1.35; }
 .totals dd { margin: 0; font: 700 1.75rem/2.125rem var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.totals .facts { max-width: 44rem; font-size: 0.88rem; }
+.totals dd { display: flex; align-items: baseline; gap: 0.18em; }
+.totals .u { font-size: 0.55em; line-height: 1; font-weight: 600; color: var(--muted); }
 
 /* snímek s ideální stopou */
 .shot { margin: clamp(24px, 4vw, 44px) 0 0; }
@@ -464,12 +465,11 @@ details h3 { margin-top: 28px; }
   <div class="totals" id="cisla" hidden>
     <div class="wrap">
       <dl>
-        <div><dt><span lang="cs">Hráči s jízdami</span><span lang="en">Players with drives</span></dt><dd data-t="players"></dd></div>
-        <div><dt><span lang="cs">Hodiny za volantem</span><span lang="en">Hours driven</span></dt><dd data-t="hours"></dd></div>
-        <div><dt><span lang="cs">Odjeté kilometry</span><span lang="en">Kilometres driven</span></dt><dd data-t="km"></dd></div>
-        <div><dt><span lang="cs">Platná kola</span><span lang="en">Valid laps</span></dt><dd data-t="laps"></dd></div>
+        <div><dt><span lang="cs">Hráči s jízdami</span><span lang="en">Players with drives</span></dt><dd><span data-t="players"></span></dd></div>
+        <div><dt><span lang="cs">Za volantem</span><span lang="en">Behind the wheel</span></dt><dd><span data-t="hours"></span><span class="u">h</span></dd></div>
+        <div><dt><span lang="cs">Odjeto</span><span lang="en">Distance driven</span></dt><dd><span data-t="km"></span><span class="u">km</span></dd></div>
+        <div><dt><span lang="cs">Platná kola</span><span lang="en">Valid laps</span></dt><dd><span data-t="laps"></span></dd></div>
       </dl>
-      <p class="facts"><span lang="cs">Z dobrovolně sdílených jízd. Hráče počítáme podle instalací s jízdou za posledních 12 měsíců, ostatní údaje od začátku. <a href="privacy.html#cs">Zásady soukromí</a></span><span lang="en">From voluntarily shared drives. Players are counted by installations with a drive in the last 12 months. Other totals are cumulative. <a href="privacy.html#en">Privacy policy</a></span></p>
     </div>
   </div>
 
@@ -1022,7 +1022,7 @@ details h3 { margin-top: 28px; }
   <div class="wrap">
     <div class="logo logo-sm"><img src="img/icon-320.png" width="32" height="32" alt=""><div class="lockup"><span class="lk-name">Onroad RC</span><span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-sim">Simulator</span></span></div></div>
     <span>© 2026 Jiří Leták · Onroad RC Simulator · <a href="#prispevek"><span lang="cs">Přispět</span><span lang="en">Chip in</span></a> · <span lang="cs"><a href="privacy.html#cs">Ochrana soukromí</a></span><span lang="en"><a href="privacy.html#en">Privacy</a></span></span>
-    <span><span lang="cs">Postaveno na Godot Engine a Project Chrono. Hra sama od sebe neposílá žádné údaje o tobě, jen se verze z webu při startu zeptá GitHubu na novou verzi (jde vypnout v menu) a verze novější než 0.108 si z tohoto webu stáhnou jména pro poděkování v menu. Statistiky jízd můžeš zapnout od verze 0.97 ve verzi z webu a od verze 0.98 i ve verzi z Microsoft Store (bez jména, s náhodným číslem instalace; ve výchozím stavu vypnuté, bez zapnutí se nic neposílá). Od verze 0.107 si můžeš založit nepovinný účet a jezdit pod přezdívkou, s účtem na e-mail; podrobnosti v <a href="privacy.html#cs">zásadách soukromí</a>. Web anonymně počítá návštěvy službou Vercel Web Analytics, bez cookies třetích stran a bez sledování mezi weby. Platební panel Ko-fi se načte až po kliknutí na tlačítko podpory; do té doby se z Ko-fi nic nenačítá.</span><span lang="en">Built with Godot Engine and Project Chrono. On its own the game sends no data about you; the web version only asks GitHub for a new version at startup (you can turn that off in the menu), and versions newer than 0.108 download the names for the thank-you list in the menu from this website. You can turn on drive statistics from version 0.97 in the web version and from version 0.98 in the Microsoft Store version too (no name, with a random installation number; off by default, nothing is sent unless you turn them on). Since version 0.107 you can create an optional account and drive under a nickname, with an account tied to an e-mail address; details in the <a href="privacy.html#en">privacy policy</a>. The website counts visits anonymously with Vercel Web Analytics, with no third-party cookies and no tracking across sites. The Ko-fi payment panel loads only after you click a support button; until then nothing is loaded from Ko-fi.</span></span>
+    <span><span lang="cs">Postaveno na Godot Engine a Project Chrono. Hra sama od sebe neposílá žádné údaje o tobě, jen se verze z webu při startu zeptá GitHubu na novou verzi (jde vypnout v menu) a verze novější než 0.108 si z tohoto webu stáhnou jména pro poděkování v menu. Statistiky jízd můžeš zapnout od verze 0.97 ve verzi z webu a od verze 0.98 i ve verzi z Microsoft Store (bez jména, s náhodným číslem instalace; ve výchozím stavu vypnuté, bez zapnutí se nic neposílá). Čísla jízd nahoře na stránce jsou z těchto dobrovolně sdílených jízd: hráči jsou instalace s jízdou za posledních 12 měsíců, hodiny, kilometry a kola se sčítají od začátku. Od verze 0.107 si můžeš založit nepovinný účet a jezdit pod přezdívkou, s účtem na e-mail; podrobnosti v <a href="privacy.html#cs">zásadách soukromí</a>. Web anonymně počítá návštěvy službou Vercel Web Analytics, bez cookies třetích stran a bez sledování mezi weby. Platební panel Ko-fi se načte až po kliknutí na tlačítko podpory; do té doby se z Ko-fi nic nenačítá.</span><span lang="en">Built with Godot Engine and Project Chrono. On its own the game sends no data about you; the web version only asks GitHub for a new version at startup (you can turn that off in the menu), and versions newer than 0.108 download the names for the thank-you list in the menu from this website. You can turn on drive statistics from version 0.97 in the web version and from version 0.98 in the Microsoft Store version too (no name, with a random installation number; off by default, nothing is sent unless you turn them on). The drive numbers at the top of this page come from these voluntarily shared drives: players are installations with a drive in the last 12 months, hours, kilometres and laps are counted since the start. Since version 0.107 you can create an optional account and drive under a nickname, with an account tied to an e-mail address; details in the <a href="privacy.html#en">privacy policy</a>. The website counts visits anonymously with Vercel Web Analytics, with no third-party cookies and no tracking across sites. The Ko-fi payment panel loads only after you click a support button; until then nothing is loaded from Ko-fi.</span></span>
   </div>
 </footer>
 
