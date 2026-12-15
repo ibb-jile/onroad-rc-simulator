@@ -73,13 +73,13 @@
 }
 :root[data-lang="cs"] [lang="en"], :root[data-lang="en"] [lang="cs"] { display: none !important; }
 
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--font-body); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font-body); }
 img { max-width: 100%; }
 .wrap { max-width: 68rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 a { color: var(--green); text-underline-offset: 0.18em; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.1; margin: 0; }
-h2 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 800; font-style: italic; letter-spacing: 0.005em; }
+h2 { font-size: 2rem; line-height: 2.375rem; font-weight: 700; letter-spacing: 0.005em; }
 h3 { font-weight: 700; }
 p { margin: 0; }
 
@@ -106,9 +106,9 @@ p { margin: 0; }
 .top { padding-block: 16px; }
 .top .wrap { display: flex; align-items: center; gap: 14px 22px; }
 .top-nav { display: flex; align-items: center; gap: 22px; margin-left: auto; }
-.top-nav a { font: 500 0.92rem/1 var(--font-body); color: var(--muted); text-decoration: none; white-space: nowrap; }
+.top-nav a { display: inline-flex; align-items: center; font: 500 0.92rem/1 var(--font-body); color: var(--muted); text-decoration: none; white-space: nowrap; }
 .top-nav a:hover { color: var(--ink); }
-.lang { display: flex; border: 1px solid #4A5258; border-radius: 6px; overflow: hidden; }
+.lang { display: flex; border: 1px solid #4A5258; border-radius: 6px; }
 .top-right { display: flex; align-items: center; gap: 12px; }
 .support-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 0.85rem/1 var(--font-body); padding: 9px 13px; border-radius: 6px; background: var(--surface); border: 1px solid #4A5258; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .support-btn svg { width: 14px; height: 14px; color: var(--red); }
@@ -118,7 +118,7 @@ p { margin: 0; }
 
 /* úvod */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); padding-block: clamp(24px, 4vw, 48px) clamp(64px, 8vw, 96px); }
-.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 48px; align-items: center; }
 .hero-ribbon { position: absolute; left: -4%; right: -4%; bottom: clamp(20px, 2.6vw, 34px); height: clamp(10px, 1.1vw, 16px); border-radius: 999px; transform: rotate(-1.3deg); background: linear-gradient(90deg, #E8792B 0%, #D9B13B 50%, #6DB044 100%); opacity: 0.92; }
 .eyebrow { font: 600 0.8rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 18px; }
 .hero-head { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px); }
@@ -134,7 +134,6 @@ p { margin: 0; }
 .cta:hover { filter: brightness(1.07); }
 .cta svg { width: 20px; height: 20px; }
 .facts { margin-top: 16px; color: var(--muted); font-size: 0.92rem; }
-.tip { margin-top: 14px; max-width: 34rem; padding-left: 14px; border-left: 3px solid var(--s3); color: var(--ink); font-size: 0.98rem; }
 
 /* pruh podpory pod úvodem a okno s panelem Ko-fi */
 .tipbar { background: var(--surface); border-bottom: 1px solid var(--rule); padding-block: 18px; }
@@ -142,28 +141,27 @@ p { margin: 0; }
 .tipbar p { flex: 1 1 20rem; margin: 0; }
 .tipbar p strong { font-weight: 700; }
 .tipbar .tip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.tipbar .cta { font-size: 1rem; padding: 13px 20px; }
 .tipbar .tip-actions > a:not(.cta) { color: var(--ink); font-size: 0.95rem; }
 #kofi-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid #4A5258; border-radius: 14px; background: #f9f9f9; color: #14181B; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
 #kofi-dialog::backdrop { background: rgba(10, 13, 15, 0.72); }
 #kofi-dialog .kd-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; background: #14181B; color: #F4F2EC; font-size: 0.9rem; }
 #kofi-dialog .kd-bar a { color: inherit; }
-#kofi-dialog .kd-close { flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: 400 1.5rem/1 var(--font-body); cursor: pointer; }
+#kofi-dialog .kd-close { flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: 400 1.5rem/1 var(--font-body); cursor: pointer; }
 #kofi-dialog .kd-close:hover { background: #2E363C; }
-#kofi-dialog iframe { display: block; width: 100%; height: min(712px, calc(100dvh - 24px - 52px)); border: 0; background: #f9f9f9; }
+#kofi-dialog iframe { display: block; width: 100%; height: min(712px, calc(100dvh - 24px - 60px)); border: 0; background: #f9f9f9; }
 
 /* souhrn jízd: ukáže se, až dorazí čísla z API */
 .totals { border-bottom: 1px solid var(--rule); padding-block: 26px; }
 .totals dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 28px; }
 .totals dl > div { display: flex; flex-direction: column-reverse; gap: 4px; }
 .totals dt { color: var(--muted); font-size: 0.95rem; line-height: 1.35; }
-.totals dd { margin: 0; font: 800 italic clamp(1.9rem, 4vw, 2.7rem)/1.05 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.totals dd { margin: 0; font: 700 1.75rem/2.125rem var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .totals .facts { max-width: 44rem; font-size: 0.88rem; }
 
 /* snímek s ideální stopou */
 .shot { margin: clamp(24px, 4vw, 44px) 0 0; }
 .shot video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 12px 12px 0 0; }
-.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px 12px 0 0; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px 12px 0 0; }
 .racing-line { height: 10px; border-radius: 0 0 12px 12px; background: linear-gradient(90deg, var(--line-go) 0 38%, var(--line-limit) 52%, var(--line-brake) 66%, var(--line-limit) 78%, var(--line-go) 90%); }
 .shot figcaption { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
 /* v úvodu: video s pruhem drží jako jeden celek se stínem */
@@ -183,19 +181,19 @@ p { margin: 0; }
 .lap { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 10px 12px; align-items: start; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 0 0 12px; overflow: hidden; cursor: pointer; }
 .lap:hover { border-color: var(--muted); }
 .lap[aria-pressed="true"] { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
-.lap-pic { grid-column: 1 / -1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #23282a; }
+.lap-pic { grid-column: 1 / -1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #23282a; }
 .lap-info { min-width: 0; padding-left: 14px; }
 .lap-name { display: block; font: 700 1.1rem/1.2 var(--font-display); }
 .lap-meta { display: block; font-size: 0.85rem; line-height: 1.35; color: var(--muted); margin-top: 3px; }
 .lap-ap { padding-right: 14px; text-align: right; }
 .lap-apl { display: block; font-size: 0.78rem; line-height: 1.3; color: var(--muted); }
-.lap-t { font-family: var(--font-mono); font-size: 1.3rem; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lap-t { font: 500 1.125rem/1.5rem var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lap-t small { font-size: 0.85rem; color: var(--muted); margin-left: 2px; }
 
 /* vybraná trať: snímek z dronu a její žebříček */
-.tb { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 28px; scroll-margin-top: 20px; }
-.tb-pic { margin: 0; min-width: 0; }
-.tb-pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: #23282a; }
+.tb { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; margin-top: 28px; scroll-margin-top: 20px; }
+.tb-pic { grid-area: 1 / 1; margin: 0; min-width: 0; }
+.tb-pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px; background: #23282a; }
 .tb-pic figcaption { margin-top: 12px; }
 .tb-pic .lap-name { font-size: 1.5rem; }
 .tb-pic .lap-meta { font-size: 0.95rem; }
@@ -203,15 +201,14 @@ p { margin: 0; }
 .board-filters { display: flex; flex-wrap: wrap; gap: 14px 20px; }
 .board-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .board-l { font-size: 0.85rem; font-weight: 600; line-height: 1.3; color: var(--muted); }
-.seg { display: flex; border: 1px solid var(--muted); border-radius: 8px; overflow: hidden; height: 44px; box-sizing: border-box; background: var(--surface); }
+.seg { display: flex; border: 1px solid var(--muted); border-radius: 8px; flex-wrap: wrap; box-sizing: border-box; background: var(--surface); }
 .seg button { flex: 1 1 auto; font: 600 0.95rem/1 var(--font-body); padding: 0 14px; border: 0; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
-.seg button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
 .board-out { margin-top: 16px; min-height: 9rem; }
 /* dlouhý žebříček (až 50 řádků) se posouvá uvnitř */
 .board-scroll { max-height: 22rem; overflow-y: auto; border: 1px solid var(--rule); background: var(--surface); }
-.board-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.board-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .board-t { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .board-t th { position: sticky; top: 0; background: var(--surface); font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: left; }
 .board-t th, .board-t td { padding: 9px 8px; border-bottom: 1px solid var(--rule); }
@@ -219,13 +216,13 @@ p { margin: 0; }
 .board-t .b-rank { width: 2.6rem; box-sizing: border-box; padding-left: 14px; font-family: var(--font-display); font-weight: 700; }
 .board-t .b-nick { font-weight: 600; overflow-wrap: anywhere; }
 .board-t .b-ms { text-align: right; white-space: nowrap; }
-.board-t td.b-ms { font-family: var(--font-mono); font-size: 1.1rem; color: var(--gold); }
+.board-t td.b-ms { font: 500 1.125rem/1.5rem var(--font-mono); color: var(--gold); }
 .board-t .b-day { text-align: right; white-space: nowrap; padding-right: 14px; color: var(--muted); font-size: 0.85rem; }
 .board-msg { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; }
 .board-msg .btn-line { margin-top: 14px; background: transparent; font: 600 1rem/1.2 var(--font-body); cursor: pointer; }
 .board-out [hidden] { display: none !important; }
 
-section { padding-block: clamp(40px, 7vw, 80px); }
+section { padding-block: 28px; }
 section + section { border-top: 1px solid var(--rule); }
 
 /* co hra umí */
@@ -265,7 +262,6 @@ section + section { border-top: 1px solid var(--rule); }
 :root[data-lang="en"] .support { grid-template-columns: minmax(0, 1fr); }
 .support p { color: var(--muted); margin-top: 12px; max-width: 36rem; }
 .support .actions { margin-top: 20px; align-items: stretch; }
-.support .actions .cta { font-size: 1.0625rem; line-height: 1.6; padding: 14px 22px; border: 1px solid var(--s1); }
 .request p { color: var(--muted); margin-top: 12px; max-width: 36rem; }
 #track-form { margin-top: 20px; max-width: 36rem; }
 #track-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
@@ -275,7 +271,7 @@ section + section { border-top: 1px solid var(--rule); }
   width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--surface);
   border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
 #track-form textarea { resize: vertical; }
-#track-form input:focus-visible, #track-form textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#track-form input:focus-visible, #track-form textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 #track-form .choices { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 #track-form .choices label { font-weight: 400; display: inline-flex; align-items: center; gap: 8px; }
 #track-form .choices input { width: 1.1rem; height: 1.1rem; accent-color: var(--green); }
@@ -305,33 +301,98 @@ footer a { color: inherit; text-underline-offset: 3px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 24px; justify-content: space-between; }
 footer .logo-sm { flex-basis: 100%; }
 
+main, footer { overflow-wrap: anywhere; }
+.top .wrap, .top-nav { flex-wrap: wrap; }
+#toggle-map { display: none; }
+a, button, select, summary { box-sizing: border-box; min-height: 44px; min-width: 44px; }
+main a:not(.cta, .btn-line), footer a, .kd-bar a { display: inline-flex; align-items: center; vertical-align: middle; }
+.top-nav a.mobile-download { display: none; }
+.top-nav a, .lang button, .support-btn, .cta, .btn-line, .seg button, .cmd button, .donate .amounts button, select, summary {
+  font: 600 1rem/1.25rem var(--font-body);
+}
+.facts, .totals dt, .totals .facts, .lap-meta, .lap-apl, .board-l, .board-t th, .board-t .b-day, figcaption, .gallery figcaption, .shot figcaption {
+  font-size: .875rem; line-height: 1.25rem;
+}
+.downloads {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px; margin-top: 24px; scroll-margin-top: 16px; text-align: center;
+  color: var(--muted); font: 400 .875rem/1.25rem var(--font-body);
+}
+.downloads .cta { width: 100%; justify-content: center; padding: 15px 6px; margin-bottom: 6px; }
+[data-kofi].cta { background: transparent; color: var(--green); border: 1px solid; box-shadow: none; padding: 12px 18px; }
+[data-kofi].cta:hover { background: color-mix(in srgb, var(--green) 8%, transparent); }
+.lap { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+.lap-ap { padding: 0 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.lap-info { padding-right: 14px; }
+.lap[aria-pressed="true"]::before {
+  content: "✓" / ""; position: absolute; top: 0; left: 0; padding: 1px 5px;
+  background: var(--green); color: var(--on-green); border-radius: 0 0 8px; font-weight: 600;
+}
+.tb-board { min-width: 0; }
+#track { width: 100%; background: var(--surface); color: var(--ink); padding: 8px; border: 1px solid var(--muted); border-radius: 8px; }
+.board-filters { margin-top: 14px; }
+.seg button, .lang button { border-radius: 6px; }
+:focus-visible { position: relative; z-index: 1; }
+.board-t small { display: block; color: var(--muted); font: 400 .875rem/1.25rem var(--font-body); }
+#next-times, #toggle-map { background: var(--surface); cursor: pointer; }
+#next-times { margin-top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+details { margin-top: 24px; }
+summary { cursor: pointer; padding: 12px; background: var(--surface); border-radius: 8px; color: var(--green); }
+details h3 { margin-top: 28px; }
+.gallery img { box-sizing: border-box; }
+
 @media (max-width: 860px) {
   .hero .wrap, .install, .support { grid-template-columns: minmax(0, 1fr); }
   .features, .gallery, .tb { grid-template-columns: minmax(0, 1fr); }
   .laps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero h1.lockup { font-size: clamp(2.4rem, 9vw, 3.6rem); }
-  .top-nav { display: none; }
+  section { padding-block: 16px; }
+  h2 { font-size: 1.625rem; line-height: 2rem; }
+  .hero-head { flex-wrap: wrap; }
+  .top-nav { order: 3; width: 100%; gap: 10px; }
+  .top-nav a { display: none; }
+  .top-nav a.mobile-download, .top-nav a[href="#trate"] {
+    display: flex; flex: 1 1 0; justify-content: center; background: var(--surface);
+    border-radius: 8px; color: var(--ink); white-space: normal; text-align: center;
+  }
+  .tb-pic { grid-area: auto; }
+  .tb { gap: 12px; }
+  #toggle-map { display: flex; justify-content: center; }
+  #toggle-map[aria-expanded="false"] + figure { display: none; }
+  .board-scroll { max-height: none; overflow: visible; }
+  .board-t .b-day { display: none; }
+  .board-t th { position: static; }
+  .board-t .b-rank { width: auto; padding-left: 6px; }
+  .board-t th.b-ms { white-space: normal; }
+  .board-t .b-nick { min-width: 4ch; }
+  .totals dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .totals dd { font-size: 1.5rem; line-height: 1.875rem; }
   .top .wrap > .top-right { margin-left: auto; }
 }
 @media (max-width: 560px) {
   .board-f { flex: 1 1 100%; }
   .hero-ribbon { display: none; }
   .top { padding-block: 12px; }
-  .top .wrap { flex-wrap: nowrap; gap: 10px; }
-  .top .logo { min-width: 0; gap: 10px; }
-  .top-right { gap: 8px; }
-  .support-btn { padding: 0; width: 36px; height: 36px; justify-content: center; box-sizing: border-box; }
+  .top .wrap { gap: 10px; }
+  .top .logo { gap: 10px; }
+  .lang button { letter-spacing: normal; }
+  .top-right { gap: 6px; }
+  .support-btn { padding: 0; width: 44px; height: 44px; justify-content: center; box-sizing: border-box; }
   .support-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .lang button { padding: 11px 10px; }
+  .lang button { padding: 8px; }
   .hero { padding-bottom: 40px; }
   .cta, .actions .btn-line { width: 100%; justify-content: center; box-sizing: border-box; }
   .tipbar .tip-actions { width: 100%; }
-  .totals dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* úzký displej: karta tratě jako řádek, snímek vlevo, čas vpravo */
   .laps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .lap { grid-template-columns: 124px minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 12px; padding: 0; }
-  .lap-pic { grid-column: auto; height: 100%; min-height: 70px; }
-  .lap-info { padding: 8px 0; }
+  .lap { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 4px 12px; padding: 10px; }
+  .lap-pic { grid-column: 1; grid-row: 1 / 3; height: 54px; }
+  .lap-info { padding: 0; }
+  .lap-ap { padding: 0; justify-content: flex-start; gap: 0 6px; }
+  .downloads { grid-template-columns: minmax(0, 1fr); }
+  .cmd, .amounts { flex-wrap: wrap; }
+  .req dl { grid-template-columns: 1fr; }
   .lap-name { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -342,12 +403,13 @@ footer .logo-sm { flex-basis: 100%; }
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="logo"><img src="img/icon-320.png" width="44" height="44" alt="Onroad RC Simulator icon: a red touring car on a racing line fading from orange through yellow to green"><div class="lockup"><span class="lk-name">Onroad RC</span><span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-sim">Simulator</span></span></div></div>
+    <div class="logo"><img src="img/icon-320.png" width="44" height="44" alt=""><div class="lockup"><span class="lk-name">Onroad RC</span><span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-sim">Simulator</span></span></div></div>
     <nav class="top-nav" aria-label="Menu">
+      <a class="mobile-download" href="#download"><span lang="cs">Stáhnout</span><span lang="en">Download</span></a>
+      <a href="#trate"><span lang="cs">Žebříčky</span><span lang="en">Leaderboards</span></a>
       <a href="#funkce"><span lang="cs">Funkce</span><span lang="en">Features</span></a>
-      <a href="#trate"><span lang="cs">Tratě a žebříčky</span><span lang="en">Tracks &amp; leaderboards</span></a>
-      <a href="#galerie"><span lang="cs">Galerie</span><span lang="en">Screenshots</span></a>
       <a href="#install"><span lang="cs">Instalace</span><span lang="en">Install</span></a>
+      <a href="#galerie"><span lang="cs">Galerie</span><span lang="en">Screenshots</span></a>
     </nav>
     <div class="top-right">
       <a class="support-btn" href="https://ko-fi.com/onroadrc" data-kofi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Pošli stovku</span><span lang="en">Chip in</span></a>
@@ -369,31 +431,28 @@ footer .logo-sm { flex-basis: 100%; }
           <img class="hero-icon" src="img/icon-320.png" width="320" height="320" alt="">
           <h1 class="lockup"><span class="lk-name">Onroad RC</span> <span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span> <span class="lk-sim">Simulator</span></span></h1>
         </div>
-        <p class="lead">
-          <span lang="cs">Elektrický touring car 1/10 na kobercové trati. Motor a regulátor podle katalogu, setup jako na skutečném autě a vysílačka přes USB.</span>
-          <span lang="en">An electric 1/10 touring car on a carpet track. Motor and ESC from catalogue data, a setup like on the real car, and your own transmitter over USB.</span>
-        </p>
-        <p class="tip"><span lang="cs">Nejlépe si hru užiješ s připojenou RC vysílačkou. Jezdit jde i na klávesnici.</span><span lang="en">You'll enjoy the game most with your RC transmitter connected. The keyboard works too.</span></p>
-        <div class="actions">
-          <a class="cta" id="download" href="https://github.com/ibb-jile/onroad-rc-simulator/releases/latest/download/Onroad-RC-Simulator-macOS.zip">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span lang="cs">Stáhnout pro Mac</span><span lang="en">Download for Mac</span>
-          </a>
-          <a class="btn-line" id="download-win" href="https://apps.microsoft.com/detail/9NZ2843252WK"><span lang="cs">Pro Windows v Microsoft Store</span><span lang="en">For Windows on Microsoft Store</span></a>
-          <a href="#install"><span lang="cs">Jak nainstalovat</span><span lang="en">How to install</span></a>
+        <p class="lead"><span lang="cs">Závoď s RC autem 1/10 na koberci i asfaltu. Připoj vysílačku přes USB nebo jezdi na klávesnici.</span><span lang="en">Race a 1/10 RC touring car on carpet or asphalt. Plug in your USB transmitter or use the keyboard.</span></p>
+        <div class="downloads" id="download">
+          <div>
+            <a class="cta" href="https://github.com/ibb-jile/onroad-rc-simulator/releases/latest/download/Onroad-RC-Simulator-macOS.zip"><span lang="cs">Stáhnout pro Mac</span><span lang="en">Download for Mac</span></a>
+            <div><span lang="cs">macOS 13+ · Apple M1+ · ZIP 88 MB</span><span lang="en">macOS 13+ · Apple M1+ · ZIP 88 MB</span></div>
+          </div>
+          <div>
+            <a class="cta" id="download-win" href="https://apps.microsoft.com/detail/9NZ2843252WK"><span lang="cs">Windows – Microsoft Store</span><span lang="en">Windows – Microsoft Store</span></a>
+            <div><span lang="cs">Windows 10/11 · 64 bit</span><span lang="en">Windows 10/11 · 64 bit</span></div>
+          </div>
         </div>
-        <p class="facts"><span lang="cs">Verze 0.108 · macOS 13 a novější · Mac s čipem Apple (M1 a novější) · zip 88 MB</span><span lang="en">Version 0.108 · macOS 13 or later · Mac with Apple silicon (M1 or later) · 88 MB zip</span></p>
-        <p class="facts"><span lang="cs">Windows 10 a 11 (64bit) · zdarma v Microsoft Store, bez varování při instalaci, aktualizace přes Store</span><span lang="en">Windows 10 and 11 (64-bit) · free on Microsoft Store, no install warnings, updates through the Store</span></p>
+        <p class="facts"><span lang="cs">Verze 0.108</span><span lang="en">Version 0.108</span> · <a href="#install"><span lang="cs">Jak nainstalovat</span><span lang="en">How to install</span></a></p>
       </div>
       <figure class="shot">
         <div class="shot-frame">
-          <video controls playsinline preload="none" poster="img/race-intro-poster.jpg" width="1280" height="720" aria-label="Video of the final's start in the hall: the camera flies over the grid of ten cars, the announcer counts down, the siren sounds and the cars pull away">
+          <video controls playsinline preload="none" poster="img/race-intro-poster.jpg" width="1280" height="720" aria-labelledby="video-caption">
             <source src="video/race-intro.mp4" type="video/mp4">
             <span lang="cs">Váš prohlížeč video nepřehraje. <a href="video/race-intro.mp4">Stáhnout video (MP4)</a>.</span><span lang="en">Your browser cannot play this video. <a href="video/race-intro.mp4">Download the video (MP4)</a>.</span>
           </video>
           <div class="racing-line" aria-hidden="true"></div>
         </div>
-        <figcaption><span lang="cs">Start finále: průlet kamery nad roštem, odpočet hlasatele, houkačka a rozjezd. Se zvukem.</span><span lang="en">The start of the final: a camera flight over the grid, the announcer's countdown, the siren and the cars pulling away. With sound.</span></figcaption>
+        <figcaption id="video-caption"><span lang="cs">Start finále: průlet kamery nad roštem, odpočet hlasatele, houkačka a rozjezd. Se zvukem.</span><span lang="en">The start of the final: a camera flight over the grid, the announcer's countdown, the siren and the cars pulling away. With sound.</span></figcaption>
       </figure>
     </div>
   </div>
@@ -402,7 +461,7 @@ footer .logo-sm { flex-basis: 100%; }
     <div class="wrap">
       <p><span lang="cs"><strong>Hra je zdarma a bez reklam.</strong> Baví tě? Pošli stovku na další vývoj.</span><span lang="en"><strong>The game is free and has no ads.</strong> Enjoying it? Chip in for further development.</span></p>
       <div class="tip-actions">
-        <a class="cta" href="https://ko-fi.com/onroadrc" data-kofi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Pošli stovku</span><span lang="en">Chip in on Ko-fi</span></a>
+        <a class="cta" href="https://ko-fi.com/onroadrc" data-kofi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Podpořit na Ko-fi</span><span lang="en">Support on Ko-fi</span></a>
         <a href="#prispevek" lang="cs">nebo QR platbou z banky</a>
       </div>
     </div>
@@ -416,9 +475,178 @@ footer .logo-sm { flex-basis: 100%; }
         <div><dt><span lang="cs">Odjeté kilometry</span><span lang="en">Kilometres driven</span></dt><dd data-t="km"></dd></div>
         <div><dt><span lang="cs">Platná kola</span><span lang="en">Valid laps</span></dt><dd data-t="laps"></dd></div>
       </dl>
-      <p class="facts"><span lang="cs">Jen hráči, kteří si ve hře zapnuli statistiky jízd (od verze 0.97). Data jsou bez jména, s náhodným číslem instalace; <a href="privacy.html#cs">zásady soukromí</a>. Hráči za posledních 12 měsíců, ostatní od začátku.</span><span lang="en">Only players who turned on drive statistics in the game (since version 0.97). The data has no name, only a random installation number; <a href="privacy.html#en">privacy policy</a>. Players in the last 12 months, the rest since the start.</span></p>
+      <p class="facts"><span lang="cs">Z dobrovolně sdílených jízd. Hráče počítáme podle instalací s jízdou za posledních 12 měsíců, ostatní údaje od začátku. <a href="privacy.html#cs">Zásady soukromí</a></span><span lang="en">From voluntarily shared drives. Players are counted by installations with a drive in the last 12 months. Other totals are cumulative. <a href="privacy.html#en">Privacy policy</a></span></p>
     </div>
   </div>
+
+  <section id="trate">
+    <div class="wrap">
+      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h2><span lang="cs">Tratě a žebříčky</span><span lang="en">Tracks and leaderboards</span></h2>
+      <div class="tb" id="zebricek">
+        <div class="tb-board">
+          <label class="board-f" for="track"><span class="board-l"><span lang="cs">Trať</span><span lang="en">Track</span></span>
+            <select id="track"></select>
+          </label>
+          <div class="board-filters">
+        <div class="board-f" role="group" aria-labelledby="board-class-l">
+          <span class="board-l" id="board-class-l"><span lang="cs">Třída</span><span lang="en">Class</span></span>
+          <div class="seg" id="board-class">
+            <button type="button" data-v="17.5T" aria-pressed="true">17.5T</button>
+            <button type="button" data-v="21.5T" aria-pressed="false">21.5T</button>
+          </div>
+        </div>
+        <div class="board-f" role="group" aria-labelledby="board-phys-l">
+          <span class="board-l" id="board-phys-l"><span lang="cs">Fyzika</span><span lang="en">Physics</span></span>
+          <div class="seg" id="board-phys">
+            <button type="button" data-v="lite" aria-pressed="true"><span lang="cs">Zjednodušená</span><span lang="en">Simplified</span></button>
+            <button type="button" data-v="full" aria-pressed="false"><span lang="cs">Plná</span><span lang="en">Full</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="board-out" id="board-out">
+        <div role="status">
+          <p class="board-msg" data-b="loading"><span lang="cs">Načítám časy…</span><span lang="en">Loading times…</span></p>
+          <p class="board-msg" data-b="empty" hidden><span lang="cs">V této kombinaci tratě, třídy a fyziky zatím nikdo nemá čas. Můžeš být první.</span><span lang="en">Nobody has a time for this track, class and physics yet. You can be the first.</span></p>
+        </div>
+        <div class="board-msg" data-b="error" role="alert" hidden>
+          <p><span lang="cs">Žebříček se nepodařilo načíst.</span><span lang="en">The leaderboard could not be loaded.</span></p>
+          <button type="button" class="btn-line" id="board-retry"><span lang="cs">Zkusit znovu</span><span lang="en">Try again</span></button>
+        </div>
+        <div data-b="table" hidden>
+          <div class="board-scroll" tabindex="0" role="region">
+          <table class="board-t">
+            <thead><tr><th scope="col" class="b-rank"><abbr title="Pořadí / Rank" style="text-decoration:none">#</abbr></th><th scope="col"><span lang="cs">Přezdívka</span><span lang="en">Nickname</span></th><th scope="col" class="b-ms"><span lang="cs">Nejlepší kolo</span><span lang="en">Best lap</span></th><th scope="col" class="b-day"><span lang="cs">Den</span><span lang="en">Date</span></th></tr></thead>
+            <tbody id="board-rows"></tbody>
+          </table>
+          </div>
+          <p class="facts" id="board-more" hidden><span lang="cs">Prvních <span data-n></span> z <span data-p></span> jezdců.</span><span lang="en">Top <span data-n></span> of <span data-p></span> drivers.</span></p>
+          <button class="btn-line" id="next-times" hidden><span lang="cs">Další časy</span><span lang="en">Show more</span></button>
+        </div>
+      </div>
+          <p class="facts" id="settings-note"><span lang="cs">Autopilot jede s jiným nastavením.</span><span lang="en">Autopilot uses different settings.</span></p>
+          <div id="result-count" role="status" class="sr"></div>
+        </div>
+        <button class="btn-line" id="toggle-map" aria-controls="map" aria-expanded="false"><span lang="cs">Ukázat trať</span><span lang="en">Show track</span></button>
+        <figure class="tb-pic" id="map">
+          <img id="tb-img" src="img/dron-mrcup-1.jpg" width="1280" height="720" loading="lazy" alt="">
+          <figcaption><span class="lap-name" id="tb-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></span><span class="lap-meta" id="tb-meta"></span></figcaption>
+        </figure>
+      </div>
+      <p class="tracks-lead"><span lang="cs">Vyber trať a uvidíš nejlepší kola hráčů, kteří jezdí s účtem a přezdívkou (od verze 0.107). Účet si založíš ve hře v Profilu, platí <a href="rules.html#cs">pravidla přezdívek</a>.</span><span lang="en">Pick a track to see the best laps of players who drive with an account and a nickname (since version 0.107). You create the account in the game, in the Profile; the <a href="rules.html#en">nickname rules</a> apply.</span></p>
+      <p class="tracks-lead"><span lang="cs">Na kartách je nejlepší kolo autopilota s výchozím setupem a převodem 4.5.</span><span lang="en">Cards show the autopilot’s best lap with the default setup and a 4.5 gear ratio.</span></p>
+      <h3 class="lap-group"><span lang="cs">V hale · koberec 26.4 × 19.8 m</span><span lang="en">Indoor · carpet 26.4 × 19.8 m</span></h3>
+      <ol class="laps">
+          <li>
+            <button type="button" class="lap" data-track="nakres" data-img="mrcup-1" aria-pressed="true">
+              <img class="lap-pic" src="img/dron-mrcup-1-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></span><span class="lap-meta"><span lang="cs">Hala · 26,4 × 19,8 m</span><span lang="en">Indoor · 26.4 × 19.8 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">13.80<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="jedovnice" data-img="mrcup-2" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mrcup-2-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 2. kolo</span><span lang="en">MRCup round 2</span></span><span class="lap-meta"><span lang="cs">Hala · 26,4 × 19,8 m</span><span lang="en">Indoor · 26.4 × 19.8 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">13.54<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="mrcup3" data-img="mrcup-3" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mrcup-3-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 3. kolo</span><span lang="en">MRCup round 3</span></span><span class="lap-meta"><span lang="cs">Hala · 26,4 × 19,8 m</span><span lang="en">Indoor · 26.4 × 19.8 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">14.40<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="mrcup2025" data-img="mrcup-2025" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mrcup-2025-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">MRCup 2025</span><span class="lap-meta"><span lang="cs">Hala · 26,4 × 19,8 m</span><span lang="en">Indoor · 26.4 × 19.8 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">14.81<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="rychvald" data-img="bohumin" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-bohumin-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">Bohumín MČR</span><span lang="en">Bohumín Nationals</span></span><span class="lap-meta"><span lang="cs">Hala · 26,4 × 19,8 m</span><span lang="en">Indoor · 26.4 × 19.8 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">15.56<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="rychvald_nizke" data-img="bohumin-nizke" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-bohumin-nizke-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name"><span lang="cs">Bohumín MČR (nízké pásy)</span><span lang="en">Bohumín Nationals (low strips)</span></span><span class="lap-meta"><span lang="cs">Hala · 26,4 × 19,8 m</span><span lang="en">Indoor · 26.4 × 19.8 m</span></span></span>
+            </button>
+          </li>
+      </ol>
+      <h3 class="lap-group"><span lang="cs">Venkovní dráhy · asfalt</span><span lang="en">Outdoor · asphalt</span></h3>
+      <ol class="laps laps-out">
+          <li>
+            <button type="button" class="lap" data-track="svitavy" data-img="svitavy" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-svitavy-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Svitavy</span><span class="lap-meta"><span lang="cs">Česko · 46 × 62 m</span><span lang="en">Czechia · 46 × 62 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">17.98<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="blansko" data-img="blansko" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-blansko-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Blansko</span><span class="lap-meta"><span lang="cs">Česko · 57 × 23 m</span><span lang="en">Czechia · 57 × 23 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">12.33<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="sokolik" data-img="sokolik" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-sokolik-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Frýdek-Místek – Sokolík</span><span class="lap-meta"><span lang="cs">Česko · 43.5 × 22.4 m</span><span lang="en">Czechia · 43.5 × 22.4 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">14.95<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="roeselare" data-img="roeselare" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-roeselare-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Roeselare</span><span class="lap-meta"><span lang="cs">Belgie · 76 × 34 m</span><span lang="en">Belgium · 76 × 34 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">19.37<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="serccc" data-img="serccc" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-serccc-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">SERCCC</span><span class="lap-meta"><span lang="cs">Austrálie · 45 × 29 m</span><span lang="en">Australia · 45 × 29 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">19.21<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="muehlau" data-img="muehlau" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-muehlau-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Mühlau</span><span class="lap-meta"><span lang="cs">Německo · 93 × 31 m</span><span lang="en">Germany · 93 × 31 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">19.31<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="arac" data-img="arac" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-arac-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">ARAC A Coruña</span><span class="lap-meta"><span lang="cs">Španělsko · 47 × 36 m</span><span lang="en">Spain · 47 × 36 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">15.69<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="nussdorf" data-img="nussdorf" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-nussdorf-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Nussdorfring</span><span class="lap-meta"><span lang="cs">Rakousko · 70 × 34 m</span><span lang="en">Austria · 70 × 34 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">21.31<small>s</small></span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="lap" data-track="mendip" data-img="mendip" aria-pressed="false">
+              <img class="lap-pic" src="img/dron-mendip-s.jpg" width="640" height="360" loading="lazy" alt="">
+              <span class="lap-info"><span class="lap-name">Mendip</span><span class="lap-meta"><span lang="cs">Anglie · 74 × 62 m</span><span lang="en">England · 74 × 62 m</span></span></span>
+              <span class="lap-ap"><span class="lap-apl">Autopilot · 17.5T · <span lang="cs">plná</span><span lang="en">full</span></span> <span class="lap-t">23.60<small>s</small></span></span>
+            </button>
+          </li>
+      </ol>
+    </div>
+  </section>
 
   <section id="funkce">
     <div class="wrap">
@@ -481,165 +709,51 @@ footer .logo-sm { flex-basis: 100%; }
     </div>
   </section>
 
-  <section id="trate">
+  <section id="install">
     <div class="wrap">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h2><span lang="cs">Tratě a žebříčky</span><span lang="en">Tracks and leaderboards</span></h2>
-      <p class="tracks-lead"><span lang="cs">Vyber trať a uvidíš nejlepší kola hráčů, kteří jezdí s účtem a přezdívkou (od verze 0.107). Účet si založíš ve hře v Profilu, platí <a href="rules.html#cs">pravidla přezdívek</a>.</span><span lang="en">Pick a track to see the best laps of players who drive with an account and a nickname (since version 0.107). You create the account in the game, in the Profile; the <a href="rules.html#en">nickname rules</a> apply.</span></p>
-      <div class="tb" id="zebricek">
-        <figure class="tb-pic">
-          <img id="tb-img" src="img/dron-mrcup-1.jpg" width="1280" height="720" loading="lazy" alt="">
-          <figcaption aria-live="polite"><span class="lap-name" id="tb-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></span><span class="lap-meta" id="tb-meta"></span></figcaption>
-        </figure>
-        <div class="tb-board">
-          <div class="board-filters">
-        <div class="board-f" role="group" aria-labelledby="board-class-l">
-          <span class="board-l" id="board-class-l"><span lang="cs">Třída</span><span lang="en">Class</span></span>
-          <div class="seg" id="board-class">
-            <button type="button" data-v="17.5T" aria-pressed="true">17.5T</button>
-            <button type="button" data-v="21.5T" aria-pressed="false">21.5T</button>
-          </div>
-        </div>
-        <div class="board-f" role="group" aria-labelledby="board-phys-l">
-          <span class="board-l" id="board-phys-l"><span lang="cs">Fyzika</span><span lang="en">Physics</span></span>
-          <div class="seg" id="board-phys">
-            <button type="button" data-v="lite" aria-pressed="true"><span lang="cs">Zjednodušená</span><span lang="en">Simplified</span></button>
-            <button type="button" data-v="full" aria-pressed="false"><span lang="cs">Plná</span><span lang="en">Full</span></button>
-          </div>
-        </div>
+      <h2><span lang="cs">Instalace</span><span lang="en">Installation</span></h2>
+      <div class="install">
+        <ol class="steps">
+          <li>
+            <strong><span lang="cs">Stáhni a rozbal zip</span><span lang="en">Download and unzip</span></strong>
+            <p><span lang="cs">Dvojklik na stažený zip. Vedle aplikace je soubor LICENSES.txt s licencemi všech součástí.</span><span lang="en">Double-click the downloaded zip. Next to the app you will find LICENSES.txt with the licenses of all components.</span></p>
+          </li>
+          <li>
+            <strong><span lang="cs">Přesuň aplikaci do složky Aplikace</span><span lang="en">Move the app to Applications</span></strong>
+            <p><span lang="cs">Onroad RC Simulator.app přetáhni do složky Aplikace.</span><span lang="en">Drag Onroad RC Simulator.app into the Applications folder.</span></p>
+          </li>
+          <li>
+            <strong><span lang="cs">Povol první spuštění</span><span lang="en">Allow the first launch</span></strong>
+            <p><span lang="cs">Aplikace zatím nemá podpis Apple, takže ji macOS napoprvé zablokuje. Otevři Nastavení systému › Soukromí a zabezpečení a klikni na „Přesto otevřít“. Nebo spusť v Terminálu:</span><span lang="en">The app is not signed by Apple yet, so macOS blocks the first launch. Open System Settings › Privacy &amp; Security and click “Open Anyway”. Or run this in Terminal:</span></p>
+            <div class="cmd">
+              <code id="xattr">xattr -dr com.apple.quarantine "/Applications/Onroad RC Simulator.app"</code>
+              <button type="button" id="copy"><span lang="cs">Kopírovat</span><span lang="en">Copy</span></button>
+            </div>
+          </li>
+          <li>
+            <strong><span lang="cs">Připoj vysílačku</span><span lang="en">Connect your transmitter</span></strong>
+            <p><span lang="cs">Vysílačku připoj přes USB adaptér pro simulátory a v menu (Esc) zvol Kalibrace vysílačky. Bez vysílačky řídíš šipkami.</span><span lang="en">Connect the transmitter through a USB simulator adapter and choose Calibrate transmitter in the menu (Esc). Without one, steer with the arrow keys.</span></p>
+          </li>
+          <li>
+            <strong><span lang="cs">Aktualizace na Macu</span><span lang="en">Mac updates</span></strong>
+            <p><span lang="cs">Při spuštění hra ověří, zda je na GitHubu nová verze. Kontrolu můžeš vypnout v menu.</span><span lang="en">The game checks GitHub for a new version at startup. You can turn this check off in the menu.</span></p>
+          </li>
+        </ol>
+        <aside class="req">
+          <span class="strip" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3><span lang="cs">Požadavky</span><span lang="en">Requirements</span></h3>
+          <dl>
+            <dt><span lang="cs">Mac</span><span lang="en">Mac</span></dt><dd><span lang="cs">čip Apple M1 a novější</span><span lang="en">Apple M1 or later</span></dd>
+            <dt><span lang="cs">Systém</span><span lang="en">System</span></dt><dd>macOS 13 Ventura <span lang="cs">a novější</span><span lang="en">or later</span></dd>
+            <dt><span lang="cs">Místo</span><span lang="en">Disk</span></dt><dd><span lang="cs">asi 200 MB</span><span lang="en">about 200 MB</span></dd>
+            <dt><span lang="cs">Ovládání</span><span lang="en">Controls</span></dt><dd><span lang="cs">RC vysílačka přes USB, nebo klávesnice</span><span lang="en">RC transmitter over USB, or keyboard</span></dd>
+          </dl>
+          <h3 style="margin-top:22px"><span lang="cs">Windows</span><span lang="en">Windows</span></h3>
+          <p style="font-size:0.95rem"><span lang="cs">Windows 10 (verze 2004 a novější) nebo 11, 64bit, grafická karta s Vulkan nebo DirectX 12. Hru nainstaluješ z <a href="https://apps.microsoft.com/detail/9NZ2843252WK">Microsoft Store</a>: otevři stránku hry a klikni na Získat. Store hru podepíše, nainstaluje a aktualizuje, Windows tak při instalaci nic neblokuje. Vysílačku připojíš stejně jako na Macu.</span><span lang="en">Windows 10 (version 2004 or later) or 11, 64-bit, a graphics card with Vulkan or DirectX 12. Install the game from the <a href="https://apps.microsoft.com/detail/9NZ2843252WK">Microsoft Store</a>: open the game's page and click Get. The Store signs, installs and updates the game, so Windows does not block anything during installation. Connect your transmitter the same way as on a Mac.</span></p>
+          <p style="font-size:0.95rem;margin-top:12px"><span lang="cs">Bez Storu: <a href="https://github.com/ibb-jile/onroad-rc-simulator/releases/latest/download/Onroad-RC-Simulator-Windows.zip">zip ke stažení</a> (71 MB). Soubory nejsou podepsané: před rozbalením klikni na zip pravým tlačítkem, zvol Vlastnosti, zaškrtni „Odblokovat“ a potvrď OK, pak rozbal celý zip a spusť „Onroad RC Simulator.exe“. Bez odblokování ukáže Windows při prvním spuštění varování: klikni na „Další informace“ a „Přesto spustit“. Verze ze zipu se aktualizuje v menu hry.</span><span lang="en">Without the Store: <a href="https://github.com/ibb-jile/onroad-rc-simulator/releases/latest/download/Onroad-RC-Simulator-Windows.zip">download the zip</a> (71 MB). The files are not signed: before unzipping, right-click the zip, choose Properties, tick “Unblock” and confirm with OK, then unzip the whole archive and run “Onroad RC Simulator.exe”. Without unblocking, Windows shows a warning on the first launch: click “More info” and “Run anyway”. The zip version updates itself from the game menu.</span></p>
+        </aside>
       </div>
-      <div class="board-out" id="board-out">
-        <div role="status">
-          <p class="board-msg" data-b="loading"><span lang="cs">Načítám časy…</span><span lang="en">Loading times…</span></p>
-          <p class="board-msg" data-b="empty" hidden><span lang="cs">V této kombinaci tratě, třídy a fyziky zatím nikdo nemá čas. Můžeš být první.</span><span lang="en">Nobody has a time for this track, class and physics yet. You can be the first.</span></p>
-        </div>
-        <div class="board-msg" data-b="error" role="alert" hidden>
-          <p><span lang="cs">Žebříček se nepodařilo načíst.</span><span lang="en">The leaderboard could not be loaded.</span></p>
-          <button type="button" class="btn-line" id="board-retry"><span lang="cs">Zkusit znovu</span><span lang="en">Try again</span></button>
-        </div>
-        <div data-b="table" hidden>
-          <div class="board-scroll" tabindex="0" role="region" aria-label="Online žebříček / Online leaderboard">
-          <table class="board-t" aria-label="Online žebříček / Online leaderboard">
-            <thead><tr><th scope="col" class="b-rank"><abbr title="Pořadí / Rank" style="text-decoration:none">#</abbr></th><th scope="col"><span lang="cs">Přezdívka</span><span lang="en">Nickname</span></th><th scope="col" class="b-ms"><span lang="cs">Nejlepší kolo</span><span lang="en">Best lap</span></th><th scope="col" class="b-day"><span lang="cs">Den</span><span lang="en">Date</span></th></tr></thead>
-            <tbody id="board-rows"></tbody>
-          </table>
-          </div>
-          <p class="facts" id="board-more" hidden><span lang="cs">Prvních <span data-n></span> z <span data-p></span> jezdců.</span><span lang="en">Top <span data-n></span> of <span data-p></span> drivers.</span></p>
-        </div>
-      </div>
-        </div>
-      </div>
-      <p class="tracks-lead"><span lang="cs">Čas na kartě je nejlepší kolo autopilota s výchozím setupem (motor 17.5T, převod 4.5) a plnou fyzikou, kterou zapneš v menu › Fyzika. Dokážeš být rychlejší?</span><span lang="en">The time on each card is the autopilot's best lap with the default setup (17.5T motor, 4.5 ratio) and the full physics, which you switch on in the menu › Physics. Can you beat it?</span></p>
-      <h3 class="lap-group"><span lang="cs">V hale · koberec 26.4 × 19.8 m</span><span lang="en">Indoor · carpet 26.4 × 19.8 m</span></h3>
-      <ol class="laps">
-          <li>
-            <button type="button" class="lap" data-track="nakres" data-img="mrcup-1" aria-pressed="true">
-              <img class="lap-pic" src="img/dron-mrcup-1-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 1. kolo</span><span lang="en">MRCup round 1</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">13.80<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="jedovnice" data-img="mrcup-2" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-mrcup-2-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 2. kolo</span><span lang="en">MRCup round 2</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">13.54<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="mrcup3" data-img="mrcup-3" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-mrcup-3-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name"><span lang="cs">MRCup 3. kolo</span><span lang="en">MRCup round 3</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">14.40<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="mrcup2025" data-img="mrcup-2025" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-mrcup-2025-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">MRCup 2025</span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">14.81<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="rychvald" data-img="bohumin" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-bohumin-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name"><span lang="cs">Bohumín MČR</span><span lang="en">Bohumín Nationals</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">15.56<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="rychvald_nizke" data-img="bohumin-nizke" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-bohumin-nizke-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name"><span lang="cs">Bohumín MČR (nízké pásy)</span><span lang="en">Bohumín Nationals (low strips)</span></span></span>
-            </button>
-          </li>
-      </ol>
-      <h3 class="lap-group"><span lang="cs">Venkovní dráhy · asfalt</span><span lang="en">Outdoor · asphalt</span></h3>
-      <ol class="laps laps-out">
-          <li>
-            <button type="button" class="lap" data-track="svitavy" data-img="svitavy" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-svitavy-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">Svitavy</span><span class="lap-meta"><span lang="cs">Česko · 46 × 62 m</span><span lang="en">Czechia · 46 × 62 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">17.98<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="blansko" data-img="blansko" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-blansko-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">Blansko</span><span class="lap-meta"><span lang="cs">Česko · 57 × 23 m</span><span lang="en">Czechia · 57 × 23 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">12.33<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="sokolik" data-img="sokolik" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-sokolik-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">Frýdek-Místek – Sokolík</span><span class="lap-meta"><span lang="cs">Česko · 43.5 × 22.4 m</span><span lang="en">Czechia · 43.5 × 22.4 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">14.95<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="roeselare" data-img="roeselare" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-roeselare-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">Roeselare</span><span class="lap-meta"><span lang="cs">Belgie · 76 × 34 m</span><span lang="en">Belgium · 76 × 34 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">19.37<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="serccc" data-img="serccc" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-serccc-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">SERCCC</span><span class="lap-meta"><span lang="cs">Austrálie · 45 × 29 m</span><span lang="en">Australia · 45 × 29 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">19.21<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="muehlau" data-img="muehlau" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-muehlau-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">Mühlau</span><span class="lap-meta"><span lang="cs">Německo · 93 × 31 m</span><span lang="en">Germany · 93 × 31 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">19.31<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="arac" data-img="arac" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-arac-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">ARAC A Coruña</span><span class="lap-meta"><span lang="cs">Španělsko · 47 × 36 m</span><span lang="en">Spain · 47 × 36 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">15.69<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="nussdorf" data-img="nussdorf" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-nussdorf-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">Nussdorfring</span><span class="lap-meta"><span lang="cs">Rakousko · 70 × 34 m</span><span lang="en">Austria · 70 × 34 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">21.31<small>s</small></span></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="lap" data-track="mendip" data-img="mendip" aria-pressed="false">
-              <img class="lap-pic" src="img/dron-mendip-s.jpg" width="640" height="360" loading="lazy" alt="">
-              <span class="lap-info"><span class="lap-name">Mendip</span><span class="lap-meta"><span lang="cs">Anglie · 74 × 62 m</span><span lang="en">England · 74 × 62 m</span></span></span>
-              <span class="lap-ap"><span class="lap-apl">Autopilot</span> <span class="lap-t">23.60<small>s</small></span></span>
-            </button>
-          </li>
-      </ol>
     </div>
   </section>
 
@@ -649,7 +763,28 @@ footer .logo-sm { flex-basis: 100%; }
       <h2><span lang="cs">Jak to vypadá</span><span lang="en">Screenshots</span></h2>
       <div class="gallery">
         <figure>
-          <img src="img/chase.jpg" width="1600" height="900" loading="lazy" alt="Red touring car seen from the driver stand, following the racing line colored green, yellow and red between dividers and red-and-white cones">
+          <img src="img/race-start.jpg" width="1600" height="900" loading="lazy" alt="Low view of the final just after the siren: the blue pole position car pulling away, the other cars starting to move out of their boxes, the START message on screen" data-alt-cs="Modré auto vyráží z první pozice po zaznění houkačky">
+          <figcaption><span lang="cs">Start finále: siréna zazněla a auta se rozjíždějí z boxů.</span><span lang="en">The start of the final: the siren has sounded and the cars pull away from their boxes.</span></figcaption>
+        </figure>
+        <figure>
+          <img src="img/hall-stand.jpg" width="1600" height="900" loading="lazy" alt="Wide view from the driver stand over the black carpet track in a sports hall with the glazed end wall and the pit area" data-alt-cs="Kobercová trať z pohledu jezdce na tribuně">
+          <figcaption><span lang="cs">Hala z pódia řidičů: černý koberec, prosklené čelo, depo se stoly a plastické terče.</span><span lang="en">The hall from the driver stand: black carpet, the glazed end wall, the pit area with tables and three-dimensional apex markers.</span></figcaption>
+        </figure>
+        <figure>
+          <img src="img/svitavy-chase.jpg" width="1600" height="900" loading="lazy" alt="Red touring car on the outdoor asphalt track Svitavy with a row of yellow dots marking the route, green painted areas and trees around" data-alt-cs="Červené auto na asfaltové trati ve Svitavách">
+          <figcaption><span lang="cs">Venkovní dráha Svitavy: trasa vytyčená řadami žlutých puklic, natřené plochy mimo trať a stromy kolem.</span><span lang="en">The outdoor track Svitavy: the route marked out by rows of yellow dots, painted areas off the track and trees around.</span></figcaption>
+        </figure>
+        <figure>
+          <img src="img/setup-chassis.jpg" width="1600" height="900" loading="lazy" alt="Chassis setup dialog with parameters in groups, front and rear axle side by side, and a top view of the car with axle diagrams" data-alt-cs="Pohled shora na auto se schématy obou náprav">
+          <figcaption><span lang="cs">Podvozek: parametry ve skupinách, přední a zadní náprava vedle sebe a každá změna je vidět ve schématu auta.</span><span lang="en">Chassis: parameters in groups, front and rear axle side by side, and every change shows up in the car diagram.</span></figcaption>
+        </figure>
+      </div>
+      <details>
+        <summary><span lang="cs">Všechny snímky</span><span lang="en">All screenshots</span></summary>
+        <h3><span lang="cs">Hala</span><span lang="en">Indoor</span></h3>
+      <div class="gallery">
+        <figure>
+          <img src="img/chase.jpg" width="1600" height="900" loading="lazy" alt="Red touring car seen from the driver stand, following the racing line colored green, yellow and red between dividers and red-and-white cones" data-alt-cs="Červené auto sleduje barevnou stopu mezi mantinely a červenobílými terči.">
           <figcaption>
             <span lang="cs">Ideální stopa na koberci:</span><span lang="en">Racing line on the carpet:</span>
             <span class="legend">
@@ -660,159 +795,148 @@ footer .logo-sm { flex-basis: 100%; }
           </figcaption>
         </figure>
         <figure>
-          <img src="img/racing-line.jpg" width="1600" height="900" loading="lazy" alt="Wide view from the driver stand over the carpet track in a sports hall with the racing line, dividers, dots and apex markers">
+          <img src="img/racing-line.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Široký pohled z pódia řidičů: autopilot jede po ideální stopě mezi pásy, poklicemi a terči.</span><span lang="en">A wide view from the driver stand: the autopilot follows the racing line between dividers, dots and apex markers.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/hall-stand.jpg" width="1600" height="900" loading="lazy" alt="Wide view from the driver stand over the black carpet track in a sports hall with the glazed end wall and the pit area">
-          <figcaption><span lang="cs">Hala z pódia řidičů: černý koberec, prosklené čelo, depo se stoly a plastické terče.</span><span lang="en">The hall from the driver stand: black carpet, the glazed end wall, the pit area with tables and three-dimensional apex markers.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="img/hall-chase.jpg" width="1600" height="900" loading="lazy" alt="Red touring car seen from behind on the black carpet in the hall, with the dots along a divider and the wooden stand on the right">
+          <img src="img/hall-chase.jpg" width="1600" height="900" loading="lazy" alt="Red touring car seen from behind on the black carpet in the hall, with the dots along a divider and the wooden stand on the right" data-alt-cs="Za červeným autem je vidět řada puklic podél mantinelu, napravo dřevěné pódium.">
           <figcaption><span lang="cs">Za autem v hale: poklice podél dělicího pásu, dřevěná tribuna a klenutá střecha.</span><span lang="en">Behind the car in the hall: dots along a divider, the wooden stand and the vaulted roof.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/hall-cone.jpg" width="1600" height="900" loading="lazy" alt="Close-up of a red-and-white apex marker with a divider and a yellow line on black carpet in the hall">
+          <img src="img/hall-cone.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Terč zblízka: plastický terč s dělicím pásem a žlutou linkou.</span><span lang="en">An apex marker up close: a three-dimensional marker with a divider and a yellow line.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/race-grid.jpg" width="1600" height="900" loading="lazy" alt="Low view along the starting grid in the hall: a blue touring car in its box in the foreground, the other cars lined up in a row in the distance, the countdown number 6 on screen and the results panel on the right">
+          <img src="img/race-grid.jpg" width="1600" height="900" loading="lazy" alt="Low view along the starting grid in the hall: a blue touring car in its box in the foreground, the other cars lined up in a row in the distance, the countdown number 6 on screen and the results panel on the right" data-alt-cs="Při odpočtu šest stojí vpředu modré auto, vpravo je panel výsledků.">
           <figcaption><span lang="cs">Finále: deset aut na roštu při odpočtu hlasatele.</span><span lang="en">The final: ten cars on the grid during the announcer's countdown.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/race-start.jpg" width="1600" height="900" loading="lazy" alt="Low view of the final just after the siren: the blue pole position car pulling away, the other cars starting to move out of their boxes, the START message on screen">
-          <figcaption><span lang="cs">Start finále: siréna zazněla a auta se rozjíždějí z boxů.</span><span lang="en">The start of the final: the siren has sounded and the cars pull away from their boxes.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="img/race-corner.jpg" width="1600" height="900" loading="lazy" alt="Low view from the outside of the first corner: an orange car with the number 5 in front, followed by a black, a white and more cars in a line on the black carpet of the hall">
+          <img src="img/race-corner.jpg" width="1600" height="900" loading="lazy" alt="Low view from the outside of the first corner: an orange car with the number 5 in front, followed by a black, a white and more cars in a line on the black carpet of the hall" data-alt-cs="Oranžovou pětku v první zatáčce stíhá černé a bílé auto.">
           <figcaption><span lang="cs">Balík aut pár sekund po startu před první zatáčkou.</span><span lang="en">The pack of cars a few seconds after the start, approaching the first corner.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/race-qualifying.jpg" width="1600" height="900" loading="lazy" alt="Low view of the qualifying queue behind the chequered finish gate: a red car called to start with the message Auto 1 – START, the other cars waiting in a row">
+          <img src="img/race-qualifying.jpg" width="1600" height="900" loading="lazy" alt="Low view of the qualifying queue behind the chequered finish gate: a red car called to start with the message Auto 1 – START, the other cars waiting in a row" data-alt-cs="Za šachovnicovou bránou čeká řada aut, červené dostává pokyn ke startu.">
           <figcaption><span lang="cs">Kvalifikace: fronta aut před cílovou bránou, hlasatel právě vyvolal auto 1.</span><span lang="en">Qualifying: the queue of cars before the finish gate, the announcer has just called car 1.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/track-top.jpg" width="1228" height="900" loading="lazy" alt="Top view of the MRCup round 1 carpet track with dividers, dots and apex markers">
+          <img src="img/track-top.jpg" width="1228" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Trať MRCup 1. kolo shora: dělicí pásy, poklice a terče.</span><span lang="en">The MRCup round 1 track from above: dividers, dots and apex markers.</span></figcaption>
         </figure>
+      </div>
+        <h3><span lang="cs">Venkovní tratě</span><span lang="en">Outdoor tracks</span></h3>
+      <div class="gallery">
         <figure>
-          <img src="img/svitavy-chase.jpg" width="1600" height="900" loading="lazy" alt="Red touring car on the outdoor asphalt track Svitavy with a row of yellow dots marking the route, green painted areas and trees around">
-          <figcaption><span lang="cs">Venkovní dráha Svitavy: trasa vytyčená řadami žlutých puklic, natřené plochy mimo trať a stromy kolem.</span><span lang="en">The outdoor track Svitavy: the route marked out by rows of yellow dots, painted areas off the track and trees around.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="img/svitavy-stand.jpg" width="1600" height="900" loading="lazy" alt="View from the driver stand at Svitavy over the green painted areas and the asphalt track with trees, floodlight mast and parked vehicles behind the fence">
+          <img src="img/svitavy-stand.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Svitavy z tribuny: asfalt, zelený nátěr, plot, stožár a zázemí závodníků za mantinelem.</span><span lang="en">Svitavy from the driver stand: asphalt, green paint, the fence, a floodlight mast and the racers' vehicles behind the barrier.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/svitavy-top.jpg" width="1600" height="900" loading="lazy" alt="Top view of the outdoor track Svitavy with the finish line, the starting grid and dotted routes marked by yellow dots">
+          <img src="img/svitavy-top.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Svitavy shora: 46 × 62 m, cílová čára, startovní rošt před tribunou a řady puklic vytyčující trasu.</span><span lang="en">Svitavy from above: 46 × 62 m, the finish line, the starting grid in front of the driver stand and rows of dots marking out the route.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/blansko-top.jpg" width="1600" height="900" loading="lazy" alt="Top view of the outdoor track Blansko with blue painted areas, hairpins and a long straight">
+          <img src="img/blansko-top.jpg" width="1600" height="900" loading="lazy" alt="Top view of the outdoor track Blansko with blue painted areas, hairpins and a long straight" data-alt-cs="Mezi modrými plochami se střídají vracečky s dlouhou rovinkou.">
           <figcaption><span lang="cs">Blansko shora: úzký areál 57 × 23 m, vlásenky a dlouhá rovinka u tribuny.</span><span lang="en">Blansko from above: a narrow 57 × 23 m venue, hairpins and a long straight along the driver stand.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/blansko-stand.jpg" width="1600" height="900" loading="lazy" alt="View from the covered driver platform on the upper floor in Blansko over the track, the starting grid and the long straight">
+          <img src="img/blansko-stand.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Blansko z tribuny: řidiči stojí na kryté plošině v patře, 4,5 m nad dráhou.</span><span lang="en">Blansko from the driver stand: drivers stand on a covered platform on the upper floor, 4.5 m above the track.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/blansko-chase.jpg" width="1600" height="900" loading="lazy" alt="Red touring car seen from behind on the asphalt track Blansko with blue painted areas, grass, a fence and trees">
+          <img src="img/blansko-chase.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Blansko za autem: modrý nátěr, trávu u mantinelu, plot a les za areálem.</span><span lang="en">Blansko behind the car: blue paint, grass by the barrier, a fence and woods behind the venue.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/blansko-tribuna.jpg" width="1600" height="900" loading="lazy" alt="Two-storey driver stand building in Blansko with a covered upper platform and an outside staircase">
+          <img src="img/blansko-tribuna.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Tribuna v Blansku: budova s krytou plošinou řidičů v patře a schodištěm na boku.</span><span lang="en">The Blansko stand: a building with a covered driver platform upstairs and a staircase on the side.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/roeselare-top.jpg" width="1600" height="720" loading="lazy" alt="Top view of the outdoor track Roeselare: an asphalt lane between white lines in grass, hairpins with red and white kerbs, a spiral, a long straight with painted grid marks and a narrow pit lane">
+          <img src="img/roeselare-top.jpg" width="1600" height="720" loading="lazy" alt="Top view of the outdoor track Roeselare: an asphalt lane between white lines in grass, hairpins with red and white kerbs, a spiral, a long straight with painted grid marks and a narrow pit lane" data-alt-cs="Trať v trávě se stáčí do spirály a podél rovinky vede úzká boxová ulička.">
           <figcaption><span lang="cs">Roeselare shora: okruh asi 267 m mezi bílými čarami v trávě, vracečky s obrubníky, spirála a dlouhá rovinka s boxovou uličkou.</span><span lang="en">Roeselare from above: a lap of about 267 m between white lines in the grass, hairpins with kerbs, a spiral and a long straight with a pit lane.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/roeselare-overview.jpg" width="1600" height="900" loading="lazy" alt="Elevated view over the outdoor track Roeselare with the marshals' footbridge across the straight, the driver stand building, the esses and trees around the venue">
+          <img src="img/roeselare-overview.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Roeselare z výšky: lávka komisařů přes rovinku, stanoviště řidičů a esíčka.</span><span lang="en">Roeselare from above the stand: the marshals' footbridge across the straight, the driver stand and the esses.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/serccc-top.jpg" width="1600" height="1045" loading="lazy" alt="Top view of the outdoor track SERCCC: an asphalt lane between yellow lines on a light green painted surface, red and white kerbs in the corners, a straight with painted grid marks and a pit lane by the drivers' stand">
+          <img src="img/serccc-top.jpg" width="1600" height="1045" loading="lazy" alt="Top view of the outdoor track SERCCC: an asphalt lane between yellow lines on a light green painted surface, red and white kerbs in the corners, a straight with painted grid marks and a pit lane by the drivers' stand" data-alt-cs="Žluté čáry oddělují asfalt od zelených ploch, u tribuny vede boxová ulička.">
           <figcaption><span lang="cs">SERCCC shora: okruh asi 226 m mezi žlutými čarami na světle zelené ploše, nahoře rovinka s roštem, dole cíl, vracečka a boxová ulička u stanoviště.</span><span lang="en">SERCCC from above: a lap of about 226 m between yellow lines on a light green surface, the straight with the grid at the top, the finish, a hairpin and the pit lane by the stand at the bottom.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/serccc-overview.jpg" width="1600" height="900" loading="lazy" alt="Elevated view over the outdoor track SERCCC with the racing line, winding lanes with red and white kerbs, the straight with grid marks along the far side and trees around the venue">
+          <img src="img/serccc-overview.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">SERCCC z výšky: esíčka a vracečky s obrubníky, rovinka s roštem na druhé straně a les kolem areálu.</span><span lang="en">SERCCC from above: esses and hairpins with kerbs, the straight with the grid on the far side and woods around the venue.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/muehlau-top.jpg" width="1600" height="540" loading="lazy" alt="Top view of the outdoor track Mühlau: an asphalt lane between white lines in grass, a long straight in front of the covered stand, a tangle of hairpins on the left and a rolling section with a painted grid in the middle">
+          <img src="img/muehlau-top.jpg" width="1600" height="540" loading="lazy" alt="Top view of the outdoor track Mühlau: an asphalt lane between white lines in grass, a long straight in front of the covered stand, a tangle of hairpins on the left and a rolling section with a painted grid in the middle" data-alt-cs="Před krytou tribunou je dlouhá rovinka, vlevo několik těsných vraceček.">
           <figcaption><span lang="cs">Mühlau shora: okruh asi 257 m mezi bílými čarami v trávě, dlouhá rovinka před krytým stanovištěm, vlevo spleť vraceček, uprostřed zvlněný úsek s roštem a vpravo kapka.</span><span lang="en">Mühlau from above: a lap of about 257 m between white lines in the grass, a long straight in front of the covered stand, a tangle of hairpins on the left, a rolling section with the grid in the middle and a teardrop on the right.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/muehlau-overview.jpg" width="1600" height="900" loading="lazy" alt="Elevated view over the outdoor track Mühlau with the driver stand building, the straight with the chequered finish line, hairpins with red and white kerbs, the painted grid marks and woods around the venue">
+          <img src="img/muehlau-overview.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Mühlau z výšky: stanoviště řidičů, rovinka s cílem, vracečky s obrubníky a rošt na zvlněném úseku.</span><span lang="en">Mühlau from above: the driver stand, the straight with the finish line, hairpins with kerbs and the grid on the rolling section.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/arac-top.jpg" width="1600" height="1224" loading="lazy" alt="Top view of the outdoor track ARAC A Coruña: black asphalt lanes with white edges between light blue islands, rows of orange dots closing the unused openings, and a long straight with grid marks, a pit lane and the chequered finish line at the bottom">
+          <img src="img/arac-top.jpg" width="1600" height="1224" loading="lazy" alt="Top view of the outdoor track ARAC A Coruña: black asphalt lanes with white edges between light blue islands, rows of orange dots closing the unused openings, and a long straight with grid marks, a pit lane and the chequered finish line at the bottom" data-alt-cs="Mezi světle modrými ostrůvky uzavírají oranžové puklice nepoužité spojky.">
           <figcaption><span lang="cs">ARAC A Coruña shora: okruh asi 182 m po černém asfaltu mezi modrými ostrovy. Řady puklic uzavírají průjezdy, které trasa nepoužívá, dole je rovinka s roštem, boxovou uličkou a cílem.</span><span lang="en">ARAC A Coruña from above: a lap of about 182 m on black asphalt between blue islands. Rows of dots close the openings the route does not use; at the bottom is the straight with the grid, the pit lane and the finish.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/arac-overview.jpg" width="1600" height="900" loading="lazy" alt="Elevated view over the outdoor track ARAC A Coruña with the racing line, blue islands, rows of dots, the straight with the chequered finish line and grid marks, the club building with a brown roof and woods around the venue">
+          <img src="img/arac-overview.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">ARAC A Coruña z výšky: rovinka s cílem a roštem u budovy klubu, za ní klikatá trať mezi modrými ostrovy.</span><span lang="en">ARAC A Coruña from above the stand: the straight with the finish and the grid by the club building, and the winding track between the blue islands behind it.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/nussdorf-top.jpg" width="1600" height="779" loading="lazy" alt="Top view of the outdoor track Nussdorfring: light grey asphalt lanes with white lines between lawns, hairpins on the left, turnarounds on the right, rows of orange dots closing the unused links, and a straight with the chequered finish, grid marks and a dashed pit lane line at the bottom">
+          <img src="img/nussdorf-top.jpg" width="1600" height="779" loading="lazy" alt="Top view of the outdoor track Nussdorfring: light grey asphalt lanes with white lines between lawns, hairpins on the left, turnarounds on the right, rows of orange dots closing the unused links, and a straight with the chequered finish, grid marks and a dashed pit lane line at the bottom" data-alt-cs="Vlevo jsou ostré vracečky, dole na rovince vyznačuje přerušovaná čára vjezd do boxů.">
           <figcaption><span lang="cs">Nussdorfring shora: okruh asi 272 m po světlém asfaltu mezi trávníky, vlevo spleť vlásenek, vpravo vracečky. Puklice uzavírají spojky, které trasa nepoužívá, dole je rovinka s cílem, roštem a boxovou uličkou.</span><span lang="en">Nussdorfring from above: a lap of about 272 m on light asphalt between lawns, a tangle of hairpins on the left and turnarounds on the right. Dots close the links the route does not use; at the bottom is the straight with the finish, the grid and the pit lane.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/nussdorf-overview.jpg" width="1600" height="900" loading="lazy" alt="Elevated view over the outdoor track Nussdorfring with the racing line, the driver stand with a balcony and a house with a red roof by the pit lane, the straight with the chequered finish line, lawns between the lanes, spruce trees and a mountain behind">
+          <img src="img/nussdorf-overview.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Nussdorfring z výšky: stanoviště řidičů a budova s červenou střechou u boxové uličky, rovinka s cílem a za ní trať mezi trávníky, smrky a hora.</span><span lang="en">Nussdorfring from above: the driver stand and a house with a red roof by the pit lane, the straight with the finish, and the track between lawns with spruce trees and a mountain behind.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/mendip-top.jpg" width="1600" height="1346" loading="lazy" alt="Top view of the outdoor track Mendip: dark asphalt lanes with white lines in grass, a long narrow hairpin at the top left, a long straight across the middle, winding esses at the bottom, rows of orange dots closing the links of the shorter layouts, and the chequered finish line on the bottom straight">
+          <img src="img/mendip-top.jpg" width="1600" height="1346" loading="lazy" alt="Top view of the outdoor track Mendip: dark asphalt lanes with white lines in grass, a long narrow hairpin at the top left, a long straight across the middle, winding esses at the bottom, rows of orange dots closing the links of the shorter layouts, and the chequered finish line on the bottom straight" data-alt-cs="Vlevo nahoře je úzká vracečka, uprostřed dlouhá rovinka a dole série esíček.">
           <figcaption><span lang="cs">Mendip shora: nejdelší varianta, okruh asi 296 m po tmavém asfaltu v trávě. Vlevo nahoře dlouhá vlásenka extension, dole serpentiny infieldu. Puklice uzavírají spojky kratších variant, cíl je na spodní rovince.</span><span lang="en">Mendip from above: the longest layout, a lap of about 296 m on dark asphalt in grass. The long extension hairpin is at the top left and the infield esses at the bottom. Dots close the links of the shorter layouts, and the finish is on the bottom straight.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/mendip-overview.jpg" width="1600" height="900" loading="lazy" alt="Elevated side view over the outdoor track Mendip with the racing line, the driver stand and a house with a red roof on the left, the winding infield, the long hairpin at the far end, grass and woods around the venue and hills on the horizon">
+          <img src="img/mendip-overview.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Mendip z výšky od boku: vlevo stanoviště řidičů a budova s červenou střechou, uprostřed serpentiny infieldu, vzadu dlouhá vlásenka a kolem les.</span><span lang="en">Mendip from above, from the side: the driver stand and a house with a red roof on the left, the infield esses in the middle, the long hairpin at the far end and woods all around.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/detail-roeselare.jpg" width="1600" height="900" loading="lazy" alt="Close view of a corner on the outdoor track Roeselare with dark rubber marks along the racing line and a worn red-and-white kerb next to the grass">
+          <img src="img/detail-roeselare.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Roeselare: stopa gumy v zatáčce a ošoupaný obrubník (od verze 0.105).</span><span lang="en">Roeselare: rubber build-up in a corner and a worn kerb (since version 0.105).</span></figcaption>
         </figure>
         <figure>
-          <img src="img/detail-serccc.jpg" width="1600" height="900" loading="lazy" alt="The outdoor track SERCCC with a dark club banner reading SERCCC on the fence behind the straight and worn red-and-white kerbs in front">
+          <img src="img/detail-serccc.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">SERCCC: plachta s názvem klubu na plotě a odřené obrubníky.</span><span lang="en">SERCCC: a club banner on the fence and worn kerbs.</span></figcaption>
         </figure>
+      </div>
+        <h3><span lang="cs">Auta a nastavení</span><span lang="en">Cars and settings</span></h3>
+      <div class="gallery">
         <figure>
-          <img src="img/new-cars.jpg" width="1600" height="900" loading="lazy" alt="Two new touring car bodies side by side: Porsche GT number 5 in coral and yellow with a black rear wing, and Vojta Hyper HR in red with a white wing and number 1">
+          <img src="img/new-cars.jpg" width="1600" height="900" loading="lazy" alt="Two new touring car bodies side by side: Porsche GT number 5 in coral and yellow with a black rear wing, and Vojta Hyper HR in red with a white wing and number 1" data-alt-cs="Korálově žluté auto s číslem 5 má černé křídlo, červená jednička bílé.">
           <figcaption><span lang="cs">Nová auta ve verzi 0.105: Porsche | GT #5 a Vojta | Hyper HR, vytvořená pomocí modelu Astra 6.3.</span><span lang="en">New cars in version 0.105: Porsche | GT #5 and Vojta | Hyper HR, made with the Astra 6.3 model.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/gt-cars.jpg" width="1600" height="900" loading="lazy" alt="Two GT bodies side by side in the car viewer: the GT coupe in blue with a red lattice livery and the GT notchback in blue with a fluorescent yellow chevron livery, both with a rear wing">
+          <img src="img/gt-cars.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Dvě karoserie GT od Fabiena Dobata: GT kupé s polepem Královská mřížka a GT kupé se stupňovitou zádí s polepem Fluo šipka.</span><span lang="en">Two GT bodies by Fabien Dobat: the GT coupe with the Royal lattice livery and the GT notchback with the Fluo chevron livery.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/setup-esc.jpg" width="1600" height="900" loading="lazy" alt="Car setup dialog, Drive and ESC tab: motor cards, gear ratio, throttle and brake curve and ESC menu settings">
+          <img src="img/setup-esc.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Pohon a regulátor: motor jako karty, převod, graf plynu a brzdy a menu regulátoru jako na skutečném ESC. Změny proti uložené variantě jsou žlutě.</span><span lang="en">Drive and ESC: motors as cards, gear ratio, throttle and brake curve and the ESC menu like on a real one. Changes from the saved variant are yellow.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/setup-chassis.jpg" width="1600" height="900" loading="lazy" alt="Chassis setup dialog with parameters in groups, front and rear axle side by side, and a top view of the car with axle diagrams">
-          <figcaption><span lang="cs">Podvozek: parametry ve skupinách, přední a zadní náprava vedle sebe a každá změna je vidět ve schématu auta.</span><span lang="en">Chassis: parameters in groups, front and rear axle side by side, and every change shows up in the car diagram.</span></figcaption>
-        </figure>
-        <figure>
-          <img src="img/tracks.jpg" width="1600" height="900" loading="lazy" alt="Track picker with a list of tracks with thumbnails, a hall and outdoor filter, search and a plan of the selected track">
+          <img src="img/tracks.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Výběr trati: seznam s plánky, filtr hala a venkovní, hledání a náhled vybrané trati.</span><span lang="en">Track picker: a list with plans, a hall and outdoor filter, search and a preview of the selected track.</span></figcaption>
         </figure>
         <figure>
-          <img src="img/menu.jpg" width="1600" height="900" loading="lazy" alt="Game menu opened with Esc, split into four tabs: Driving, Opponents, Display, Sound and controls">
+          <img src="img/menu.jpg" width="1600" height="900" loading="lazy" alt="">
           <figcaption><span lang="cs">Menu (Esc): volby ve čtyřech záložkách – Jízda, Soupeři, Obraz, Zvuk a ovládání.</span><span lang="en">Menu (Esc): options in four tabs – Driving, Opponents, Display, Sound and controls.</span></figcaption>
         </figure>
       </div>
+      </details>
     </div>
   </section>
 
   <section id="drahy">
     <div class="wrap request">
-      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h2><span lang="cs">Další dráhy na přání</span><span lang="en">More tracks on request</span></h2>
+      <p><span lang="cs">Příjem návrhů nových tratí je dočasně pozastaven. Dřívější návrhy zůstávají uložené.</span><span lang="en">New track requests are paused. Previous requests are still on file.</span></p>
       <!-- Pauza v požadavcích (2026-12-07): obnovení = vrátit úvodní odstavec, odebrat hidden u formuláře a POZASTAVENO v api/track-request.js. -->
-      <p><span lang="cs">Požadavky na nové dráhy teď na chvíli nepřijímám, abych se mohl věnovat dalším vylepšením hry. Požadavky, které už dorazily, mi zůstávají. Až zase začnu nové dráhy přijímat, objeví se tady formulář.</span><span lang="en">I'm taking a short break from new track requests to work on other improvements to the game. Requests that have already arrived are kept. When I start taking new tracks again, the form will be back here.</span></p>
       <form id="track-form" novalidate data-state="idle" hidden>
         <fieldset>
           <div class="field">
@@ -867,50 +991,6 @@ footer .logo-sm { flex-basis: 100%; }
     </div>
   </section>
 
-  <section id="install">
-    <div class="wrap">
-      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h2><span lang="cs">Instalace</span><span lang="en">Installation</span></h2>
-      <div class="install">
-        <ol class="steps">
-          <li>
-            <strong><span lang="cs">Stáhni a rozbal zip</span><span lang="en">Download and unzip</span></strong>
-            <p><span lang="cs">Dvojklik na stažený zip. Vedle aplikace je soubor LICENSES.txt s licencemi všech součástí.</span><span lang="en">Double-click the downloaded zip. Next to the app you will find LICENSES.txt with the licenses of all components.</span></p>
-          </li>
-          <li>
-            <strong><span lang="cs">Přesuň aplikaci do složky Aplikace</span><span lang="en">Move the app to Applications</span></strong>
-            <p><span lang="cs">Onroad RC Simulator.app přetáhni do složky Aplikace.</span><span lang="en">Drag Onroad RC Simulator.app into the Applications folder.</span></p>
-          </li>
-          <li>
-            <strong><span lang="cs">Povol první spuštění</span><span lang="en">Allow the first launch</span></strong>
-            <p><span lang="cs">Aplikace zatím nemá podpis Apple, takže ji macOS napoprvé zablokuje. Otevři Nastavení systému › Soukromí a zabezpečení a klikni na „Přesto otevřít“. Nebo spusť v Terminálu:</span><span lang="en">The app is not signed by Apple yet, so macOS blocks the first launch. Open System Settings › Privacy &amp; Security and click “Open Anyway”. Or run this in Terminal:</span></p>
-            <div class="cmd">
-              <code id="xattr">xattr -dr com.apple.quarantine "/Applications/Onroad RC Simulator.app"</code>
-              <button type="button" id="copy"><span lang="cs">Kopírovat</span><span lang="en">Copy</span></button>
-            </div>
-          </li>
-          <li>
-            <strong><span lang="cs">Připoj vysílačku</span><span lang="en">Connect your transmitter</span></strong>
-            <p><span lang="cs">Vysílačku připoj přes USB adaptér pro simulátory a v menu (Esc) zvol Kalibrace vysílačky. Bez vysílačky řídíš šipkami.</span><span lang="en">Connect the transmitter through a USB simulator adapter and choose Calibrate transmitter in the menu (Esc). Without one, steer with the arrow keys.</span></p>
-          </li>
-        </ol>
-        <aside class="req">
-          <span class="strip" aria-hidden="true"><i></i><i></i><i></i></span>
-          <h3><span lang="cs">Požadavky</span><span lang="en">Requirements</span></h3>
-          <dl>
-            <dt><span lang="cs">Mac</span><span lang="en">Mac</span></dt><dd><span lang="cs">čip Apple M1 a novější</span><span lang="en">Apple M1 or later</span></dd>
-            <dt><span lang="cs">Systém</span><span lang="en">System</span></dt><dd>macOS 13 Ventura <span lang="cs">a novější</span><span lang="en">or later</span></dd>
-            <dt><span lang="cs">Místo</span><span lang="en">Disk</span></dt><dd><span lang="cs">asi 200 MB</span><span lang="en">about 200 MB</span></dd>
-            <dt><span lang="cs">Ovládání</span><span lang="en">Controls</span></dt><dd><span lang="cs">RC vysílačka přes USB, nebo klávesnice</span><span lang="en">RC transmitter over USB, or keyboard</span></dd>
-          </dl>
-          <h3 style="margin-top:22px"><span lang="cs">Windows</span><span lang="en">Windows</span></h3>
-          <p style="font-size:0.95rem"><span lang="cs">Windows 10 (verze 2004 a novější) nebo 11, 64bit, grafická karta s Vulkan nebo DirectX 12. Hru nainstaluješ z <a href="https://apps.microsoft.com/detail/9NZ2843252WK">Microsoft Store</a>: otevři stránku hry a klikni na Získat. Store hru podepíše, nainstaluje a aktualizuje, Windows tak při instalaci nic neblokuje. Vysílačku připojíš stejně jako na Macu.</span><span lang="en">Windows 10 (version 2004 or later) or 11, 64-bit, a graphics card with Vulkan or DirectX 12. Install the game from the <a href="https://apps.microsoft.com/detail/9NZ2843252WK">Microsoft Store</a>: open the game's page and click Get. The Store signs, installs and updates the game, so Windows does not block anything during installation. Connect your transmitter the same way as on a Mac.</span></p>
-          <p style="font-size:0.95rem;margin-top:12px"><span lang="cs">Bez Storu: <a href="https://github.com/ibb-jile/onroad-rc-simulator/releases/latest/download/Onroad-RC-Simulator-Windows.zip">zip ke stažení</a> (71 MB). Soubory nejsou podepsané: před rozbalením klikni na zip pravým tlačítkem, zvol Vlastnosti, zaškrtni „Odblokovat“ a potvrď OK, pak rozbal celý zip a spusť „Onroad RC Simulator.exe“. Bez odblokování ukáže Windows při prvním spuštění varování: klikni na „Další informace“ a „Přesto spustit“. Verze ze zipu se aktualizuje v menu hry.</span><span lang="en">Without the Store: <a href="https://github.com/ibb-jile/onroad-rc-simulator/releases/latest/download/Onroad-RC-Simulator-Windows.zip">download the zip</a> (71 MB). The files are not signed: before unzipping, right-click the zip, choose Properties, tick “Unblock” and confirm with OK, then unzip the whole archive and run “Onroad RC Simulator.exe”. Without unblocking, Windows shows a warning on the first launch: click “More info” and “Run anyway”. The zip version updates itself from the game menu.</span></p>
-        </aside>
-      </div>
-    </div>
-  </section>
-
   <section id="prispevek">
     <div class="wrap support">
       <div>
@@ -923,7 +1003,7 @@ footer .logo-sm { flex-basis: 100%; }
         </div>
       </div>
       <div class="donate" lang="cs">
-        <div class="amounts" role="group" aria-label="Částka / Amount">
+        <div class="amounts" role="group" aria-label="Částka">
           <button type="button" data-qr="100" aria-pressed="false">100 Kč</button>
           <button type="button" data-qr="200" aria-pressed="true">200 Kč</button>
           <button type="button" data-qr="500" aria-pressed="false">500 Kč</button>
@@ -947,8 +1027,8 @@ footer .logo-sm { flex-basis: 100%; }
 <footer class="band">
   <div class="wrap">
     <div class="logo logo-sm"><img src="img/icon-320.png" width="32" height="32" alt=""><div class="lockup"><span class="lk-name">Onroad RC</span><span class="lk-row"><span class="strip" aria-hidden="true"><i></i><i></i><i></i></span><span class="lk-sim">Simulator</span></span></div></div>
-    <span>© 2026 Jiří Leták · Onroad RC Simulator · <a href="#prispevek"><span lang="cs">Přispět</span><span lang="en">Chip in</span></a> · <a href="privacy.html"><span lang="cs">Ochrana soukromí</span><span lang="en">Privacy</span></a></span>
-    <span><span lang="cs">Postaveno na Godot Engine a Project Chrono. Hra sama od sebe neposílá žádné údaje o tobě, jen se verze z webu při startu zeptá GitHubu na novou verzi (jde vypnout v menu) a verze novější než 0.108 si z tohoto webu stáhnou jména pro poděkování v menu. Statistiky jízd můžeš zapnout od verze 0.97 ve verzi z webu a od verze 0.98 i ve verzi z Microsoft Store (bez jména, s náhodným číslem instalace; ve výchozím stavu vypnuté, bez zapnutí se nic neposílá). Od verze 0.107 si můžeš založit nepovinný účet a jezdit pod přezdívkou, s účtem na e-mail; podrobnosti v <a href="privacy.html">zásadách soukromí</a>. Web anonymně počítá návštěvy službou Vercel Web Analytics, bez cookies třetích stran a bez sledování mezi weby. Platební panel Ko-fi se načte až po kliknutí na tlačítko podpory; do té doby se z Ko-fi nic nenačítá.</span><span lang="en">Built with Godot Engine and Project Chrono. On its own the game sends no data about you; the web version only asks GitHub for a new version at startup (you can turn that off in the menu), and versions newer than 0.108 download the names for the thank-you list in the menu from this website. You can turn on drive statistics from version 0.97 in the web version and from version 0.98 in the Microsoft Store version too (no name, with a random installation number; off by default, nothing is sent unless you turn them on). Since version 0.107 you can create an optional account and drive under a nickname, with an account tied to an e-mail address; details in the <a href="privacy.html">privacy policy</a>. The website counts visits anonymously with Vercel Web Analytics, with no third-party cookies and no tracking across sites. The Ko-fi payment panel loads only after you click a support button; until then nothing is loaded from Ko-fi.</span></span>
+    <span>© 2026 Jiří Leták · Onroad RC Simulator · <a href="#prispevek"><span lang="cs">Přispět</span><span lang="en">Chip in</span></a> · <span lang="cs"><a href="privacy.html#cs">Ochrana soukromí</a></span><span lang="en"><a href="privacy.html#en">Privacy</a></span></span>
+    <span><span lang="cs">Postaveno na Godot Engine a Project Chrono. Hra sama od sebe neposílá žádné údaje o tobě, jen se verze z webu při startu zeptá GitHubu na novou verzi (jde vypnout v menu) a verze novější než 0.108 si z tohoto webu stáhnou jména pro poděkování v menu. Statistiky jízd můžeš zapnout od verze 0.97 ve verzi z webu a od verze 0.98 i ve verzi z Microsoft Store (bez jména, s náhodným číslem instalace; ve výchozím stavu vypnuté, bez zapnutí se nic neposílá). Od verze 0.107 si můžeš založit nepovinný účet a jezdit pod přezdívkou, s účtem na e-mail; podrobnosti v <a href="privacy.html#cs">zásadách soukromí</a>. Web anonymně počítá návštěvy službou Vercel Web Analytics, bez cookies třetích stran a bez sledování mezi weby. Platební panel Ko-fi se načte až po kliknutí na tlačítko podpory; do té doby se z Ko-fi nic nenačítá.</span><span lang="en">Built with Godot Engine and Project Chrono. On its own the game sends no data about you; the web version only asks GitHub for a new version at startup (you can turn that off in the menu), and versions newer than 0.108 download the names for the thank-you list in the menu from this website. You can turn on drive statistics from version 0.97 in the web version and from version 0.98 in the Microsoft Store version too (no name, with a random installation number; off by default, nothing is sent unless you turn them on). Since version 0.107 you can create an optional account and drive under a nickname, with an account tied to an e-mail address; details in the <a href="privacy.html#en">privacy policy</a>. The website counts visits anonymously with Vercel Web Analytics, with no third-party cookies and no tracking across sites. The Ko-fi payment panel loads only after you click a support button; until then nothing is loaded from Ko-fi.</span></span>
   </div>
 </footer>
 
@@ -960,6 +1040,12 @@ footer .logo-sm { flex-basis: 100%; }
   function setLang(l) {
     root.setAttribute("data-lang", l);
     root.setAttribute("lang", l);
+    document.querySelectorAll("[data-alt-cs]").forEach(function (img) {
+      if (!img.dataset.altEn) img.dataset.altEn = img.alt;
+      img.alt = l === "cs" ? img.dataset.altCs : img.dataset.altEn;
+    });
+    document.querySelector(".lang").setAttribute("aria-label", l === "cs" ? "Jazyk" : "Language");
+    document.querySelector(".kd-close").setAttribute("aria-label", l === "cs" ? "Zavřít" : "Close");
     document.querySelectorAll(".lang button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-set") === l));
     });
@@ -1123,28 +1209,47 @@ footer .logo-sm { flex-basis: 100%; }
     if (!p) return "";
     return new Date(+p[1], +p[2] - 1, +p[3]).toLocaleDateString(en() ? "en-GB" : "cs-CZ", { day: "numeric", month: en() ? "short" : "numeric", year: "numeric" });
   }
+  var mobile = matchMedia("(max-width: 860px)");
+  var next = document.getElementById("next-times"), limit = 10;
+  var count = document.getElementById("result-count");
   function render() {
+    out.querySelector(".board-scroll").tabIndex = mobile.matches ? -1 : 0;
+    var rows = mobile.matches ? last.rows.slice(0, limit) : last.rows;
+    next.hidden = rows.length >= last.rows.length;
+    var n = last.players || last.rows.length;
+    count.textContent = n ? picker.selectedOptions[0].text + ", " + n +
+      (en() ? (n === 1 ? " driver" : " drivers") : (n === 1 ? " jezdec" : n < 5 ? " jezdci" : " jezdců")) : "";
     body.textContent = "";
-    last.rows.forEach(function (r) {
+    rows.forEach(function (r) {
       var tr = document.createElement("tr");
       [["b-rank", r.rank], ["b-nick", r.nick], ["b-ms", lap(r.ms)], ["b-day", day(r.day)]].forEach(function (c) {
+        if (mobile.matches && c[0] === "b-day") return;
         var td = document.createElement("td");
         td.className = c[0];
         td.textContent = String(c[1]);
-        if (c[0] === "b-nick") td.dir = "auto";
+        if (c[0] === "b-nick") {
+          td.dir = "auto";
+          if (mobile.matches) {
+            var date = document.createElement("small");
+            date.textContent = day(r.day);
+            td.appendChild(date);
+          }
+        }
         tr.appendChild(td);
       });
       body.appendChild(tr);
     });
-    more.hidden = last.players <= last.rows.length;
-    more.querySelectorAll("[data-n]").forEach(function (e) { e.textContent = last.rows.length; });
+    more.hidden = last.players <= rows.length;
+    more.querySelectorAll("[data-n]").forEach(function (e) { e.textContent = rows.length; });
     more.querySelectorAll("[data-p]").forEach(function (e) { e.textContent = last.players; });
     show(last.rows.length ? "table" : "empty");
     out.querySelector(".board-scroll").scrollTop = 0;
   }
   // Seznam tratí z API dává jen geo (ID geometrie), bez kterého žebříček nejde načíst. Řadí podle počtu hráčů, platí první.
-  function loadGeo() {
+  function loadGeo(me) {
     return get("/api/stats/tracks?" + query()).then(function (j) {
+      if (me !== run) return;
+      if (!Array.isArray(j.tracks)) throw new Error("tracks");
       geo = new Map();
       j.tracks.forEach(function (x) {
         if (x && Number.isInteger(x.geo) && OLD_GEO.indexOf(x.geo) < 0 && !geo.has(x.track)) geo.set(x.track, x.geo);
@@ -1153,9 +1258,13 @@ footer .logo-sm { flex-basis: 100%; }
   }
   function load() {
     var me = ++run; // odpověď na starší volbu se zahodí
+    started = true;
+    limit = 10;
+    count.textContent = "";
+    next.hidden = true;
     last = null;
     show("loading");
-    (geo ? Promise.resolve() : loadGeo()).then(function () {
+    (geo ? Promise.resolve() : loadGeo(me)).then(function () {
       if (me !== run) return;
       if (!geo.has(track)) { last = { players: 0, rows: [] }; render(); return; } // trať ještě nikdo nejel
       return get("/api/stats/leaderboard?track=" + encodeURIComponent(track) + "&geo=" + geo.get(track) + "&" + query()).then(function (j) {
@@ -1165,40 +1274,107 @@ footer .logo-sm { flex-basis: 100%; }
       });
     }).catch(function () { if (me === run) show("error"); });
   }
-  function seg(id, set) {
-    var bs = document.querySelectorAll("#" + id + " button");
-    bs.forEach(function (b) {
+  var picker = document.getElementById("track"), started = false;
+  var toggle = document.getElementById("toggle-map");
+  var params = new URLSearchParams(location.search);
+  var byTrack = new Map(Array.from(cards, function (card) { return [card.dataset.track, card]; }));
+  if (byTrack.has(params.get("track"))) track = params.get("track");
+
+  function sync() {
+    var card = byTrack.get(track);
+    cards.forEach(function (b) { b.setAttribute("aria-pressed", String(b === card)); });
+    picker.value = track;
+    var name = picker.selectedOptions[0].text;
+    document.getElementById("tb-name").textContent = name;
+    var meta = card.querySelector(".lap-meta [lang=" + document.documentElement.lang + "]");
+    document.getElementById("tb-meta").textContent = meta ? meta.textContent : "";
+    var img = document.getElementById("tb-img");
+    var src = "img/dron-" + card.dataset.img + ".jpg";
+    if (img.getAttribute("src") !== src) img.src = src;
+    img.alt = (en() ? "Aerial view of " : "Pohled shora na trať ") + name;
+    sec.querySelectorAll(".board-scroll, table").forEach(function (el) {
+      el.setAttribute("aria-label", (en() ? "Leaderboard – " : "Žebříček – ") + name);
+    });
+    sec.querySelector("abbr").title = en() ? "Rank" : "Pořadí";
+    document.getElementById("settings-note").hidden = cls === "17.5T" && phys === "full";
+    var open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.textContent = en() ? (open ? "Hide track" : "Show track") : (open ? "Skrýt trať" : "Ukázat trať");
+  }
+  function translate() {
+    picker.replaceChildren();
+    document.querySelectorAll(".laps").forEach(function (list, i) {
+      var group = document.createElement("optgroup");
+      group.label = en() ? (i ? "Outdoor" : "Indoor") : (i ? "Asfalt" : "Hala");
+      list.querySelectorAll(".lap").forEach(function (card) {
+        var name = card.querySelector(".lap-name");
+        var label = name.querySelector("[lang=" + document.documentElement.lang + "]") || name;
+        group.appendChild(new Option(label.textContent, card.dataset.track));
+      });
+      picker.appendChild(group);
+    });
+    sync();
+    if (last) render();
+  }
+  function bookmark() {
+    var url = new URL(location.href);
+    url.searchParams.set("track", track);
+    url.searchParams.set("class", cls);
+    url.searchParams.set("phys", phys);
+    url.hash = "trate";
+    history.replaceState(history.state, "", url);
+  }
+  function change() {
+    sync();
+    bookmark();
+    load();
+  }
+  function filter(key, fallback, set) {
+    var buttons = Array.from(document.querySelectorAll("#board-" + key + " button"));
+    function select(button) {
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+      set(button.dataset.v);
+    }
+    select(buttons.find(function (b) { return b.dataset.v === params.get(key); }) ||
+           buttons.find(function (b) { return b.dataset.v === fallback; }));
+    buttons.forEach(function (b) {
       b.addEventListener("click", function () {
         if (b.getAttribute("aria-pressed") === "true") return;
-        bs.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
-        set(b.getAttribute("data-v"));
-        load();
+        select(b);
+        geo = null;
+        change();
       });
     });
   }
-  seg("board-class", function (v) { cls = v; });
-  seg("board-phys", function (v) { phys = v; });
-  var img = document.getElementById("tb-img"), started = false;
+  filter("class", cls, function (v) { cls = v; });
+  filter("phys", phys, function (v) { phys = v; });
+  translate();
+  toggle.addEventListener("click", function () {
+    toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    sync();
+  });
+  picker.addEventListener("change", function () { track = picker.value; change(); });
   cards.forEach(function (b) {
     b.addEventListener("click", function () {
-      if (b.getAttribute("data-track") !== track) {
-        cards.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
-        track = b.getAttribute("data-track");
-        img.src = "img/dron-" + b.getAttribute("data-img") + ".jpg";
-        [["tb-name", ".lap-name"], ["tb-meta", ".lap-meta"]].forEach(function (x) { // názvy jsou z této stránky, ne z dat hráčů
-          var from = b.querySelector(x[1]), to = document.getElementById(x[0]);
-          to.textContent = "";
-          if (from) from.childNodes.forEach(function (n) { to.appendChild(n.cloneNode(true)); });
-        });
-        started = true;
-        load();
-      }
+      if (track !== b.dataset.track || !started) {
+        track = b.dataset.track;
+        change();
+      } else bookmark();
+      picker.focus({ preventScroll: true });
       sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     });
   });
+  next.addEventListener("click", function () {
+    limit += 10;
+    render();
+    if (next.hidden) {
+      var row = body.rows[limit - 10];
+      row.tabIndex = -1;
+      row.focus();
+    }
+  });
+  mobile.addEventListener("change", function () { if (last) render(); });
   document.getElementById("board-retry").addEventListener("click", load);
-  // přepnutí jazyka: dny v tabulce se přepíšou bez nového dotazu
-  new MutationObserver(function () { if (last) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+  new MutationObserver(translate).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
   // Načte se, až když se návštěvník k žebříčku blíží.
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); if (!started) load(); } }, { rootMargin: "600px 0px" });
