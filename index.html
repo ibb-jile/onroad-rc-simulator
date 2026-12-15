@@ -152,6 +152,14 @@ p { margin: 0; }
 #kofi-dialog .kd-close:hover { background: #2E363C; }
 #kofi-dialog iframe { display: block; width: 100%; height: min(712px, calc(100dvh - 24px - 52px)); border: 0; background: #f9f9f9; }
 
+/* souhrn jízd: ukáže se, až dorazí čísla z API */
+.totals { border-bottom: 1px solid var(--rule); padding-block: 26px; }
+.totals dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 28px; }
+.totals dl > div { display: flex; flex-direction: column-reverse; gap: 4px; }
+.totals dt { color: var(--muted); font-size: 0.95rem; line-height: 1.35; }
+.totals dd { margin: 0; font: 800 italic clamp(1.9rem, 4vw, 2.7rem)/1.05 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.totals .facts { max-width: 44rem; font-size: 0.88rem; }
+
 /* snímek s ideální stopou */
 .shot { margin: clamp(24px, 4vw, 44px) 0 0; }
 .shot video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 12px 12px 0 0; }
@@ -318,6 +326,7 @@ footer .logo-sm { flex-basis: 100%; }
   .hero { padding-bottom: 40px; }
   .cta, .actions .btn-line { width: 100%; justify-content: center; box-sizing: border-box; }
   .tipbar .tip-actions { width: 100%; }
+  .totals dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* úzký displej: karta tratě jako řádek, snímek vlevo, čas vpravo */
   .laps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .lap { grid-template-columns: 124px minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 12px; padding: 0; }
@@ -396,6 +405,18 @@ footer .logo-sm { flex-basis: 100%; }
         <a class="cta" href="https://ko-fi.com/onroadrc" data-kofi><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17z" fill="currentColor"/></svg><span lang="cs">Pošli stovku</span><span lang="en">Chip in on Ko-fi</span></a>
         <a href="#prispevek" lang="cs">nebo QR platbou z banky</a>
       </div>
+    </div>
+  </div>
+
+  <div class="totals" id="cisla" hidden>
+    <div class="wrap">
+      <dl>
+        <div><dt><span lang="cs">Hráči s jízdami</span><span lang="en">Players with drives</span></dt><dd data-t="players"></dd></div>
+        <div><dt><span lang="cs">Hodiny za volantem</span><span lang="en">Hours driven</span></dt><dd data-t="hours"></dd></div>
+        <div><dt><span lang="cs">Odjeté kilometry</span><span lang="en">Kilometres driven</span></dt><dd data-t="km"></dd></div>
+        <div><dt><span lang="cs">Platná kola</span><span lang="en">Valid laps</span></dt><dd data-t="laps"></dd></div>
+      </dl>
+      <p class="facts"><span lang="cs">Jen hráči, kteří si ve hře zapnuli statistiky jízd (od verze 0.97). Data jsou bez jména, s náhodným číslem instalace; <a href="privacy.html#cs">zásady soukromí</a>. Hráči za posledních 12 měsíců, ostatní od začátku.</span><span lang="en">Only players who turned on drive statistics in the game (since version 0.97). The data has no name, only a random installation number; <a href="privacy.html#en">privacy policy</a>. Players in the last 12 months, the rest since the start.</span></p>
     </div>
   </div>
 
@@ -1054,6 +1075,23 @@ footer .logo-sm { flex-basis: 100%; }
       }, function () { fail("err-network"); });
     }, function () { fail("err-image"); });
   });
+})();
+</script>
+<script>
+// Souhrn jízd (/api/stats/summary). Bez čísel (chyba, málo hráčů) zůstane pruh skrytý.
+(function () {
+  var box = document.getElementById("cisla"), t = null;
+  function render() {
+    var f = new Intl.NumberFormat(document.documentElement.getAttribute("data-lang") === "en" ? "en-GB" : "cs-CZ", { useGrouping: "always" });
+    box.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = f.format(t[e.getAttribute("data-t")]); });
+  }
+  fetch("/api/stats/summary").then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (j) {
+    if (!j || !j.totals || !["players", "hours", "km", "laps"].every(function (k) { return Number.isFinite(j.totals[k]); })) return;
+    t = j.totals;
+    render();
+    box.hidden = false;
+    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+  }).catch(function () {});
 })();
 </script>
 <script>

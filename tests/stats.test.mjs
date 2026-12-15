@@ -9,6 +9,7 @@ import del from "../api/stats/delete.js";
 import overview from "../api/stats/overview.js";
 import cleanup from "../api/stats/cleanup.js";
 import tracks from "../api/stats/tracks.js";
+import summary from "../api/stats/summary.js";
 import { checkBatch, checkDrive, readBody, sha256hex, sql, tokenOk, bearerOk, setEndpointForTests, sqlEndpoint } from "../api/stats/_lib.js";
 import { applySchema, splitStatements } from "../db/apply.mjs";
 import { dbMode, setupDb } from "./dbenv.mjs";
@@ -249,6 +250,20 @@ describe("handlery bez databáze", () => {
       assert.equal(r.headers.get("cache-control"), "no-store");
     }
     const r = await q(okq);
+    assert.equal(r.status, 503);
+    assert.equal(r.headers.get("cache-control"), "no-store");
+  });
+  test("summary: metoda, parametry navíc, 503", async () => {
+    noDb();
+    const q = (qs, method = "GET") => summary.fetch(new Request(URL0 + "summary" + qs, { method }));
+    assert.equal((await q("", "POST")).status, 405);
+    for (const qs of ["?days=30", "?x"]) {
+      const r = await q(qs);
+      assert.equal(r.status, 400, qs);
+      assert.deepEqual(await r.json(), { ok: false, error: "fields" });
+      assert.equal(r.headers.get("cache-control"), "no-store");
+    }
+    const r = await q("");
     assert.equal(r.status, 503);
     assert.equal(r.headers.get("cache-control"), "no-store");
   });
@@ -747,6 +762,36 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
     assert.equal(g9.length, 4);
     // pod 5 hráči nikdy q, i když je hráčů na trati víc v jiných třídách
     assert.deepEqual(row(c215, "serccc", 1).q, []);
+  });
+
+  test("summary: hranice 5 hráčů, instalace bez jízdy se nepočítá, starší měsíce zůstanou i po úklidu", async () => {
+    await raw("delete from stats_installs");
+    await raw("delete from stats_monthly");
+    const read = async () => {
+      const r = await get(summary);
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get("cache-control"), "public, s-maxage=3600, stale-while-revalidate=86400, max-age=300");
+      const text = await r.text();
+      for (const x of made) assert.ok(!text.includes(x));
+      return JSON.parse(text);
+    };
+    assert.deepEqual(await read(), { ok: true, totals: null });
+    const is = Array.from({ length: 6 }, () => inst());
+    const d = () => mkDrive({ laps_ms: [20000, 21000], ap_laps_ms: [19000], dur_s: 1800, dist_m: 1500 });
+    for (const i of is.slice(0, 4)) await send(i, [d()]);
+    assert.deepEqual(await read(), { ok: true, totals: null });
+    await send(is[4], [d(), d()]);
+    // instalace bez uložené jízdy není hráč s jízdou
+    await raw("insert into stats_installs (id, key_hash, first_day, last_day) select gen_random_uuid(), key_hash, first_day, last_day from stats_installs limit 1");
+    const five = { ok: true, totals: { players: 5, hours: 3, km: 9, laps: 12 } };
+    assert.deepEqual(await read(), five);
+    // šestý hráč má jízdu starší než 12 měsíců: úklid ji přesune do měsíčních součtů, kola, hodiny a km zůstanou
+    await send(is[5], [d(), d()]);
+    await raw("update stats_drives set day = day - 400 where install = $1::uuid", [is[5].install]);
+    assert.deepEqual((await read()).totals, { players: 6, hours: 4, km: 12, laps: 16 });
+    assert.equal((await get(cleanup, bearer("t-cron"))).status, 200);
+    assert.equal(await one("select count(*)::int from stats_monthly"), 1);
+    assert.deepEqual((await read()).totals, { players: 5, hours: 4, km: 12, laps: 16 });
   });
 
   test("tracks: nejvýš 100 tratí", async () => {

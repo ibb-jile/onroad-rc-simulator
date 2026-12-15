@@ -12,6 +12,7 @@ import del from "../api/stats/delete.js";
 import overview from "../api/stats/overview.js";
 import cleanup from "../api/stats/cleanup.js";
 import tracks from "../api/stats/tracks.js";
+import summary from "../api/stats/summary.js";
 import leaderboard from "../api/stats/leaderboard.js";
 import account from "../api/account.js";
 import { startFakeNeon } from "./fake-neon-auth.mjs";
@@ -34,7 +35,7 @@ if (process.env.STATS_TEST_FAKE_NEON_AUTH === "1") {
   process.env.NEON_AUTH_BASE_URL = fake.url;
 }
 
-const routes = { "/api/stats/drive": drive, "/api/stats/delete": del, "/api/stats/overview": overview, "/api/stats/cleanup": cleanup, "/api/stats/tracks": tracks, "/api/stats/leaderboard": leaderboard,
+const routes = { "/api/stats/drive": drive, "/api/stats/delete": del, "/api/stats/overview": overview, "/api/stats/cleanup": cleanup, "/api/stats/tracks": tracks, "/api/stats/leaderboard": leaderboard, "/api/stats/summary": summary,
 };
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${port}`);
