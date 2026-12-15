@@ -18,6 +18,17 @@ by environment variables on Vercel (values are not in this repository): `GITHUB_
 Flood limit: when `REQUESTS_LABEL` is set, the function refuses a request (HTTP 429, `busy`) if 10 or more issues
 with that label were created in the last hour. Fill time is measured in the browser (`elapsed`, at least 3 s).
 
+## Thank-you list
+
+`thanks.json` holds the names shown in the game menu (game versions newer than 0.108, both the website and the Microsoft Store
+build): `{"v": 1, "names": ["Name", "Nickname"]}`. The game downloads it once after each start, with no data about the player.
+
+- Add a name only with that person's consent. This repository is public, so the name also stays in its history.
+- A name has at most 40 characters and the list at most 300 names; the game skips longer names and ignores the rest.
+- To remove a name, delete it and publish the website. An empty list (`"names": []`) hides the bar in the menu.
+- Run `python3 -m json.tool thanks.json` after editing: with invalid JSON the game keeps the last downloaded list, so a removed
+  name would stay visible. Do not move the file or redirect its address, the game does not follow redirects.
+
 ## Drive statistics API
 
 Optional drive statistics sent by the game (the build downloaded from this site since version 0.97, the Microsoft Store
