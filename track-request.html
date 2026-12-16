@@ -178,6 +178,7 @@ main, footer { overflow-wrap: anywhere; }
 .q-state { color: var(--muted); font-size: .875rem; line-height: 1.25rem; white-space: nowrap; }
 .q-building .q-state { color: var(--green); font-weight: 600; }
 .q-note { font-size: .875rem; line-height: 1.25rem; }
+.q-sum, .q-fail { margin-top: 12px; color: var(--muted); }
 .q-closed { margin-top: 20px; max-width: 36rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 24px; font-weight: 600; }
 
 /* časté otázky */
@@ -291,13 +292,13 @@ footer .logo-sm { flex-basis: 100%; }
   </section>
 
   <section id="fronta">
-    <div class="wrap col">
+    <div class="wrap">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
       <h2><span lang="cs">Fronta</span><span lang="en">Queue</span></h2>
       <p class="q-sum" id="q-sum" hidden><span lang="cs">Najednou beru nejvýš 10 požadavků. Teď jich je <span class="q-open"></span> z 10.</span><span lang="en">I take at most 10 requests at a time. There are now <span class="q-open"></span> of 10.</span></p>
       <ul class="q-list" id="q-list" hidden></ul>
       <p class="facts q-note" id="q-note" hidden><span lang="cs">Název trati se ve frontě objeví, až požadavek zkontroluju.</span><span lang="en">The name of a track appears in the queue once I have reviewed the request.</span></p>
-      <p id="q-fail" hidden><span lang="cs">Frontu se teď nepodařilo načíst.</span><span lang="en">The queue could not be loaded right now.</span></p>
+      <p class="q-fail" id="q-fail" hidden><span lang="cs">Frontu se teď nepodařilo načíst.</span><span lang="en">The queue could not be loaded right now.</span></p>
     </div>
   </section>
 
