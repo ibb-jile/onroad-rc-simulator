@@ -11,7 +11,7 @@ The page source is `src/page.html`; `python3 build.py` writes `index.html` for G
 
 The "Track on request" page `track-request.html` (`https://onroadrc.cz/track-request.html`) is a hand-written static page (no build step; styles and
 the CZ/EN switch copied from `src/page.html`, language from `#cs`/`#en`, then `localStorage` key `lang`). It explains the paid service (one track
-costs 20 EUR, paid only after agreeing by e-mail), what to send, the steps and a FAQ, and holds the form. The home page only has a short section
+costs 20 EUR, paid by card through Stripe right when the form is sent), what to send, the steps and a FAQ, and holds the form. The home page only has a short section
 `#drahy` with a button to it. The form posts a `multipart/form-data` request to the Vercel function `api/track-request.js`.
 The function stores the photos on a branch of a private GitHub repository and opens an issue there. Configuration is
 by environment variables on Vercel (values are not in this repository): `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO`,
@@ -33,7 +33,24 @@ Order: building, waiting, materials, new, oldest first. At most 10 open requests
 409 `full` before storing any photo (the count is read fresh from GitHub; without `REQUESTS_LABEL` POST answers 503 `config`, because the limit could not be kept).
 The page shows the queue, and hides the form when it is full or paused.
 
-Payment: nothing about payment is on the website (no key, no Stripe script). After checking the materials the author e-mails a Stripe payment link for 20 EUR.
+Payment (right when the form is sent): `POST /api/track-request` checks the configuration first (503 `config` if any variable below is missing, nothing is
+stored), then fields, then the queue limit; then it stores the photos and opens the issue with the labels `REQUESTS_LABEL` and `nezaplaceno`, and then creates a
+Stripe Checkout Session with `fetch` to `https://api.stripe.com/v1/checkout/sessions` (no library; one `price_data` item, 2000 cents EUR set as a constant on the server,
+`client_reference_id` and metadata `request_id` and `issue`, expiry 60 minutes, `Idempotency-Key` from the request id, fixed return addresses
+`https://onroadrc.cz/track-request.html?platba=ok#cs|en` and `?platba=zrusena`). The answer is `{ok: true, url}`, and the page redirects only to `https://checkout.stripe.com/`.
+If Stripe fails after the issue was opened, the answer is 502 `payment` and the issue stays `nezaplaceno`.
+Coming back to the page proves nothing: only the webhook `api/stripe-webhook.js` (`https://onroadrc.cz/api/stripe-webhook`) marks a request as paid.
+It verifies `Stripe-Signature` (HMAC-SHA256 over the raw body bytes, constant-time compare, 5 minutes tolerance, several `v1` values), handles only
+`checkout.session.completed` and `checkout.session.async_payment_succeeded` with `payment_status` paid, 2000 and `eur` and valid metadata (other events and payments
+on the same Stripe account, such as Ko-fi, get 200 and nothing happens), checks that the issue has `REQUESTS_LABEL` and the same request id in its body, adds `zaplaceno`
+and removes `nezaplaceno`. A repeated event is harmless, a half-done one is finished, a GitHub error answers 5xx so that Stripe retries.
+In the queue an unpaid request younger than 65 minutes holds a place (counts in `open`, is not in `items`); an older unpaid one counts nowhere.
+Older requests without a payment label are free and count normally. Refunds are done by hand in the Stripe dashboard.
+
+Setup (values are not in this repository): Vercel variables `STRIPE_SECRET_KEY` (a restricted key that can only write Checkout Sessions) and `STRIPE_WEBHOOK_SECRET`
+(the signing secret of the webhook endpoint), besides `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO`, `REQUESTS_BRANCH` and `REQUESTS_LABEL` (now required). Stripe webhook endpoint
+`https://onroadrc.cz/api/stripe-webhook` with the two events above. Labels in the requests repository: `nezaplaceno`, `zaplaceno`, `fronta: čeká`, `fronta: podklady`, `fronta: staví se`.
+Tests: `node --test tests/*.test.mjs` (fake GitHub and Stripe, no real calls).
 
 Flood limit: when `REQUESTS_LABEL` is set, the function refuses a request (HTTP 429, `busy`) if 10 or more issues
 with that label were created in the last hour. Fill time is measured in the browser (`elapsed`, at least 3 s).

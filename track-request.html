@@ -161,12 +161,11 @@ main, footer { overflow-wrap: anywhere; }
 .cta-sm:disabled { opacity: 0.6; cursor: default; }
 .form-status { margin-top: 14px; font-weight: 600; min-height: 1.5em; }
 .form-status > span { display: none; }
-#track-form[data-state="sending"] [data-s="sending"], #track-form[data-state="ok"] [data-s="ok"],
+#track-form[data-state="sending"] [data-s="sending"], #track-form[data-state="err-payment"] [data-s="err-payment"],
 #track-form[data-state="err-fields"] [data-s="err-fields"], #track-form[data-state="err-agree"] [data-s="err-agree"],
 #track-form[data-state="err-photos"] [data-s="err-photos"],
 #track-form[data-state="err-image"] [data-s="err-image"], #track-form[data-state="err-size"] [data-s="err-size"],
 #track-form[data-state="err-busy"] [data-s="err-busy"], #track-form[data-state="err-full"] [data-s="err-full"], #track-form[data-state="err-paused"] [data-s="err-paused"], #track-form[data-state="err-network"] [data-s="err-network"], #track-form[data-state="err-server"] [data-s="err-server"] { display: block; }
-#track-form[data-state="ok"] .form-status { color: var(--green); }
 #track-form[data-state^="err"] .form-status { color: var(--red); }
 .facts { margin-top: 16px; color: var(--muted); font-size: .875rem; line-height: 1.25rem; }
 
@@ -179,6 +178,9 @@ main, footer { overflow-wrap: anywhere; }
 .q-building .q-state { color: var(--green); font-weight: 600; }
 .q-note { font-size: .875rem; line-height: 1.25rem; }
 .q-sum, .q-fail { margin-top: 12px; color: var(--muted); }
+.pay-msg { margin-top: 20px; max-width: 36rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 24px; font-weight: 600; }
+.pay-ok { border-color: var(--green); color: var(--green); }
+.pay-cancel { border-color: var(--red); color: var(--red); }
 .q-closed { margin-top: 20px; max-width: 36rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 24px; font-weight: 600; }
 
 /* časté otázky */
@@ -242,9 +244,9 @@ footer .logo-sm { flex-basis: 100%; }
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
       <h2><span lang="cs">Jak to probíhá</span><span lang="en">How it works</span></h2>
       <ol class="steps">
-        <li><p><span lang="cs">Pošleš formulář s podklady. Odeslání nic nestojí.</span><span lang="en">You send the form with the materials. Sending costs nothing.</span></p></li>
+        <li><p><span lang="cs">Vyplníš formulář s podklady a zaplatíš 20 € kartou přes Stripe.</span><span lang="en">You fill in the form with the materials and pay €20 by card through Stripe.</span></p></li>
         <li><p><span lang="cs">Podklady projdu a ozvu se e-mailem: buď že stačí, nebo co chybí.</span><span lang="en">I go through the materials and reply by e-mail: either that they are enough, or what is missing.</span></p></li>
-        <li><p><span lang="cs">Když je všechno, domluvíme se na termínu a pošlu ti odkaz k platbě 20 € kartou přes Stripe. Dokud se nedomluvíme, nic neplatíš.</span><span lang="en">When everything is there, we agree on a date and I send you a link to pay €20 by card through Stripe. Until we agree, you pay nothing.</span></p></li>
+        <li><p><span lang="cs">Trať zařadím do fronty a napíšu ti termín.</span><span lang="en">I put the track in the queue and write to you with a date.</span></p></li>
         <li><p><span lang="cs">Trať postavím a vyjde v nové verzi hry. Bude v ní pro všechny hráče, zdarma a s vlastním žebříčkem.</span><span lang="en">I build the track and it comes out in a new version of the game. It will be there for all players, free of charge and with its own leaderboard.</span></p></li>
       </ol>
     </div>
@@ -306,6 +308,8 @@ footer .logo-sm { flex-basis: 100%; }
     <div class="wrap">
       <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
       <h2><span lang="cs">Formulář</span><span lang="en">Request form</span></h2>
+      <p class="pay-msg pay-ok" id="pay-ok" role="status" hidden><span lang="cs">Díky, platba proběhla a požadavek je u mě. Ozvu se e-mailem.</span><span lang="en">Thank you, the payment went through and the request is with me. I will reply by e-mail.</span></p>
+      <p class="pay-msg pay-cancel" id="pay-cancel" role="status" hidden><span lang="cs">Platba neproběhla, požadavek neplatí. Formulář můžeš odeslat znovu.</span><span lang="en">The payment did not go through, the request is not valid. You can send the form again.</span></p>
       <form id="track-form" novalidate data-state="idle">
         <fieldset>
           <div class="field">
@@ -358,15 +362,14 @@ footer .logo-sm { flex-basis: 100%; }
           </div>
           <div class="agree" id="tf-agree-box">
             <input type="checkbox" id="tf-agree" name="agree" value="1" required>
-            <label for="tf-agree"><span lang="cs">Vím, že trať stojí 20 € a platím až po domluvě e-mailem. Fotky můžu poslat a souhlasím, že podle nich trať ve hře vznikne. Název trati se může objevit ve veřejné frontě.</span><span lang="en">I know the track costs €20 and I pay only after we agree by e-mail. I may send the photos and I agree that the track will be created in the game from them. The name of the track may appear in the public queue.</span></label>
+            <label for="tf-agree"><span lang="cs">Vím, že trať stojí 20 € a platím hned. Fotky můžu poslat a souhlasím, že podle nich trať ve hře vznikne. Název trati se může objevit ve veřejné frontě.</span><span lang="en">I know the track costs €20 and I pay right away. I may send the photos and I agree that the track will be created in the game from them. The name of the track may appear in the public queue.</span></label>
           </div>
           <div class="trap" aria-hidden="true"><input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
           <input type="hidden" name="lang" value="cs">
-          <button type="submit" class="cta cta-sm"><span lang="cs">Odeslat požadavek</span><span lang="en">Send request</span></button>
+          <button type="submit" class="cta cta-sm"><span lang="cs">Objednat a zaplatit 20 €</span><span lang="en">Order and pay €20</span></button>
         </fieldset>
         <div class="form-status" role="status" aria-live="polite">
-          <span data-s="sending"><span lang="cs">Odesílám…</span><span lang="en">Sending…</span></span>
-          <span data-s="ok"><span lang="cs">Díky, požadavek dorazil. Ozvu se e-mailem.</span><span lang="en">Thanks, the request has arrived. I will reply by e-mail.</span></span>
+          <span data-s="sending"><span lang="cs">Nahrávám podklady, pak tě přesměruju na platbu…</span><span lang="en">Uploading the materials, then I will redirect you to the payment…</span></span>
           <span data-s="err-fields"><span lang="cs">Vyplň prosím název trati, platný e-mail, rozměry a směr jízdy.</span><span lang="en">Please fill in the track name, a valid e-mail, the dimensions and the driving direction.</span></span>
           <span data-s="err-agree"><span lang="cs">Bez souhlasu s cenou požadavek odeslat nejde. Zaškrtni ho prosím.</span><span lang="en">The request cannot be sent without agreeing to the price. Please tick the box.</span></span>
           <span data-s="err-photos"><span lang="cs">Přidej 1 až 8 fotek.</span><span lang="en">Add 1 to 8 photos.</span></span>
@@ -374,6 +377,7 @@ footer .logo-sm { flex-basis: 100%; }
           <span data-s="err-size"><span lang="cs">Fotky jsou i po zmenšení moc velké. Pošli jich méně.</span><span lang="en">The photos are too large even after downsizing. Send fewer of them.</span></span>
           <span data-s="err-network"><span lang="cs">Odeslání se nepodařilo. Zkontroluj připojení a zkus to znovu.</span><span lang="en">Sending failed. Check your connection and try again.</span></span>
           <span data-s="err-busy"><span lang="cs">Teď přišlo hodně požadavků. Zkus to prosím za hodinu.</span><span lang="en">Too many requests right now. Please try again in an hour.</span></span>
+          <span data-s="err-payment"><span lang="cs">Platbu se nepodařilo otevřít. Nic se nestrhlo, zkus to prosím znovu.</span><span lang="en">The payment could not be opened. Nothing was charged, please try again.</span></span>
           <span data-s="err-full"><span lang="cs">Fronta je teď plná. Zkus to prosím, až se místo uvolní.</span><span lang="en">The queue is full right now. Please try again when a spot frees up.</span></span>
           <span data-s="err-paused"><span lang="cs">Příjem požadavků je teď pozastavený.</span><span lang="en">Accepting requests is paused right now.</span></span>
           <span data-s="err-server"><span lang="cs">Na serveru se něco pokazilo. Zkus to později, nebo napiš na info@onroadrc.cz.</span><span lang="en">Something went wrong on the server. Try again later, or write to info@onroadrc.cz.</span></span>
@@ -394,15 +398,15 @@ footer .logo-sm { flex-basis: 100%; }
       <div class="faq">
         <div>
           <h3><span lang="cs">Kdy bude trať hotová?</span><span lang="en">When will the track be ready?</span></h3>
-          <p><span lang="cs">Záleží na podkladech a na tom, kolik jich je přede mnou. Termín ti napíšu dřív, než zaplatíš.</span><span lang="en">It depends on the materials and on how many requests are ahead of yours. I will tell you the date before you pay.</span></p>
+          <p><span lang="cs">Záleží na podkladech a na tom, kolik jich je přede mnou.</span><span lang="en">It depends on the materials and on how many requests are ahead of yours.</span></p>
         </div>
         <div>
           <h3><span lang="cs">Co když podklady nestačí?</span><span lang="en">What if the materials are not enough?</span></h3>
-          <p><span lang="cs">Napíšu ti, co chybí. Když trať z podkladů postavit nepůjde, nic neplatíš.</span><span lang="en">I will tell you what is missing. If the track cannot be built from the materials, you pay nothing.</span></p>
+          <p><span lang="cs">Napíšu ti, co chybí. Když trať z podkladů postavit nepůjde, vrátím ti celých 20 €.</span><span lang="en">I will tell you what is missing. If the track cannot be built from the materials, I will refund the full €20.</span></p>
         </div>
         <div>
           <h3><span lang="cs">Jak se platí?</span><span lang="en">How do I pay?</span></h3>
-          <p><span lang="cs">Kartou přes Stripe. Odkaz k platbě ti pošlu e-mailem, až zkontroluju podklady. Údaje o kartě zpracuje Stripe, já je nevidím.</span><span lang="en">By card through Stripe. I will e-mail you the payment link once I have checked the materials. Stripe processes your card details, I do not see them.</span></p>
+          <p><span lang="cs">Kartou přes Stripe hned po odeslání formuláře. Údaje o kartě zpracuje Stripe, já je nevidím.</span><span lang="en">By card through Stripe right after you send the form. Stripe processes your card details, I do not see them.</span></p>
         </div>
         <div>
           <h3><span lang="cs">Bude trať jen moje?</span><span lang="en">Will the track be only mine?</span></h3>
@@ -529,6 +533,8 @@ footer .logo-sm { flex-basis: 100%; }
   }
   function sum(bl) { return bl.reduce(function (a, b) { return a + b.size; }, 0); }
   function fits(bl) { return sum(bl) <= 3800000 && bl.every(function (b) { return b.size <= 1400000; }); }
+  // Tlačítko Zpět ze Stripe: stránka se může obnovit z paměti se zablokovaným tlačítkem.
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { btn.disabled = false; state("idle"); } });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var files = Array.prototype.slice.call(el.photos.files || []);
@@ -551,16 +557,33 @@ footer .logo-sm { flex-basis: 100%; }
       bl.forEach(function (b, i) { fd.append("photos", b, (i + 1) + ".jpg"); });
       return fetch("/api/track-request", { method: "POST", body: fd }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (r.ok && j.ok) { state("ok"); form.reset(); box.disabled = true; return; }
+          if (r.ok && j.ok) {
+            // Přesměrovat se smí jen na platební stránku Stripe, jinou adresu odmítneme.
+            if (typeof j.url === "string" && j.url.indexOf("https://checkout.stripe.com/") === 0) { state("sending"); location.href = j.url; return; }
+            fail("err-server"); return;
+          }
           if (j.error === "agree") { fail("err-agree", "agree"); return; }
           if (j.error === "fields") { fail("err-fields", el[j.field] ? j.field : null); return; }
           if (j.error === "photos") { fail("err-photos", "photos"); return; }
           if (j.error === "size") { fail("err-size", "photos"); return; }
-          fail({ busy: "err-busy", full: "err-full", paused: "err-paused" }[j.error] || "err-server");
+          fail({ busy: "err-busy", full: "err-full", paused: "err-paused", payment: "err-payment" }[j.error] || "err-server");
         });
       }, function () { fail("err-network"); });
     }, function () { fail("err-image", "photos"); });
   });
+})();
+</script>
+<script>
+// Návrat ze Stripe (?platba=ok / zrusena). Návrat na stránku není důkaz platby, o zaplacení rozhoduje jen webhook;
+// tady se jen ukáže poděkování nebo omluva.
+(function () {
+  var m = /[?&]platba=(ok|zrusena)(&|#|$)/.exec(location.search + "&");
+  if (!m) return;
+  var ok = m[1] === "ok";
+  document.getElementById(ok ? "pay-ok" : "pay-cancel").hidden = false;
+  if (ok) document.getElementById("track-form").hidden = true;
+  var box = document.getElementById("formular");
+  if (box && box.scrollIntoView) box.scrollIntoView();
 })();
 </script>
 <script>
@@ -579,6 +602,7 @@ footer .logo-sm { flex-basis: 100%; }
   }
   function $(id) { return document.getElementById(id); }
   function closed(which) {
+    if (!$("pay-ok").hidden) return; // po zaplacení se místo formuláře ukazuje poděkování
     $("track-form").hidden = true;
     var box = $("q-closed");
     box.querySelectorAll("[data-q]").forEach(function (n) { n.hidden = n.getAttribute("data-q") !== which; });
