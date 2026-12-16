@@ -9,14 +9,27 @@ The page source is `src/page.html`; `python3 build.py` writes `index.html` for G
 
 ## Track request form
 
-The "More tracks on request" form posts a `multipart/form-data` request to the Vercel function `api/track-request.js`.
+The "Track on request" page `track-request.html` (`https://onroadrc.cz/track-request.html`) is a hand-written static page (no build step; styles and
+the CZ/EN switch copied from `src/page.html`, language from `#cs`/`#en`, then `localStorage` key `lang`). It explains the paid service (one track
+costs 20 EUR, paid only after agreeing by e-mail), what to send, the steps and a FAQ, and holds the form. The home page only has a short section
+`#drahy` with a button to it. The form posts a `multipart/form-data` request to the Vercel function `api/track-request.js`.
 The function stores the photos on a branch of a private GitHub repository and opens an issue there. Configuration is
 by environment variables on Vercel (values are not in this repository): `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO`,
 `REQUESTS_BRANCH`, `REQUESTS_LABEL` (optional). Limits: 1 to 8 JPEG photos, 1.5 MB each and 4 MB in total
 (the browser downsizes the photos before sending).
 
+Fields: `track` (required), `place`, `kind` (`hala` or `venkovni`), `name`, `email` (required), `size` (dimensions, required, up to 500 characters),
+`direction` (driving direction and finish line, required, up to 500), `links` (optional, up to 1000, several lines), `note`, `photos`, and `agree`,
+which must be `1` (the sender agrees to the price), otherwise the function answers 400 `agree`. A missing required field gives 400 `fields` with the
+name in `field`. The issue body keeps the older lines (`Dráha:`, `Místo:`, `Typ:`, `Jméno:`, `E-mail:`, `Jazyk:`, `Poznámka:`, read by another script)
+and adds `Cena:`, `Rozměry:`, `Směr a cíl:` and `Odkazy:`; all sender text stays inside the fenced block.
+
 Flood limit: when `REQUESTS_LABEL` is set, the function refuses a request (HTTP 429, `busy`) if 10 or more issues
 with that label were created in the last hour. Fill time is measured in the browser (`elapsed`, at least 3 s).
+
+Closing the intake: set `POZASTAVENO = true` in `api/track-request.js` (the function then answers 503 `paused`; the page shows a server error). To close it
+properly also hide the form in `track-request.html` and change the button text on the home page. Tests: `node --test tests/track-request.test.mjs`
+(fake GitHub, no real calls).
 
 ## Thank-you list
 
