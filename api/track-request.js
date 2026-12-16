@@ -5,6 +5,12 @@ const API = "https://api.github.com";
 const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
 const MAX_SUM = 4000000;
+// Veřejná fronta: najednou se bere nejvýš tolik otevřených požadavků.
+const MAX_OPEN = 10;
+// Štítky, kterými majitel schválí zveřejnění názvu a nastaví stav. Issue bez nich je „new“ a název se nezveřejní.
+const STAVY = { "fronta: čeká": "waiting", "fronta: podklady": "materials", "fronta: staví se": "building" };
+const PORADI = { building: 0, waiting: 1, materials: 2, new: 3 };
+const PREDPONA = "Dráha na přání: ";
 // Zavření příjmu: true = funkce nic nepřijímá a vrací 503 `paused` (stránka track-request.html pak ukáže chybu serveru).
 // Od 2026-12-16 je příjem otevřený (placené tratě, formulář je na track-request.html).
 const POZASTAVENO = false;
@@ -98,6 +104,46 @@ async function zapisFotky(token, repo, branch, id, fotky) {
   }
 }
 
+// Otevřené požadavky (bez pull requestů) se štítkem požadavku. Vždy čerstvě z GitHubu.
+async function otevrene(token, repo, label) {
+  const seznam = await gh(token, "GET", `/repos/${repo}/issues?state=open&labels=${encodeURIComponent(label)}&per_page=100`);
+  return Array.isArray(seznam) ? seznam.filter((i) => i && !i.pull_request) : [];
+}
+
+// Veřejný pohled na frontu: jen název (u schválených) a stav. Nikdy tělo, číslo, odkaz, autor ani datum.
+async function fronta() {
+  const hlavicky = { "cache-control": "no-store" };
+  const token = process.env.GITHUB_REQUESTS_TOKEN;
+  const repo = process.env.REQUESTS_REPO;
+  const label = process.env.REQUESTS_LABEL;
+  if (!token || !repo || !label) return chyba(503, "config");
+  let seznam;
+  try {
+    seznam = await otevrene(token, repo, label);
+  } catch (e) {
+    console.error("track-request: fronta, chyba GitHubu", e instanceof GhChyba ? `${e.status} ${e.message}` : "neočekávaná chyba");
+    return chyba(502, "upstream");
+  }
+  const polozky = seznam
+    .map((i) => {
+      const jmena = (Array.isArray(i.labels) ? i.labels : []).map((l) => (typeof l === "string" ? l : l?.name));
+      const nazev = jmena.find((n) => Object.hasOwn(STAVY, n));
+      const state = nazev ? STAVY[nazev] : "new";
+      let track = null;
+      if (nazev && typeof i.title === "string") {
+        track = i.title.startsWith(PREDPONA) ? i.title.slice(PREDPONA.length) : i.title;
+        track = cisti(track, true).slice(0, 120) || null;
+      }
+      return { track, state, vznik: Date.parse(i.created_at) || 0 };
+    })
+    .sort((a, b) => PORADI[a.state] - PORADI[b.state] || a.vznik - b.vznik);
+  const open = seznam.length;
+  return Response.json(
+    { ok: true, open, max: MAX_OPEN, full: open >= MAX_OPEN, paused: POZASTAVENO, items: polozky.map(({ track, state }) => ({ track, state })) },
+    { headers: { ...hlavicky, "cache-control": "public, s-maxage=60, max-age=30" } },
+  );
+}
+
 function telo(id, p, repo, branch, pocet) {
   const radky = [
     `Dráha: ${p.track}`,
@@ -124,6 +170,7 @@ function telo(id, p, repo, branch, pocet) {
 
 export default {
   async fetch(request) {
+    if (request.method === "GET") return fronta();
     if (request.method !== "POST") return chyba(405, "method");
     if (POZASTAVENO) return chyba(503, "paused");
     if (!puvodOk(request.headers.get("origin"))) return chyba(403, "origin");
@@ -185,12 +232,15 @@ export default {
     const repo = process.env.REQUESTS_REPO;
     const branch = process.env.REQUESTS_BRANCH;
     const label = process.env.REQUESTS_LABEL;
-    if (!token || !repo || !branch) return chyba(503, "config");
+    // Bez štítku by nešlo hlídat frontu, proto je povinný.
+    if (!token || !repo || !branch || !label) return chyba(503, "config");
 
     const id = idPozadavku();
     try {
+      // Fronta: při plné frontě se nic neukládá (počet bez cache).
+      if ((await otevrene(token, repo, label)).length >= MAX_OPEN) return chyba(409, "full");
       // Strop proti zahlcení: 10 a více požadavků za poslední hodinu.
-      if (label) {
+      {
         const od = new Date(Date.now() - 3600000).toISOString();
         const nedavne = await gh(token, "GET", `/repos/${repo}/issues?state=all&labels=${encodeURIComponent(label)}&since=${encodeURIComponent(od)}&per_page=20`);
         if (Array.isArray(nedavne) && nedavne.length >= 10) return chyba(429, "busy");

@@ -9,13 +9,14 @@ const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const realFetch = globalThis.fetch;
 let calls;
 let nedavne;
+let otevrena;
 
 function gh(url, init) {
   const u = new URL(url);
   const method = init?.method || "GET";
   calls.push({ method, path: u.pathname, search: u.search, body: init?.body ? JSON.parse(init.body) : null });
   const json = (o) => Response.json(o);
-  if (u.pathname.endsWith("/issues") && method === "GET") return json(nedavne);
+  if (u.pathname.endsWith("/issues") && method === "GET") return json(u.searchParams.get("state") === "open" ? otevrena : nedavne);
   if (u.pathname.endsWith("/git/blobs")) return json({ sha: "blob" + calls.length });
   if (u.pathname.includes("/git/ref/heads/")) return json({ object: { sha: "head1" } });
   if (u.pathname.endsWith("/git/commits/head1")) return json({ tree: { sha: "tree1" } });
@@ -29,6 +30,7 @@ function gh(url, init) {
 beforeEach(() => {
   calls = [];
   nedavne = [];
+  otevrena = [];
   process.env.GITHUB_REQUESTS_TOKEN = "test-token";
   process.env.REQUESTS_REPO = "owner/repo";
   process.env.REQUESTS_BRANCH = "pozadavky";
@@ -199,4 +201,138 @@ test("strop proti zahlcení: 10 požadavků za hodinu", async () => {
   const res = await posli(formular());
   assert.equal(res.status, 429);
   assert.equal(issue(), undefined);
+});
+
+// ---- fronta ----
+const stitky = (...n) => n.map((name) => ({ name }));
+const zadost = (title, labels, created_at, extra = {}) => ({
+  title,
+  labels: stitky("požadavek na dráhu", ...labels),
+  created_at,
+  number: 4242,
+  html_url: "https://github.com/owner/repo/issues/4242",
+  user: { login: "tajny-autor" },
+  body: "Jméno: Karel Soukromý\nE-mail: karel@soukromi.example\nOdkazy: https://drive.example/tajne",
+  ...extra,
+});
+const dotaz = (url = "https://onroadrc.cz/api/track-request") => handler.fetch(new Request(url, { method: "GET" }));
+
+test("GET fronty: nic ze soukromých údajů neprosákne", async () => {
+  otevrena = [
+    zadost("Dráha na přání: Schválená", ["fronta: staví se"], "2026-12-01T10:00:00Z"),
+    zadost("Dráha na přání: Neschválená karel@soukromi.example", [], "2026-12-02T10:00:00Z"),
+  ];
+  const res = await dotaz();
+  assert.equal(res.status, 200);
+  const text = await res.text();
+  for (const tajne of ["Karel", "soukromi", "drive.example", "tajny-autor", "4242", "github.com", "2026-12", "Neschválená", "body", "html_url"]) {
+    assert.ok(!text.includes(tajne), `v odpovědi je ${tajne}`);
+  }
+  const j = JSON.parse(text);
+  assert.deepEqual(Object.keys(j).sort(), ["full", "items", "max", "ok", "open", "paused"]);
+  for (const it of j.items) assert.deepEqual(Object.keys(it).sort(), ["state", "track"]);
+});
+
+test("GET fronty: schválený název a stavy, neschválený je bez názvu", async () => {
+  otevrena = [
+    zadost("Dráha na přání: A", ["fronta: čeká"], "2026-12-01T10:00:00Z"),
+    zadost("Dráha na přání: <b>B</b>", ["fronta: podklady"], "2026-12-02T10:00:00Z"),
+    zadost("Dráha na přání: C", ["fronta: staví se"], "2026-12-03T10:00:00Z"),
+    zadost("Dráha na přání: D", [], "2026-12-04T10:00:00Z"),
+  ];
+  const j = await (await dotaz()).json();
+  assert.equal(j.open, 4);
+  assert.equal(j.max, 10);
+  assert.equal(j.full, false);
+  assert.equal(j.paused, false);
+  assert.deepEqual(j.items, [
+    { track: "C", state: "building" },
+    { track: "A", state: "waiting" },
+    { track: "<b>B</b>", state: "materials" },
+    { track: null, state: "new" },
+  ]);
+});
+
+test("GET fronty: uvnitř stavu od nejstaršího a hlavička cache", async () => {
+  otevrena = [
+    zadost("Dráha na přání: Pozdní", ["fronta: čeká"], "2026-12-09T10:00:00Z"),
+    zadost("Dráha na přání: Ranní", ["fronta: čeká"], "2026-12-01T10:00:00Z"),
+    zadost("x", [], "2026-12-08T10:00:00Z"),
+    zadost("y", [], "2026-12-02T10:00:00Z"),
+  ];
+  const res = await dotaz();
+  assert.equal(res.headers.get("cache-control"), "public, s-maxage=60, max-age=30");
+  const j = await res.json();
+  assert.deepEqual(j.items.map((i) => i.track), ["Ranní", "Pozdní", null, null]);
+});
+
+test("GET fronty: pull request se nepočítá a parametry dotaz neovlivní", async () => {
+  otevrena = [zadost("Dráha na přání: A", ["fronta: čeká"], "2026-12-01T10:00:00Z"), zadost("PR", [], "2026-12-02T10:00:00Z", { pull_request: {} })];
+  const j = await (await dotaz("https://onroadrc.cz/api/track-request?state=all&labels=jine&per_page=1")).json();
+  assert.equal(j.open, 1);
+  const c = calls[0];
+  assert.equal(c.search, "?state=open&labels=stitek&per_page=100");
+});
+
+test("GET fronty: 9 otevřených není plno, 10 je plno", async () => {
+  otevrena = Array.from({ length: 9 }, (_, i) => zadost("n" + i, [], "2026-12-01T10:00:00Z"));
+  assert.equal((await (await dotaz()).json()).full, false);
+  otevrena.push(zadost("n9", [], "2026-12-01T10:00:00Z"));
+  const j = await (await dotaz()).json();
+  assert.equal(j.open, 10);
+  assert.equal(j.full, true);
+});
+
+test("GET fronty: bez konfigurace 503 config, chyba GitHubu 502 upstream, obojí bez cache", async () => {
+  delete process.env.REQUESTS_LABEL;
+  let res = await dotaz();
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "config");
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  process.env.REQUESTS_LABEL = "stitek";
+  delete process.env.GITHUB_REQUESTS_TOKEN;
+  assert.equal((await dotaz()).status, 503);
+  process.env.GITHUB_REQUESTS_TOKEN = "test-token";
+  globalThis.fetch = async () => new Response("boom", { status: 500 });
+  res = await dotaz();
+  assert.equal(res.status, 502);
+  assert.equal((await res.json()).error, "upstream");
+  assert.equal(res.headers.get("cache-control"), "no-store");
+});
+
+test("jiné metody: 405", async () => {
+  for (const method of ["PUT", "DELETE", "PATCH"]) {
+    const res = await handler.fetch(new Request("https://onroadrc.cz/api/track-request", { method }));
+    assert.equal(res.status, 405);
+  }
+});
+
+test("POST při 9 otevřených projde, při 10 skončí 409 a žádná fotka se neuloží", async () => {
+  otevrena = Array.from({ length: 9 }, () => zadost("n", [], "2026-12-01T10:00:00Z"));
+  assert.equal((await posli(formular())).status, 200);
+  calls = [];
+  otevrena.push(zadost("n", [], "2026-12-01T10:00:00Z"));
+  const res = await posli(formular());
+  assert.equal(res.status, 409);
+  assert.deepEqual(await res.json(), { ok: false, error: "full" });
+  assert.equal(calls.filter((c) => c.method !== "GET").length, 0, "nic se nesmí zapsat");
+});
+
+test("POST: pull request se do plné fronty nepočítá", async () => {
+  otevrena = Array.from({ length: 10 }, () => zadost("n", [], "2026-12-01T10:00:00Z", { pull_request: {} }));
+  assert.equal((await posli(formular())).status, 200);
+});
+
+test("POST bez REQUESTS_LABEL: 503 config a nic se neuloží", async () => {
+  delete process.env.REQUESTS_LABEL;
+  const res = await posli(formular());
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "config");
+  assert.equal(calls.length, 0);
+});
+
+test("POST: chyba GitHubu při počítání fronty je 502", async () => {
+  globalThis.fetch = async () => new Response("boom", { status: 500 });
+  const res = await posli(formular());
+  assert.equal(res.status, 502);
 });
