@@ -5,9 +5,9 @@ const API = "https://api.github.com";
 const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
 const MAX_SUM = 4000000;
-// Pauza v požadavcích na dráhy (2026-12-07): formulář je na webu skrytý a funkce nic nepřijímá.
-// Obnovení: false a na webu vrátit formulář (viz komentář v src/page.html).
-const POZASTAVENO = true;
+// Zavření příjmu: true = funkce nic nepřijímá a vrací 503 `paused` (stránka track-request.html pak ukáže chybu serveru).
+// Od 2026-12-16 je příjem otevřený (placené tratě, formulář je na track-request.html).
+const POZASTAVENO = false;
 
 function odpoved(status, data) {
   return Response.json(data, { status, headers: { "cache-control": "no-store" } });
@@ -106,6 +106,10 @@ function telo(id, p, repo, branch, pocet) {
     `Jméno: ${p.name}`,
     `E-mail: ${p.email}`,
     `Jazyk: ${p.lang}`,
+    "Cena: 20 € (odesílatel souhlasil)",
+    `Rozměry: ${p.size}`,
+    `Směr a cíl: ${p.direction}`,
+    `Odkazy:${p.links ? "\n" + p.links.replace(/^/gm, "  ") : " neuvedeno"}`,
     "",
     "Poznámka:",
     p.note,
@@ -147,6 +151,9 @@ export default {
       name: cisti(text("name"), true),
       note: cisti(text("note"), false),
       lang: cisti(text("lang"), true),
+      size: cisti(text("size"), true),
+      direction: cisti(text("direction"), true),
+      links: cisti(text("links"), false),
     };
     if (p.kind !== "hala" && p.kind !== "venkovni") p.kind = "";
     if (p.lang !== "cs" && p.lang !== "en") p.lang = "cs";
@@ -156,6 +163,10 @@ export default {
     if (p.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return pole("email");
     if (p.name.length > 80) return pole("name");
     if (p.note.length > 3000) return pole("note");
+    if (!p.size || p.size.length > 500) return pole("size");
+    if (!p.direction || p.direction.length > 500) return pole("direction");
+    if (p.links.length > 1000) return pole("links");
+    if (text("agree") !== "1") return chyba(400, "agree");
 
     const soubory = form.getAll("photos").filter((f) => typeof f !== "string");
     if (soubory.length < 1 || soubory.length > MAX_PHOTOS) return chyba(400, "photos");
