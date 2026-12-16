@@ -72,6 +72,7 @@ p { margin: 0; }
 section { padding-block: 28px; }
 section + section { border-top: 1px solid var(--rule); }
 main, footer { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
 
 /* tříbarevný proužek */
 .strip { display: flex; gap: var(--sg, 3px); width: var(--sw, 64px); height: var(--sh, 6px); flex: none; }
@@ -164,10 +165,20 @@ main, footer { overflow-wrap: anywhere; }
 #track-form[data-state="err-fields"] [data-s="err-fields"], #track-form[data-state="err-agree"] [data-s="err-agree"],
 #track-form[data-state="err-photos"] [data-s="err-photos"],
 #track-form[data-state="err-image"] [data-s="err-image"], #track-form[data-state="err-size"] [data-s="err-size"],
-#track-form[data-state="err-busy"] [data-s="err-busy"], #track-form[data-state="err-network"] [data-s="err-network"], #track-form[data-state="err-server"] [data-s="err-server"] { display: block; }
+#track-form[data-state="err-busy"] [data-s="err-busy"], #track-form[data-state="err-full"] [data-s="err-full"], #track-form[data-state="err-paused"] [data-s="err-paused"], #track-form[data-state="err-network"] [data-s="err-network"], #track-form[data-state="err-server"] [data-s="err-server"] { display: block; }
 #track-form[data-state="ok"] .form-status { color: var(--green); }
 #track-form[data-state^="err"] .form-status { color: var(--red); }
 .facts { margin-top: 16px; color: var(--muted); font-size: .875rem; line-height: 1.25rem; }
+
+/* fronta požadavků */
+.q-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; max-width: 46rem; }
+.q-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 16px; }
+.q-name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.q-new .q-name { color: var(--muted); font-weight: 400; }
+.q-state { color: var(--muted); font-size: .875rem; line-height: 1.25rem; white-space: nowrap; }
+.q-building .q-state { color: var(--green); font-weight: 600; }
+.q-note { font-size: .875rem; line-height: 1.25rem; }
+.q-closed { margin-top: 20px; max-width: 36rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 24px; font-weight: 600; }
 
 /* časté otázky */
 .faq { display: grid; gap: 20px; margin-top: 24px; max-width: 46rem; }
@@ -232,7 +243,7 @@ footer .logo-sm { flex-basis: 100%; }
       <ol class="steps">
         <li><p><span lang="cs">Pošleš formulář s podklady. Odeslání nic nestojí.</span><span lang="en">You send the form with the materials. Sending costs nothing.</span></p></li>
         <li><p><span lang="cs">Podklady projdu a ozvu se e-mailem: buď že stačí, nebo co chybí.</span><span lang="en">I go through the materials and reply by e-mail: either that they are enough, or what is missing.</span></p></li>
-        <li><p><span lang="cs">Když je všechno, domluvíme se na termínu a pošlu ti údaje k platbě 20 €. Dokud se nedomluvíme, nic neplatíš.</span><span lang="en">When everything is there, we agree on a date and I send you the payment details for €20. Until we agree, you pay nothing.</span></p></li>
+        <li><p><span lang="cs">Když je všechno, domluvíme se na termínu a pošlu ti odkaz k platbě 20 € kartou přes Stripe. Dokud se nedomluvíme, nic neplatíš.</span><span lang="en">When everything is there, we agree on a date and I send you a link to pay €20 by card through Stripe. Until we agree, you pay nothing.</span></p></li>
         <li><p><span lang="cs">Trať postavím a vyjde v nové verzi hry. Bude v ní pro všechny hráče, zdarma a s vlastním žebříčkem.</span><span lang="en">I build the track and it comes out in a new version of the game. It will be there for all players, free of charge and with its own leaderboard.</span></p></li>
       </ol>
     </div>
@@ -247,7 +258,7 @@ footer .logo-sm { flex-basis: 100%; }
           <span class="strip" aria-hidden="true"><i></i><i></i><i></i></span>
           <h3><span lang="cs">Bez tohohle to nejde</span><span lang="en">Essential</span></h3>
           <ul>
-            <li><span lang="cs"><strong>Celá trať shora.</strong> Nejlépe fotka z dronu kolmo dolů, na které je celý okruh i s okraji plochy. Když je trať velká, pošli jeden snímek celku a k němu detaily. Místo dronu stačí přesný plánek od pořadatele, u haly nákres v mřížce.</span><span lang="en"><strong>The whole track from above.</strong> Best is a drone photo taken straight down, showing the whole circuit with the edges of the area. If the track is large, send one picture of the whole track plus separate close-ups. Instead of a drone, an accurate plan from the organiser is enough, or a drawing on a grid for an indoor track.</span></li>
+            <li><span lang="cs"><strong>Celá trať shora.</strong> Nejlépe fotka z dronu kolmo dolů, na které je celý okruh i s okraji plochy. Když je trať velká, pošli jeden snímek celku a k němu detaily. Místo dronu stačí přesný plánek od pořadatele, u haly nákres v mřížce. Dron není nutný, když je trať ostře vidět na fotomapě (třeba Google Maps nebo Mapy.com). Stačí poslat odkaz na místo a napsat, jestli snímek odpovídá dnešní podobě trati.</span><span lang="en"><strong>The whole track from above.</strong> Best is a drone photo taken straight down, showing the whole circuit with the edges of the area. If the track is large, send one picture of the whole track plus separate close-ups. Instead of a drone, an accurate plan from the organiser is enough, or a drawing on a grid for an indoor track. A drone is not necessary if the track is clearly visible on a satellite map (for example Google Maps or Mapy.com). Just send a link to the place and write whether the image matches the track as it is today.</span></li>
             <li><span lang="cs"><strong>Rozměry.</strong> Délka a šířka plochy a k tomu aspoň jedna další změřená vzdálenost, třeba šířka jízdního pruhu nebo délka rovinky. Podle dvou nezávislých měr poznám, že měřítko sedí.</span><span lang="en"><strong>Dimensions.</strong> The length and width of the area and at least one more measured distance, for example the width of a driving lane or the length of a straight. With two independent measurements I can tell that the scale is right.</span></li>
             <li><span lang="cs"><strong>Směr jízdy a cílová čára.</strong> Kterým směrem se jezdí a kde je cíl. Nejlépe je zakresli do snímku.</span><span lang="en"><strong>Driving direction and finish line.</strong> Which way the cars go and where the finish is. Best is to draw them into the picture.</span></li>
             <li><span lang="cs"><strong>Fotky ze země.</strong> Povrch, čáry, obrubníky a mantinely zblízka, ať sedí barvy a tvary.</span><span lang="en"><strong>Photos from the ground.</strong> The surface, lines, kerbs and barriers close up, so that colours and shapes match.</span></li>
@@ -276,6 +287,17 @@ footer .logo-sm { flex-basis: 100%; }
         </ul>
         <p><span lang="cs">A létej jen tam, kde smíš.</span><span lang="en">And fly only where you are allowed to.</span></p>
       </div>
+    </div>
+  </section>
+
+  <section id="fronta">
+    <div class="wrap col">
+      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h2><span lang="cs">Fronta</span><span lang="en">Queue</span></h2>
+      <p class="q-sum" id="q-sum" hidden><span lang="cs">Najednou beru nejvýš 10 požadavků. Teď jich je <span class="q-open"></span> z 10.</span><span lang="en">I take at most 10 requests at a time. There are now <span class="q-open"></span> of 10.</span></p>
+      <ul class="q-list" id="q-list" hidden></ul>
+      <p class="facts q-note" id="q-note" hidden><span lang="cs">Název trati se ve frontě objeví, až požadavek zkontroluju.</span><span lang="en">The name of a track appears in the queue once I have reviewed the request.</span></p>
+      <p id="q-fail" hidden><span lang="cs">Frontu se teď nepodařilo načíst.</span><span lang="en">The queue could not be loaded right now.</span></p>
     </div>
   </section>
 
@@ -321,7 +343,7 @@ footer .logo-sm { flex-basis: 100%; }
           <div class="field">
             <label for="tf-links"><span lang="cs">Odkazy (nepovinné)</span><span lang="en">Links (optional)</span></label>
             <textarea id="tf-links" name="links" rows="3" maxlength="1000" aria-describedby="tf-links-h"></textarea>
-            <span class="hint" id="tf-links-h"><span lang="cs">originály fotek na Google Drive nebo OneDrive, mapa, video</span><span lang="en">original photos on Google Drive or OneDrive, a map, a video</span></span>
+            <span class="hint" id="tf-links-h"><span lang="cs">originály fotek na Google Drive nebo OneDrive, odkaz na fotomapu (Google Maps, Mapy.com), mapa, video</span><span lang="en">original photos on Google Drive or OneDrive, a link to a satellite map (Google Maps, Mapy.com), a map, a video</span></span>
           </div>
           <div class="field">
             <label for="tf-note"><span lang="cs">Poznámka</span><span lang="en">Note</span></label>
@@ -335,7 +357,7 @@ footer .logo-sm { flex-basis: 100%; }
           </div>
           <div class="agree" id="tf-agree-box">
             <input type="checkbox" id="tf-agree" name="agree" value="1" required>
-            <label for="tf-agree"><span lang="cs">Vím, že trať stojí 20 € a platím až po domluvě e-mailem. Fotky můžu poslat a souhlasím, že podle nich trať ve hře vznikne.</span><span lang="en">I know the track costs €20 and I pay only after we agree by e-mail. I may send the photos and I agree that the track will be created in the game from them.</span></label>
+            <label for="tf-agree"><span lang="cs">Vím, že trať stojí 20 € a platím až po domluvě e-mailem. Fotky můžu poslat a souhlasím, že podle nich trať ve hře vznikne. Název trati se může objevit ve veřejné frontě.</span><span lang="en">I know the track costs €20 and I pay only after we agree by e-mail. I may send the photos and I agree that the track will be created in the game from them. The name of the track may appear in the public queue.</span></label>
           </div>
           <div class="trap" aria-hidden="true"><input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
           <input type="hidden" name="lang" value="cs">
@@ -351,9 +373,15 @@ footer .logo-sm { flex-basis: 100%; }
           <span data-s="err-size"><span lang="cs">Fotky jsou i po zmenšení moc velké. Pošli jich méně.</span><span lang="en">The photos are too large even after downsizing. Send fewer of them.</span></span>
           <span data-s="err-network"><span lang="cs">Odeslání se nepodařilo. Zkontroluj připojení a zkus to znovu.</span><span lang="en">Sending failed. Check your connection and try again.</span></span>
           <span data-s="err-busy"><span lang="cs">Teď přišlo hodně požadavků. Zkus to prosím za hodinu.</span><span lang="en">Too many requests right now. Please try again in an hour.</span></span>
+          <span data-s="err-full"><span lang="cs">Fronta je teď plná. Zkus to prosím, až se místo uvolní.</span><span lang="en">The queue is full right now. Please try again when a spot frees up.</span></span>
+          <span data-s="err-paused"><span lang="cs">Příjem požadavků je teď pozastavený.</span><span lang="en">Accepting requests is paused right now.</span></span>
           <span data-s="err-server"><span lang="cs">Na serveru se něco pokazilo. Zkus to později, nebo napiš na info@onroadrc.cz.</span><span lang="en">Something went wrong on the server. Try again later, or write to info@onroadrc.cz.</span></span>
         </div>
       </form>
+      <p class="q-closed" id="q-closed" hidden>
+        <span data-q="full"><span lang="cs">Fronta je teď plná. Zkus to prosím, až se místo uvolní.</span><span lang="en">The queue is full right now. Please try again when a spot frees up.</span></span>
+        <span data-q="paused"><span lang="cs">Příjem požadavků je teď pozastavený.</span><span lang="en">Accepting requests is paused right now.</span></span>
+      </p>
       <p class="facts"><span lang="cs">E-mail a podklady použiju jen ke stavbě trati a k domluvě s tebou. Podrobnosti v <a href="privacy.html#cs">zásadách soukromí</a>. Chybu nebo nápad ke hře můžeš dál napsat přes <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues/new">GitHub</a>.</span><span lang="en">I will use your e-mail and materials only to build the track and to arrange it with you. Details in the <a href="privacy.html#en">privacy policy</a>. You can still report bugs or ideas for the game on <a href="https://github.com/ibb-jile/onroad-rc-simulator/issues/new">GitHub</a>.</span></p>
     </div>
   </section>
@@ -370,6 +398,10 @@ footer .logo-sm { flex-basis: 100%; }
         <div>
           <h3><span lang="cs">Co když podklady nestačí?</span><span lang="en">What if the materials are not enough?</span></h3>
           <p><span lang="cs">Napíšu ti, co chybí. Když trať z podkladů postavit nepůjde, nic neplatíš.</span><span lang="en">I will tell you what is missing. If the track cannot be built from the materials, you pay nothing.</span></p>
+        </div>
+        <div>
+          <h3><span lang="cs">Jak se platí?</span><span lang="en">How do I pay?</span></h3>
+          <p><span lang="cs">Kartou přes Stripe. Odkaz k platbě ti pošlu e-mailem, až zkontroluju podklady. Údaje o kartě zpracuje Stripe, já je nevidím.</span><span lang="en">By card through Stripe. I will e-mail you the payment link once I have checked the materials. Stripe processes your card details, I do not see them.</span></p>
         </div>
         <div>
           <h3><span lang="cs">Bude trať jen moje?</span><span lang="en">Will the track be only mine?</span></h3>
@@ -523,11 +555,60 @@ footer .logo-sm { flex-basis: 100%; }
           if (j.error === "fields") { fail("err-fields", el[j.field] ? j.field : null); return; }
           if (j.error === "photos") { fail("err-photos", "photos"); return; }
           if (j.error === "size") { fail("err-size", "photos"); return; }
-          fail({ busy: "err-busy" }[j.error] || "err-server");
+          fail({ busy: "err-busy", full: "err-full", paused: "err-paused" }[j.error] || "err-server");
         });
       }, function () { fail("err-network"); });
     }, function () { fail("err-image", "photos"); });
   });
+})();
+</script>
+<script>
+// Veřejná fronta: GET /api/track-request. Názvy se vkládají jen přes textContent.
+(function () {
+  var STATES = {
+    building: ["staví se", "being built"],
+    waiting: ["čeká na stavbu", "waiting to be built"],
+    materials: ["čeká na podklady", "waiting for materials"],
+    "new": ["nový, čeká na kontrolu", "new, waiting for review"]
+  };
+  function span(lang, text, cls) {
+    var e = document.createElement("span");
+    e.lang = lang; e.textContent = text; if (cls) e.className = cls;
+    return e;
+  }
+  function $(id) { return document.getElementById(id); }
+  function closed(which) {
+    $("track-form").hidden = true;
+    var box = $("q-closed");
+    box.querySelectorAll("[data-q]").forEach(function (n) { n.hidden = n.getAttribute("data-q") !== which; });
+    box.hidden = false;
+  }
+  function render(j) {
+    document.querySelectorAll(".q-open").forEach(function (n) { n.textContent = String(j.open); });
+    var ul = $("q-list");
+    ul.textContent = "";
+    j.items.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = "q-" + (STATES[it.state] ? it.state : "new");
+      var name = document.createElement("span");
+      name.className = "q-name";
+      if (typeof it.track === "string" && it.track) name.textContent = it.track;
+      else { name.appendChild(span("cs", "Nový požadavek")); name.appendChild(span("en", "New request")); }
+      var st = STATES[it.state] || STATES["new"];
+      var state = document.createElement("span");
+      state.className = "q-state";
+      state.appendChild(span("cs", st[0])); state.appendChild(span("en", st[1]));
+      li.appendChild(name); li.appendChild(state);
+      ul.appendChild(li);
+    });
+    $("q-sum").hidden = false;
+    ul.hidden = j.items.length === 0;
+    $("q-note").hidden = false;
+    if (j.paused) closed("paused"); else if (j.full) closed("full");
+  }
+  fetch("/api/track-request", { headers: { accept: "application/json" } }).then(function (r) {
+    return r.json().then(function (j) { if (!r.ok || !j || j.ok !== true || !Array.isArray(j.items)) throw new Error("queue"); return j; });
+  }).then(render, function () { $("q-fail").hidden = false; });
 })();
 </script>
 </body>
