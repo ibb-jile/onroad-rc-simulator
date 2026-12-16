@@ -11,9 +11,15 @@ let calls;
 let nedavne;
 let otevrena;
 
+const STRIPE_URL = "https://checkout.stripe.com/c/pay/cs_test_abc";
+let stripeOdpoved;
 function gh(url, init) {
   const u = new URL(url);
   const method = init?.method || "GET";
+  if (u.hostname === "api.stripe.com") {
+    calls.push({ method, host: u.hostname, path: u.pathname, headers: init.headers, raw: init.body });
+    return stripeOdpoved();
+  }
   calls.push({ method, path: u.pathname, search: u.search, body: init?.body ? JSON.parse(init.body) : null });
   const json = (o) => Response.json(o);
   if (u.pathname.endsWith("/issues") && method === "GET") return json(u.searchParams.get("state") === "open" ? otevrena : nedavne);
@@ -23,7 +29,7 @@ function gh(url, init) {
   if (u.pathname.endsWith("/git/trees")) return json({ sha: "tree2" });
   if (u.pathname.endsWith("/git/commits")) return json({ sha: "commit2" });
   if (u.pathname.includes("/git/refs/heads/")) return json({});
-  if (u.pathname.endsWith("/issues") && method === "POST") return json({ number: 1 });
+  if (u.pathname.endsWith("/issues") && method === "POST") return json({ number: 77 });
   return new Response("nope", { status: 404 });
 }
 
@@ -35,6 +41,9 @@ beforeEach(() => {
   process.env.REQUESTS_REPO = "owner/repo";
   process.env.REQUESTS_BRANCH = "pozadavky";
   process.env.REQUESTS_LABEL = "stitek";
+  process.env.STRIPE_SECRET_KEY = "sk_test_neni_skutecny";
+  process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
+  stripeOdpoved = () => Response.json({ id: "cs_test_abc", url: STRIPE_URL });
   globalThis.fetch = async (url, init) => gh(url, init);
 });
 afterEach(() => {
@@ -72,11 +81,11 @@ const issue = () => calls.find((c) => c.method === "POST" && c.path.endsWith("/i
 test("úspěch: vznikne issue s novými i stávajícími řádky", async () => {
   const res = await posli(formular({}, 2));
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true });
+  assert.deepEqual(await res.json(), { ok: true, url: STRIPE_URL });
   const i = issue();
   assert.ok(i, "issue se měl vytvořit");
   assert.equal(i.body.title, "Dráha na přání: Testovací dráha");
-  assert.deepEqual(i.body.labels, ["stitek"]);
+  assert.deepEqual(i.body.labels, ["stitek", "nezaplaceno"]);
   const t = i.body.body;
   for (const r of [
     "Dráha: Testovací dráha",
@@ -335,4 +344,115 @@ test("POST: chyba GitHubu při počítání fronty je 502", async () => {
   globalThis.fetch = async () => new Response("boom", { status: 500 });
   const res = await posli(formular());
   assert.equal(res.status, 502);
+});
+
+// ---- platba přes Stripe ----
+const stripeVolani = () => calls.filter((c) => c.host === "api.stripe.com");
+
+test("platba: relace Stripe má pevnou cenu, měnu, návratové adresy a metadata", async () => {
+  const res = await posli(formular({ lang: "en", email: "jan@example.com" }));
+  assert.equal(res.status, 200);
+  const v = stripeVolani();
+  assert.equal(v.length, 1);
+  assert.equal(v[0].path, "/v1/checkout/sessions");
+  assert.equal(v[0].method, "POST");
+  assert.equal(v[0].headers.Authorization, "Bearer sk_test_neni_skutecny");
+  assert.equal(v[0].headers["Content-Type"], "application/x-www-form-urlencoded");
+  const t = new URLSearchParams(v[0].raw);
+  assert.equal(t.get("mode"), "payment");
+  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "2000");
+  assert.equal(t.get("line_items[0][price_data][currency]"), "eur");
+  assert.equal(t.get("line_items[0][quantity]"), "1");
+  assert.equal(t.get("customer_email"), "jan@example.com");
+  assert.equal(t.get("locale"), "en");
+  assert.equal(t.get("success_url"), "https://onroadrc.cz/track-request.html?platba=ok#en");
+  assert.equal(t.get("cancel_url"), "https://onroadrc.cz/track-request.html?platba=zrusena#en");
+  const id = t.get("client_reference_id");
+  assert.match(id, /^\d{8}-\d{6}-[0-9a-f]{6}$/);
+  assert.equal(t.get("metadata[request_id]"), id);
+  assert.equal(t.get("metadata[issue]"), "77");
+  assert.equal(v[0].headers["Idempotency-Key"], `track-request-${id}`);
+  const za = Number(t.get("expires_at")) - Date.now() / 1000;
+  assert.ok(za > 3500 && za < 3700, "platnost 60 minut");
+  assert.ok(issue().body.body.includes(`ID \`${id}\``), "stejné ID je v issue");
+  // pořadí: nejdřív issue, potom Stripe
+  assert.ok(calls.indexOf(issue()) < calls.indexOf(v[0]));
+});
+
+test("platba: částka, měna ani adresy z formuláře nejdou ovlivnit", async () => {
+  const fd = formular({ lang: "cs" });
+  for (const [k, v] of Object.entries({ amount: "1", price: "1", unit_amount: "1", currency: "czk", success_url: "https://evil.example/", cancel_url: "https://evil.example/", url: "https://evil.example/" })) fd.append(k, v);
+  const res = await handler.fetch(new Request("https://onroadrc.cz/api/track-request", { method: "POST", headers: { origin: ORIGIN, host: "evil.example", referer: "https://evil.example/x" }, body: fd }));
+  assert.equal(res.status, 200);
+  const t = new URLSearchParams(stripeVolani()[0].raw);
+  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "2000");
+  assert.equal(t.get("line_items[0][price_data][currency]"), "eur");
+  assert.ok(t.get("success_url").startsWith("https://onroadrc.cz/"));
+  assert.ok(t.get("cancel_url").startsWith("https://onroadrc.cz/"));
+  assert.ok(!stripeVolani()[0].raw.includes("evil"));
+});
+
+test("platba: chybějící klíč Stripe nebo podpis webhooku nic neuloží (503 config)", async () => {
+  for (const k of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "GITHUB_REQUESTS_TOKEN", "REQUESTS_REPO", "REQUESTS_BRANCH"]) {
+    const stara = process.env[k];
+    delete process.env[k];
+    calls = [];
+    const res = await posli(formular());
+    assert.equal(res.status, 503, k);
+    assert.equal((await res.json()).error, "config");
+    assert.equal(calls.length, 0, `${k}: nic se nesmí volat`);
+    process.env[k] = stara;
+  }
+});
+
+test("platba: selže-li Stripe po založení issue, odpověď je 502 payment a issue zůstane nezaplacené", async () => {
+  for (const odp of [() => new Response("boom", { status: 500 }), () => Response.json({ url: "https://evil.example/pay" }), () => Response.json({}), () => { throw new Error("síť"); }]) {
+    calls = [];
+    stripeOdpoved = odp;
+    const res = await posli(formular());
+    assert.equal(res.status, 502);
+    assert.deepEqual(await res.json(), { ok: false, error: "payment" });
+    assert.deepEqual(issue().body.labels, ["stitek", "nezaplaceno"]);
+  }
+});
+
+test("platba: chyba GitHubu před issue je 502 upstream a Stripe se nevolá", async () => {
+  const puvodni = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url).includes("/git/blobs") ? new Response("x", { status: 500 }) : puvodni(url, init));
+  const res = await posli(formular());
+  assert.equal(res.status, 502);
+  assert.equal((await res.json()).error, "upstream");
+  assert.equal(stripeVolani().length, 0);
+});
+
+// ---- fronta a nezaplacené požadavky ----
+const pred = (min) => new Date(Date.now() - min * 60000).toISOString();
+
+test("fronta: nezaplacené mladší než 65 minut drží místo, ale není vidět; starší se nepočítá", async () => {
+  otevrena = [
+    zadost("Dráha na přání: Zaplacená", ["nezaplaceno", "zaplaceno", "fronta: čeká"], pred(500)),
+    zadost("Dráha na přání: Čeká na platbu", ["nezaplaceno"], pred(10)),
+    zadost("Dráha na přání: Opuštěná", ["nezaplaceno", "fronta: staví se"], pred(66)),
+    zadost("Dráha na přání: Stará zdarma", [], pred(5000)),
+  ];
+  const text = await (await dotaz()).text();
+  const j = JSON.parse(text);
+  assert.equal(j.open, 3);
+  assert.deepEqual(j.items, [{ track: "Zaplacená", state: "waiting" }, { track: null, state: "new" }]);
+  assert.ok(!text.includes("platb") && !text.includes("Opuštěná"));
+});
+
+test("fronta: hranice 65 minut (64 drží, 66 ne)", async () => {
+  otevrena = [zadost("a", ["nezaplaceno"], pred(64)), zadost("b", ["nezaplaceno"], pred(66))];
+  assert.equal((await (await dotaz()).json()).open, 1);
+});
+
+test("POST: deset mladých nezaplacených požadavků plní frontu, staré ne", async () => {
+  otevrena = Array.from({ length: 10 }, () => zadost("n", ["nezaplaceno"], pred(30)));
+  let res = await posli(formular());
+  assert.equal(res.status, 409);
+  assert.equal(stripeVolani().length, 0);
+  otevrena = Array.from({ length: 10 }, () => zadost("n", ["nezaplaceno"], pred(120)));
+  res = await posli(formular());
+  assert.equal(res.status, 200);
 });

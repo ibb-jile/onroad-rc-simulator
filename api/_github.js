@@ -1,0 +1,52 @@
+// Společný kód funkcí požadavků na trať (soubory s podtržítkem Vercel nebere jako funkce). Bez závislostí, Node 22+.
+
+export const API = "https://api.github.com";
+// Štítky platby na issue: nový požadavek je „nezaplaceno“, webhook Stripe ho přepne na „zaplaceno“.
+export const STITEK_NEZAPLACENO = "nezaplaceno";
+export const STITEK_ZAPLACENO = "zaplaceno";
+// Cena je jen tady na serveru, z formuláře se nikdy nebere.
+export const CENA_CENTY = 2000;
+export const MENA = "eur";
+// Nezaplacený požadavek drží místo ve frontě tak dlouho, než vyprší platební relace (60 min) a přibude rezerva.
+export const DRZENI_MS = 65 * 60 * 1000;
+
+export class GhChyba extends Error {
+  constructor(status, popis) {
+    super(popis);
+    this.status = status;
+  }
+}
+
+export async function gh(token, method, cesta, body) {
+  const res = await fetch(API + cesta, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "onroadrc-track-request",
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new GhChyba(res.status, `${method} ${cesta.replace(/\/repos\/[^/]+\/[^/]+/, "")}`);
+  return res.json();
+}
+
+export function jmenaStitku(issue) {
+  return (Array.isArray(issue?.labels) ? issue.labels : []).map((l) => (typeof l === "string" ? l : l?.name)).filter(Boolean);
+}
+
+// "zaplaceno" | "nezaplaceno" | "zdarma" (starší požadavky bez štítku platby jsou bezplatné). Zaplaceno má přednost.
+export function stavPlatby(issue) {
+  const j = jmenaStitku(issue);
+  if (j.includes(STITEK_ZAPLACENO)) return "zaplaceno";
+  if (j.includes(STITEK_NEZAPLACENO)) return "nezaplaceno";
+  return "zdarma";
+}
+
+// Nezaplacené issue mladší než DRZENI_MS drží místo; starší nezaplacené se nepočítá.
+export function mladeNezaplacene(issue, ted = Date.now()) {
+  const vznik = Date.parse(issue?.created_at);
+  return Number.isFinite(vznik) && ted - vznik < DRZENI_MS;
+}

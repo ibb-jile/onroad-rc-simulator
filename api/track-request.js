@@ -1,7 +1,8 @@
 // Příjem požadavku na dráhu z formuláře na webu: uloží ho jako issue do soukromého repozitáře
-// (fotky do zvláštní větve). Bez závislostí, jen Node 22+ (fetch, FormData, Response).
+// (fotky do zvláštní větve) a založí platbu přes Stripe Checkout. Bez závislostí, jen Node 22+ (fetch, FormData, Response).
+// Zaplacení potvrzuje jen webhook (api/stripe-webhook.js), návrat na stránku nic nedokazuje.
+import { gh, GhChyba, jmenaStitku, stavPlatby, mladeNezaplacene, STITEK_NEZAPLACENO, CENA_CENTY, MENA } from "./_github.js";
 
-const API = "https://api.github.com";
 const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
 const MAX_SUM = 4000000;
@@ -53,29 +54,6 @@ function idPozadavku() {
   return `${cas}-${nahoda}`;
 }
 
-class GhChyba extends Error {
-  constructor(status, popis) {
-    super(popis);
-    this.status = status;
-  }
-}
-
-async function gh(token, method, cesta, body) {
-  const res = await fetch(API + cesta, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "onroadrc-track-request",
-      ...(body ? { "Content-Type": "application/json" } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) throw new GhChyba(res.status, `${method} ${cesta.replace(/\/repos\/[^/]+\/[^/]+/, "")}`);
-  return res.json();
-}
-
 async function zapisFotky(token, repo, branch, id, fotky) {
   const bloby = await Promise.all(
     fotky.map(async (buf) =>
@@ -104,10 +82,14 @@ async function zapisFotky(token, repo, branch, id, fotky) {
   }
 }
 
-// Otevřené požadavky (bez pull requestů) se štítkem požadavku. Vždy čerstvě z GitHubu.
+// Otevřené požadavky (bez pull requestů) se štítkem požadavku, které se počítají do fronty: zaplacené, bezplatné starší
+// a nezaplacené mladší než 65 minut (drží místo). Vždy čerstvě z GitHubu.
 async function otevrene(token, repo, label) {
   const seznam = await gh(token, "GET", `/repos/${repo}/issues?state=open&labels=${encodeURIComponent(label)}&per_page=100`);
-  return Array.isArray(seznam) ? seznam.filter((i) => i && !i.pull_request) : [];
+  const ted = Date.now();
+  return (Array.isArray(seznam) ? seznam : []).filter(
+    (i) => i && !i.pull_request && (stavPlatby(i) !== "nezaplaceno" || mladeNezaplacene(i, ted)),
+  );
 }
 
 // Veřejný pohled na frontu: jen název (u schválených) a stav. Nikdy tělo, číslo, odkaz, autor ani datum.
@@ -125,8 +107,9 @@ async function fronta() {
     return chyba(502, "upstream");
   }
   const polozky = seznam
+    .filter((i) => stavPlatby(i) !== "nezaplaceno") // čekající na platbu drží místo, ale nezobrazují se
     .map((i) => {
-      const jmena = (Array.isArray(i.labels) ? i.labels : []).map((l) => (typeof l === "string" ? l : l?.name));
+      const jmena = jmenaStitku(i);
       const nazev = jmena.find((n) => Object.hasOwn(STAVY, n));
       const state = nazev ? STAVY[nazev] : "new";
       let track = null;
@@ -142,6 +125,48 @@ async function fronta() {
     { ok: true, open, max: MAX_OPEN, full: open >= MAX_OPEN, paused: POZASTAVENO, items: polozky.map(({ track, state }) => ({ track, state })) },
     { headers: { ...hlavicky, "cache-control": "public, s-maxage=60, max-age=30" } },
   );
+}
+
+// Stripe Checkout Session (bez knihovny). Vrací adresu platební stránky, nebo null. Cena, měna a návratové adresy jsou pevné.
+async function zalozPlatbu(klic, id, cisloIssue, p) {
+  const en = p.lang === "en";
+  const nav = (stav) => `https://onroadrc.cz/track-request.html?platba=${stav}#${en ? "en" : "cs"}`;
+  const t = new URLSearchParams({
+    mode: "payment",
+    "payment_method_types[0]": "card",
+    "line_items[0][quantity]": "1",
+    "line_items[0][price_data][currency]": MENA,
+    "line_items[0][price_data][unit_amount]": String(CENA_CENTY),
+    "line_items[0][price_data][product_data][name]": en ? "Track on request – Onroad RC Simulator" : "Trať na přání – Onroad RC Simulator",
+    customer_email: p.email,
+    locale: en ? "en" : "cs",
+    client_reference_id: id,
+    "metadata[request_id]": id,
+    "metadata[issue]": String(cisloIssue),
+    expires_at: String(Math.floor(Date.now() / 1000) + 3600),
+    success_url: nav("ok"),
+    cancel_url: nav("zrusena"),
+  });
+  try {
+    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${klic}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Idempotency-Key": `track-request-${id}`,
+      },
+      body: t.toString(),
+    });
+    if (!res.ok) {
+      console.error("track-request: chyba Stripe", res.status);
+      return null;
+    }
+    const j = await res.json();
+    return typeof j?.url === "string" && j.url.startsWith("https://checkout.stripe.com/") ? j.url : null;
+  } catch {
+    console.error("track-request: chyba Stripe (síť)");
+    return null;
+  }
 }
 
 function telo(id, p, repo, branch, pocet) {
@@ -175,6 +200,15 @@ export default {
     if (POZASTAVENO) return chyba(503, "paused");
     if (!puvodOk(request.headers.get("origin"))) return chyba(403, "origin");
     if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("multipart/form-data")) return chyba(415, "type");
+
+    // Konfigurace se kontroluje první, aby se bez ní nic neuložilo. Bez štítku by nešlo hlídat frontu, proto je povinný;
+    // bez Stripe klíče a podpisu webhooku by nešlo zaplatit ani zaplacení potvrdit.
+    const token = process.env.GITHUB_REQUESTS_TOKEN;
+    const repo = process.env.REQUESTS_REPO;
+    const branch = process.env.REQUESTS_BRANCH;
+    const label = process.env.REQUESTS_LABEL;
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    if (!token || !repo || !branch || !label || !stripeKey || !process.env.STRIPE_WEBHOOK_SECRET) return chyba(503, "config");
 
     let form;
     try {
@@ -228,14 +262,8 @@ export default {
     }
     if (soucet > MAX_SUM) return chyba(413, "size");
 
-    const token = process.env.GITHUB_REQUESTS_TOKEN;
-    const repo = process.env.REQUESTS_REPO;
-    const branch = process.env.REQUESTS_BRANCH;
-    const label = process.env.REQUESTS_LABEL;
-    // Bez štítku by nešlo hlídat frontu, proto je povinný.
-    if (!token || !repo || !branch || !label) return chyba(503, "config");
-
     const id = idPozadavku();
+    let issue;
     try {
       // Fronta: při plné frontě se nic neukládá (počet bez cache).
       if ((await otevrene(token, repo, label)).length >= MAX_OPEN) return chyba(409, "full");
@@ -246,15 +274,18 @@ export default {
         if (Array.isArray(nedavne) && nedavne.length >= 10) return chyba(429, "busy");
       }
       await zapisFotky(token, repo, branch, id, fotky);
-      await gh(token, "POST", `/repos/${repo}/issues`, {
+      issue = await gh(token, "POST", `/repos/${repo}/issues`, {
         title: `Dráha na přání: ${p.track}`,
         body: telo(id, p, repo, branch, fotky.length),
-        ...(label ? { labels: [label] } : {}),
+        labels: [label, STITEK_NEZAPLACENO],
       });
     } catch (e) {
       console.error("track-request: chyba GitHubu", e instanceof GhChyba ? `${e.status} ${e.message}` : "neočekávaná chyba");
       return chyba(502, "upstream");
     }
-    return odpoved(200, { ok: true });
+    // Platba: issue už existuje jako „nezaplaceno“ (drží místo ve frontě 65 minut). Selže-li Stripe, zůstane tak.
+    const url = await zalozPlatbu(stripeKey, id, issue?.number, p);
+    if (!url) return chyba(502, "payment");
+    return odpoved(200, { ok: true, url });
   },
 };
