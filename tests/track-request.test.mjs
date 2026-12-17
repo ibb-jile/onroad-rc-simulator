@@ -43,6 +43,7 @@ beforeEach(() => {
   process.env.REQUESTS_LABEL = "stitek";
   process.env.STRIPE_SECRET_KEY = "sk_test_neni_skutecny";
   process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
+  process.env.STRIPE_PRICE_ID = "price_test45";
   stripeOdpoved = () => Response.json({ id: "cs_test_abc", url: STRIPE_URL });
   globalThis.fetch = async (url, init) => gh(url, init);
 });
@@ -360,10 +361,11 @@ test("platba: relace Stripe má pevnou cenu, měnu, návratové adresy a metadat
   assert.equal(v[0].headers["Content-Type"], "application/x-www-form-urlencoded");
   const t = new URLSearchParams(v[0].raw);
   assert.equal(t.get("mode"), "payment");
-  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "4500");
-  assert.equal(t.get("line_items[0][price_data][currency]"), "eur");
+  assert.equal(t.get("line_items[0][price]"), "price_test45");
   assert.equal(t.get("line_items[0][quantity]"), "1");
+  assert.ok(![...t.keys()].some((k) => k.includes("price_data")), "cena jen z produktu ve Stripe");
   assert.equal(t.get("customer_email"), "jan@example.com");
+  assert.equal(t.get("payment_intent_data[receipt_email]"), "jan@example.com");
   assert.equal(t.get("locale"), "en");
   assert.equal(t.get("success_url"), "https://onroadrc.cz/track-request.html?platba=ok#en");
   assert.equal(t.get("cancel_url"), "https://onroadrc.cz/track-request.html?platba=zrusena#en");
@@ -385,15 +387,15 @@ test("platba: částka, měna ani adresy z formuláře nejdou ovlivnit", async (
   const res = await handler.fetch(new Request("https://onroadrc.cz/api/track-request", { method: "POST", headers: { origin: ORIGIN, host: "evil.example", referer: "https://evil.example/x" }, body: fd }));
   assert.equal(res.status, 200);
   const t = new URLSearchParams(stripeVolani()[0].raw);
-  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "4500");
-  assert.equal(t.get("line_items[0][price_data][currency]"), "eur");
+  assert.equal(t.get("line_items[0][price]"), "price_test45");
+  assert.ok(![...t.keys()].some((k) => k.includes("price_data") || k.includes("amount") || k.includes("currency")));
   assert.ok(t.get("success_url").startsWith("https://onroadrc.cz/"));
   assert.ok(t.get("cancel_url").startsWith("https://onroadrc.cz/"));
   assert.ok(!stripeVolani()[0].raw.includes("evil"));
 });
 
 test("platba: chybějící klíč Stripe nebo podpis webhooku nic neuloží (503 config)", async () => {
-  for (const k of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "GITHUB_REQUESTS_TOKEN", "REQUESTS_REPO", "REQUESTS_BRANCH"]) {
+  for (const k of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_ID", "GITHUB_REQUESTS_TOKEN", "REQUESTS_REPO", "REQUESTS_BRANCH"]) {
     const stara = process.env[k];
     delete process.env[k];
     calls = [];

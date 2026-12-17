@@ -4,7 +4,7 @@ export const API = "https://api.github.com";
 // Štítky platby na issue: nový požadavek je „nezaplaceno“, webhook Stripe ho přepne na „zaplaceno“.
 export const STITEK_NEZAPLACENO = "nezaplaceno";
 export const STITEK_ZAPLACENO = "zaplaceno";
-// Cena je jen tady na serveru, z formuláře se nikdy nebere.
+// Cena a měna, kterou webhook ověřuje u zaplacené objednávky. Musí odpovídat ceně produktu ve Stripe (STRIPE_PRICE_ID).
 export const CENA_CENTY = 4500;
 export const MENA = "eur";
 // Nezaplacený požadavek drží místo ve frontě tak dlouho, než vyprší platební relace (60 min) a přibude rezerva.

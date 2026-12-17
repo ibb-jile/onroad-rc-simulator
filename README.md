@@ -35,7 +35,7 @@ The page shows the queue, and hides the form when it is full or paused.
 
 Payment (right when the form is sent): `POST /api/track-request` checks the configuration first (503 `config` if any variable below is missing, nothing is
 stored), then fields, then the queue limit; then it stores the photos and opens the issue with the labels `REQUESTS_LABEL` and `nezaplaceno`, and then creates a
-Stripe Checkout Session with `fetch` to `https://api.stripe.com/v1/checkout/sessions` (no library; one `price_data` item, 4500 cents EUR set as a constant on the server,
+Stripe Checkout Session with `fetch` to `https://api.stripe.com/v1/checkout/sessions` (no library; one line item with the Stripe price `STRIPE_PRICE_ID`, 45 EUR including VAT, whose product gives the name, description and picture; `payment_intent_data[receipt_email]` so that only track customers get a Stripe receipt, not Ko-fi tippers;
 `client_reference_id` and metadata `request_id` and `issue`, expiry 60 minutes, `Idempotency-Key` from the request id, fixed return addresses
 `https://onroadrc.cz/track-request.html?platba=ok#cs|en` and `?platba=zrusena`). The answer is `{ok: true, url}`, and the page redirects only to `https://checkout.stripe.com/`.
 If Stripe fails after the issue was opened, the answer is 502 `payment` and the issue stays `nezaplaceno`.
@@ -47,7 +47,7 @@ and removes `nezaplaceno`. A repeated event is harmless, a half-done one is fini
 In the queue an unpaid request younger than 65 minutes holds a place (counts in `open`, is not in `items`); an older unpaid one counts nowhere.
 Older requests without a payment label are free and count normally. Refunds are done by hand in the Stripe dashboard.
 
-Setup (values are not in this repository): Vercel variables `STRIPE_SECRET_KEY` (a restricted key that can only write Checkout Sessions) and `STRIPE_WEBHOOK_SECRET`
+Setup (values are not in this repository): Vercel variables `STRIPE_SECRET_KEY` (a restricted key that can only write Checkout Sessions), `STRIPE_PRICE_ID` (test and live mode have different prices; the webhook checks 4500 cents EUR, `CENA_CENTY` in `api/_github.js`, so keep them equal) and `STRIPE_WEBHOOK_SECRET`
 (the signing secret of the webhook endpoint), besides `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO`, `REQUESTS_BRANCH` and `REQUESTS_LABEL` (now required). Stripe webhook endpoint
 `https://onroadrc.cz/api/stripe-webhook` with the two events above. Labels in the requests repository: `nezaplaceno`, `zaplaceno`, `fronta: čeká`, `fronta: podklady`, `fronta: staví se`.
 Tests: `node --test tests/*.test.mjs` (fake GitHub and Stripe, no real calls).

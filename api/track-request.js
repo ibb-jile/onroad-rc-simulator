@@ -1,7 +1,7 @@
 // Příjem požadavku na dráhu z formuláře na webu: uloží ho jako issue do soukromého repozitáře
 // (fotky do zvláštní větve) a založí platbu přes Stripe Checkout. Bez závislostí, jen Node 22+ (fetch, FormData, Response).
 // Zaplacení potvrzuje jen webhook (api/stripe-webhook.js), návrat na stránku nic nedokazuje.
-import { gh, GhChyba, jmenaStitku, stavPlatby, mladeNezaplacene, STITEK_NEZAPLACENO, CENA_CENTY, MENA } from "./_github.js";
+import { gh, GhChyba, jmenaStitku, stavPlatby, mladeNezaplacene, STITEK_NEZAPLACENO } from "./_github.js";
 
 const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
@@ -127,18 +127,19 @@ async function fronta() {
   );
 }
 
-// Stripe Checkout Session (bez knihovny). Vrací adresu platební stránky, nebo null. Cena, měna a návratové adresy jsou pevné.
-async function zalozPlatbu(klic, id, cisloIssue, p) {
+// Stripe Checkout Session (bez knihovny). Vrací adresu platební stránky, nebo null. Cena je produkt ve Stripe (STRIPE_PRICE_ID,
+// 45 € včetně DPH; název, popis a obrázek bere Stripe z produktu), návratové adresy jsou pevné. Nic z toho nejde z formuláře.
+// Potvrzení o platbě dostane jen zákazník trati (receipt_email), ne lidé, kteří posílají tip přes Ko-fi.
+async function zalozPlatbu(klic, cena, id, cisloIssue, p) {
   const en = p.lang === "en";
   const nav = (stav) => `https://onroadrc.cz/track-request.html?platba=${stav}#${en ? "en" : "cs"}`;
   const t = new URLSearchParams({
     mode: "payment",
     "payment_method_types[0]": "card",
     "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": MENA,
-    "line_items[0][price_data][unit_amount]": String(CENA_CENTY),
-    "line_items[0][price_data][product_data][name]": en ? "Track on request – Onroad RC Simulator" : "Trať na přání – Onroad RC Simulator",
+    "line_items[0][price]": cena,
     customer_email: p.email,
+    "payment_intent_data[receipt_email]": p.email,
     locale: en ? "en" : "cs",
     client_reference_id: id,
     "metadata[request_id]": id,
@@ -208,7 +209,8 @@ export default {
     const branch = process.env.REQUESTS_BRANCH;
     const label = process.env.REQUESTS_LABEL;
     const stripeKey = process.env.STRIPE_SECRET_KEY;
-    if (!token || !repo || !branch || !label || !stripeKey || !process.env.STRIPE_WEBHOOK_SECRET) return chyba(503, "config");
+    const stripeCena = process.env.STRIPE_PRICE_ID;
+    if (!token || !repo || !branch || !label || !stripeKey || !process.env.STRIPE_WEBHOOK_SECRET || !/^price_[A-Za-z0-9]+$/.test(stripeCena || "")) return chyba(503, "config");
 
     let form;
     try {
@@ -284,7 +286,7 @@ export default {
       return chyba(502, "upstream");
     }
     // Platba: issue už existuje jako „nezaplaceno“ (drží místo ve frontě 65 minut). Selže-li Stripe, zůstane tak.
-    const url = await zalozPlatbu(stripeKey, id, issue?.number, p);
+    const url = await zalozPlatbu(stripeKey, stripeCena, id, issue?.number, p);
     if (!url) return chyba(502, "payment");
     return odpoved(200, { ok: true, url });
   },
