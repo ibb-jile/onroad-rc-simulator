@@ -144,6 +144,7 @@ async function zalozPlatbu(klic, cena, id, cisloIssue, p) {
     client_reference_id: id,
     "metadata[request_id]": id,
     "metadata[issue]": String(cisloIssue),
+    "metadata[lang]": en ? "en" : "cs", // jazyk potvrzovacího e-mailu po zaplacení
     expires_at: String(Math.floor(Date.now() / 1000) + 3600),
     success_url: nav("ok"),
     cancel_url: nav("zrusena"),

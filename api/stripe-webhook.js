@@ -2,13 +2,20 @@
 // návrat zákazníka na stránku nic nedokazuje. Bez závislostí, Node 22+.
 // Zpracuje jen checkout.session.completed a checkout.session.async_payment_succeeded s paid, 4500 eur a platnými metadaty.
 // Cizí události a platby (stejný účet Stripe používá i Ko-fi) potvrdí 200 a nic neudělá. Do logu nepatří e-mail, jméno ani tělo události.
+// Po zaplacení pošle zákazníkovi potvrzení smlouvy s obchodními podmínkami (api/_potvrzeni.js) a přidá štítek „potvrzeno“; bez něj
+// se e-mail pošle znovu při dalším pokusu Stripe, se štítkem už ne. Resend dostane Idempotency-Key z ID požadavku.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { gh, GhChyba, jmenaStitku, STITEK_NEZAPLACENO, STITEK_ZAPLACENO, CENA_CENTY, MENA } from "./_github.js";
+import { gh, GhChyba, jmenaStitku, STITEK_NEZAPLACENO, STITEK_ZAPLACENO, STITEK_POTVRZENO, CENA_CENTY, MENA } from "./_github.js";
+import { poslatResend } from "./_resend.js";
+import { sestavitPotvrzeni, PRIJEMCE_ODPOVEDI } from "./_potvrzeni.js";
 
 const MAX_BODY = 512 * 1024;
 const TOLERANCE_S = 300;
 const UDALOSTI = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
 const ID_TVAR = /^\d{8}-\d{6}-[0-9a-f]{6}$/;
+const EMAIL_TVAR = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const logMail = (druh) => console.error(`stripe-webhook: e-mail, ${druh}`);
 
 const odpoved = (status, data) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 
@@ -45,7 +52,7 @@ export default {
     const repo = process.env.REQUESTS_REPO;
     const label = process.env.REQUESTS_LABEL;
     // Chybějící konfigurace je naše chyba: 5xx, ať Stripe pokus zopakuje.
-    if (!secret || !token || !repo || !label) return odpoved(503, { ok: false, error: "config" });
+    if (!secret || !token || !repo || !label || !process.env.RESEND_API_KEY) return odpoved(503, { ok: false, error: "config" });
 
     const delka = Number(request.headers.get("content-length"));
     if (Number.isFinite(delka) && delka > MAX_BODY) return odpoved(413, { ok: false, error: "size" });
@@ -102,6 +109,24 @@ export default {
           if (!(e instanceof GhChyba && e.status === 404)) throw e; // štítek už tam není
         }
       }
+      if (jmena.includes(STITEK_POTVRZENO)) return odpoved(200, { ok: true }); // potvrzení už odešlo
+      // Potvrzení smlouvy zákazníkovi. Adresa z platební relace, ne z formuláře.
+      const adresa = [s.customer_details?.email, s.customer_email].find((x) => typeof x === "string" && x.length <= 200 && EMAIL_TVAR.test(x.trim()));
+      if (!adresa) {
+        logMail("chybí platná adresa zákazníka"); // opakování nepomůže, štítek „potvrzeno“ zůstane chybět
+        return odpoved(200, { ok: true, mail: "skipped" });
+      }
+      const mail = sestavitPotvrzeni({ lang: meta.lang, id, title: issue.title, created: Number(s.created) || Number(udalost.created) });
+      const r = await poslatResend({
+        idempotencyKey: `track-confirm-${id}`,
+        to: adresa.trim(),
+        mail,
+        replyTo: PRIJEMCE_ODPOVEDI,
+        attachments: mail.attachments,
+        log: logMail,
+      });
+      if (!r.ok) return odpoved(502, { ok: false, error: "mail" }); // Stripe pokus zopakuje, „zaplaceno“ zůstává
+      await gh(token, "POST", `/repos/${repo}/issues/${cislo}/labels`, { labels: [STITEK_POTVRZENO] });
     } catch (e) {
       console.error("stripe-webhook: chyba GitHubu", e instanceof GhChyba ? `${e.status} ${e.message}` : "neočekávaná chyba");
       return odpoved(502, { ok: false, error: "upstream" });

@@ -373,6 +373,7 @@ test("platba: relace Stripe má pevnou cenu, měnu, návratové adresy a metadat
   assert.match(id, /^\d{8}-\d{6}-[0-9a-f]{6}$/);
   assert.equal(t.get("metadata[request_id]"), id);
   assert.equal(t.get("metadata[issue]"), "77");
+  assert.equal(t.get("metadata[lang]"), "en");
   assert.equal(v[0].headers["Idempotency-Key"], `track-request-${id}`);
   const za = Number(t.get("expires_at")) - Date.now() / 1000;
   assert.ok(za > 3500 && za < 3700, "platnost 60 minut");
@@ -388,6 +389,7 @@ test("platba: částka, měna ani adresy z formuláře nejdou ovlivnit", async (
   assert.equal(res.status, 200);
   const t = new URLSearchParams(stripeVolani()[0].raw);
   assert.equal(t.get("line_items[0][price]"), "price_test45");
+  assert.equal(t.get("metadata[lang]"), "cs");
   assert.ok(![...t.keys()].some((k) => k.includes("price_data") || k.includes("amount") || k.includes("currency")));
   assert.ok(t.get("success_url").startsWith("https://onroadrc.cz/"));
   assert.ok(t.get("cancel_url").startsWith("https://onroadrc.cz/"));
