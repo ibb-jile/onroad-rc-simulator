@@ -112,6 +112,14 @@ main, footer { overflow-wrap: anywhere; }
 .lead { margin-top: 22px; max-width: 40rem; color: var(--ink); font-size: 1.2rem; }
 .hero .more { margin-top: 14px; max-width: 40rem; color: var(--muted); }
 .price { color: var(--gold); white-space: nowrap; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.hero-queue { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 20px 22px 18px; }
+.hero-queue .q-title { font-size: 1.35rem; line-height: 1.75rem; }
+.hero-queue .q-sum { margin-top: 6px; font-size: .9375rem; line-height: 1.4rem; }
+.hero-queue .q-list { margin-top: 14px; max-width: none; }
+.hero-queue .q-list li { background: var(--bg); padding: 8px 14px; }
+.hero-queue .q-note { margin-top: 12px; }
+@media (max-width: 860px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 
 /* text sekcí */
 .col { max-width: 46rem; }
@@ -232,12 +240,21 @@ footer .logo-sm { flex-basis: 100%; }
 <main>
   <div class="hero band">
     <div class="hero-ribbon" aria-hidden="true"></div>
-    <div class="wrap">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
       <p class="eyebrow"><span lang="cs">Onroad RC Simulator · tratě</span><span lang="en">Onroad RC Simulator · tracks</span></p>
       <h1><span lang="cs">Trať na přání</span><span lang="en">Track on request</span></h1>
       <p class="lead"><span lang="cs">Chceš si ve hře zajezdit na své domácí trati? Pošli mi podklady a já ji do hry postavím. Jedna trať stojí <span class="price">45 €</span>.</span><span lang="en">Want to drive your home track in the game? Send me the materials and I will build it into the game. One track costs <span class="price">€45</span>.</span></p>
       <p class="more"><span lang="cs">Hra je zdarma ke stažení. Stavba jedné trati ale zabere spoustu času, a proto jsem se rozhodl tuhle službu zpoplatnit. Peníze jdou na můj volný čas, který tím strávím, a na AI tokeny, které při stavbě spotřebuju.</span><span lang="en">The game is free to download. Building one track takes a lot of time, though, so I decided to charge for this service. The money goes towards my free time that I spend on it and the AI tokens I use up while building.</span></p>
       <p class="more"><span lang="cs">Požadavky, které přišly před zveřejněním této stránky, udělám zdarma, jak platilo při jejich odeslání. Placené jsou jen nové.</span><span lang="en">Tracks requested before this page was published will still be free, as they were when the requests were sent. Only new requests are paid.</span></p>
+      </div>
+      <aside class="hero-queue" id="fronta" aria-labelledby="q-h">
+        <h2 class="q-title" id="q-h"><span lang="cs">Fronta</span><span lang="en">Queue</span></h2>
+      <p class="q-sum" id="q-sum" hidden><span lang="cs">Ve frontě je vždy nejvýš 6 požadavků. Když je plná, další objednat nejde, dokud se neuvolní místo. Teď jich je <span class="q-open"></span> z 6.</span><span lang="en">The queue holds at most 6 requests. When it is full, no new order can be placed until a place frees up. There are now <span class="q-open"></span> of 6.</span></p>
+      <ul class="q-list" id="q-list" hidden></ul>
+      <p class="facts q-note" id="q-note" hidden><span lang="cs">Název trati se ve frontě objeví, až požadavek zkontroluju.</span><span lang="en">The name of a track appears in the queue once I have reviewed the request.</span></p>
+      <p class="q-fail" id="q-fail" hidden><span lang="cs">Frontu se teď nepodařilo načíst.</span><span lang="en">The queue could not be loaded right now.</span></p>
+      </aside>
     </div>
   </div>
 
@@ -295,16 +312,6 @@ footer .logo-sm { flex-basis: 100%; }
     </div>
   </section>
 
-  <section id="fronta">
-    <div class="wrap">
-      <span class="strip strip-sm" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h2><span lang="cs">Fronta</span><span lang="en">Queue</span></h2>
-      <p class="q-sum" id="q-sum" hidden><span lang="cs">Ve frontě je vždy nejvýš 6 požadavků. Když je plná, další objednat nejde, dokud se neuvolní místo. Teď jich je <span class="q-open"></span> z 6.</span><span lang="en">The queue holds at most 6 requests. When it is full, no new order can be placed until a place frees up. There are now <span class="q-open"></span> of 6.</span></p>
-      <ul class="q-list" id="q-list" hidden></ul>
-      <p class="facts q-note" id="q-note" hidden><span lang="cs">Název trati se ve frontě objeví, až požadavek zkontroluju.</span><span lang="en">The name of a track appears in the queue once I have reviewed the request.</span></p>
-      <p class="q-fail" id="q-fail" hidden><span lang="cs">Frontu se teď nepodařilo načíst.</span><span lang="en">The queue could not be loaded right now.</span></p>
-    </div>
-  </section>
 
   <section id="formular">
     <div class="wrap">
