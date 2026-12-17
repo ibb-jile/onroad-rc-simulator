@@ -24,12 +24,12 @@ which must be `1` (the sender agrees to the price), otherwise the function answe
 name in `field`. The issue body keeps the older lines (`Dráha:`, `Místo:`, `Typ:`, `Jméno:`, `E-mail:`, `Jazyk:`, `Poznámka:`, read by another script)
 and adds `Cena:`, `Rozměry:`, `Směr a cíl:` and `Odkazy:`; all sender text stays inside the fenced block.
 
-Public queue: `GET /api/track-request` (same function) returns `{ok, open, max: 10, full, paused, items: [{track, state}]}` and nothing else
+Public queue: `GET /api/track-request` (same function) returns `{ok, open, max: 6, full, paused, items: [{track, state}]}` and nothing else
 (no body, number, link, author or date; the repository is private and holds names and e-mails). It lists the open issues with `REQUESTS_LABEL` (pull
 requests excluded), `public, s-maxage=60, max-age=30` on success, `no-store` on errors (503 `config`, 502 `upstream`). The owner controls what is public with
 labels on the issue: `fronta: čeká` (`waiting`), `fronta: podklady` (`materials`), `fronta: staví se` (`building`). Only an issue with one of these labels
 shows its title (without the prefix "Dráha na přání: "), because titles are typed by strangers; an issue without a label is `new` with `track: null`.
-Order: building, waiting, materials, new, oldest first. At most 10 open requests are taken (`MAX_OPEN`): `full` is `open >= 10`, and POST answers
+Order: building, waiting, materials, new, oldest first. At most 6 open requests are taken (`MAX_OPEN`): `full` is `open >= 6`, and POST answers
 409 `full` before storing any photo (the count is read fresh from GitHub; without `REQUESTS_LABEL` POST answers 503 `config`, because the limit could not be kept).
 The page shows the queue, and hides the form when it is full or paused.
 

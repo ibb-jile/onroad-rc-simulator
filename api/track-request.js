@@ -7,7 +7,7 @@ const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
 const MAX_SUM = 4000000;
 // Veřejná fronta: najednou se bere nejvýš tolik otevřených požadavků.
-const MAX_OPEN = 10;
+const MAX_OPEN = 6;
 // Štítky, kterými majitel schválí zveřejnění názvu a nastaví stav. Issue bez nich je „new“ a název se nezveřejní.
 const STAVY = { "fronta: čeká": "waiting", "fronta: podklady": "materials", "fronta: staví se": "building" };
 const PORADI = { building: 0, waiting: 1, materials: 2, new: 3 };

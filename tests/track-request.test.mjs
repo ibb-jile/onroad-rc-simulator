@@ -252,7 +252,7 @@ test("GET fronty: schválený název a stavy, neschválený je bez názvu", asyn
   ];
   const j = await (await dotaz()).json();
   assert.equal(j.open, 4);
-  assert.equal(j.max, 10);
+  assert.equal(j.max, 6);
   assert.equal(j.full, false);
   assert.equal(j.paused, false);
   assert.deepEqual(j.items, [
@@ -284,12 +284,12 @@ test("GET fronty: pull request se nepočítá a parametry dotaz neovlivní", asy
   assert.equal(c.search, "?state=open&labels=stitek&per_page=100");
 });
 
-test("GET fronty: 9 otevřených není plno, 10 je plno", async () => {
-  otevrena = Array.from({ length: 9 }, (_, i) => zadost("n" + i, [], "2026-12-01T10:00:00Z"));
+test("GET fronty: 5 otevřených není plno, 6 je plno", async () => {
+  otevrena = Array.from({ length: 5 }, (_, i) => zadost("n" + i, [], "2026-12-01T10:00:00Z"));
   assert.equal((await (await dotaz()).json()).full, false);
-  otevrena.push(zadost("n9", [], "2026-12-01T10:00:00Z"));
+  otevrena.push(zadost("n5", [], "2026-12-01T10:00:00Z"));
   const j = await (await dotaz()).json();
-  assert.equal(j.open, 10);
+  assert.equal(j.open, 6);
   assert.equal(j.full, true);
 });
 
@@ -317,8 +317,8 @@ test("jiné metody: 405", async () => {
   }
 });
 
-test("POST při 9 otevřených projde, při 10 skončí 409 a žádná fotka se neuloží", async () => {
-  otevrena = Array.from({ length: 9 }, () => zadost("n", [], "2026-12-01T10:00:00Z"));
+test("POST při 5 otevřených projde, při 6 skončí 409 a žádná fotka se neuloží", async () => {
+  otevrena = Array.from({ length: 5 }, () => zadost("n", [], "2026-12-01T10:00:00Z"));
   assert.equal((await posli(formular())).status, 200);
   calls = [];
   otevrena.push(zadost("n", [], "2026-12-01T10:00:00Z"));
@@ -449,12 +449,12 @@ test("fronta: hranice 65 minut (64 drží, 66 ne)", async () => {
   assert.equal((await (await dotaz()).json()).open, 1);
 });
 
-test("POST: deset mladých nezaplacených požadavků plní frontu, staré ne", async () => {
-  otevrena = Array.from({ length: 10 }, () => zadost("n", ["nezaplaceno"], pred(30)));
+test("POST: šest mladých nezaplacených požadavků plní frontu, staré ne", async () => {
+  otevrena = Array.from({ length: 6 }, () => zadost("n", ["nezaplaceno"], pred(30)));
   let res = await posli(formular());
   assert.equal(res.status, 409);
   assert.equal(stripeVolani().length, 0);
-  otevrena = Array.from({ length: 10 }, () => zadost("n", ["nezaplaceno"], pred(120)));
+  otevrena = Array.from({ length: 6 }, () => zadost("n", ["nezaplaceno"], pred(120)));
   res = await posli(formular());
   assert.equal(res.status, 200);
 });
