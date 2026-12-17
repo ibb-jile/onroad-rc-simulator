@@ -8,6 +8,12 @@ export const STITEK_ZAPLACENO = "zaplaceno";
 export const STITEK_POTVRZENO = "potvrzeno";
 // Cena a měna, kterou webhook ověřuje u zaplacené objednávky. Musí odpovídat ceně produktu ve Stripe (STRIPE_PRICE_ID).
 export const CENA_CENTY = 4500;
+// Částka, kterou webhook očekává. STRIPE_PRICE_CENTS ji jen dočasně přepíše pro zkušební platbu s levnější cenou
+// (STRIPE_PRICE_ID na cenu se stejnou částkou); bez proměnné platí CENA_CENTY.
+export function cenaCenty() {
+  const v = process.env.STRIPE_PRICE_CENTS;
+  return v && /^[1-9]\d{1,6}$/.test(v) ? Number(v) : CENA_CENTY;
+}
 export const MENA = "eur";
 // Nezaplacený požadavek drží místo ve frontě tak dlouho, než vyprší platební relace (60 min) a přibude rezerva.
 export const DRZENI_MS = 65 * 60 * 1000;

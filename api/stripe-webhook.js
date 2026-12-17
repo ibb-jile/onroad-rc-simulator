@@ -5,7 +5,7 @@
 // Po zaplacení pošle zákazníkovi potvrzení smlouvy s obchodními podmínkami (api/_potvrzeni.js) a přidá štítek „potvrzeno“; bez něj
 // se e-mail pošle znovu při dalším pokusu Stripe, se štítkem už ne. Resend dostane Idempotency-Key z ID požadavku.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { gh, GhChyba, jmenaStitku, STITEK_NEZAPLACENO, STITEK_ZAPLACENO, STITEK_POTVRZENO, CENA_CENTY, MENA } from "./_github.js";
+import { gh, GhChyba, jmenaStitku, STITEK_NEZAPLACENO, STITEK_ZAPLACENO, STITEK_POTVRZENO, cenaCenty, MENA } from "./_github.js";
 import { poslatResend } from "./_resend.js";
 import { sestavitPotvrzeni, PRIJEMCE_ODPOVEDI } from "./_potvrzeni.js";
 
@@ -77,7 +77,7 @@ export default {
       s.object === "checkout.session" &&
       s.mode === "payment" &&
       s.payment_status === "paid" &&
-      s.amount_total === CENA_CENTY &&
+      s.amount_total === cenaCenty() &&
       typeof s.currency === "string" &&
       s.currency.toLowerCase() === MENA &&
       typeof id === "string" &&

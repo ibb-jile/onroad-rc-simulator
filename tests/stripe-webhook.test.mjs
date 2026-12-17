@@ -161,6 +161,24 @@ test("cizí platba (Ko-fi, jiná částka, měna, nezaplaceno, bez metadat): 200
   assert.equal(calls.length, 0);
 });
 
+test("STRIPE_PRICE_CENTS: zkušební levnější cena se přijme, 4500 pak ne; neplatná hodnota se ignoruje", async () => {
+  process.env.STRIPE_PRICE_CENTS = "100";
+  try {
+    assert.equal((await posli(sessions({ amount_total: 4500 }))).status, 200);
+    assert.ok(!issue.labels.some((l) => l.name === "zaplaceno"));
+    await posli(sessions({ amount_total: 100 }));
+    assert.ok(issue.labels.some((l) => l.name === "zaplaceno"));
+  } finally {
+    delete process.env.STRIPE_PRICE_CENTS;
+  }
+  process.env.STRIPE_PRICE_CENTS = "0";
+  try {
+    assert.equal((await posli(sessions({ amount_total: 0 }))).status, 200);
+  } finally {
+    delete process.env.STRIPE_PRICE_CENTS;
+  }
+});
+
 test("nesouhlasící ID: issue patří jinému požadavku, nic se nezmění", async () => {
   issue.body = "Požadavek, ID `20261216-000000-000000`.";
   assert.equal((await posli(sessions())).status, 200);
