@@ -5,14 +5,15 @@
 import { createPublicKey, verify } from "node:crypto";
 import { callJson, chyba, dbOdpoved, odpoved, readBody, sha256hex } from "../stats/_lib.js";
 import { isObj, neonConfigured, normalizeEmail } from "./_lib.js";
+import { poslatResend, RESEND_TIMEOUT_MS } from "../_resend.js";
+
+export { RESEND_TIMEOUT_MS };
 
 export const MAX_HOOK_BODY = 16 * 1024;
 export const MAX_SKEW_PAST_MS = 5 * 60 * 1000; // starší razítko se odmítne
 export const MAX_SKEW_FUTURE_MS = 60 * 1000; // razítko z budoucnosti víc než o minutu se odmítne
 export const JWKS_REFRESH_MS = 60 * 1000; // neznámý kid obnoví JWKS nejvýš jednou za minutu
-export const RESEND_TIMEOUT_MS = 5000;
 const JWKS_TIMEOUT_MS = 5000;
-const DEFAULT_FROM = "Onroad RC Simulator <noreply@onroadrc.cz>";
 
 const logErr = (druh) => console.error(`account: otp-hook, ${druh}`);
 
@@ -125,38 +126,6 @@ export function sestavitEmail(lang, code, minut) {
   return { subject, text, html };
 }
 
-// ---------- Resend ----------
-// { ok: true } | { retry: true } (5xx, 429, 408, síť: zkusit znovu) | { drop: true } (jiné 4xx: opakování nepomůže)
-async function poslatResend(eventId, to, mail) {
-  const base = String(process.env.RESEND_API_URL || "https://api.resend.com").replace(/\/+$/, "");
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), RESEND_TIMEOUT_MS);
-  let res;
-  try {
-    res = await fetch(`${base}/emails`, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "content-type": "application/json",
-        "idempotency-key": eventId,
-      },
-      body: JSON.stringify({ from: process.env.MAIL_FROM || DEFAULT_FROM, to: [to], subject: mail.subject, text: mail.text, html: mail.html }),
-      signal: ctl.signal,
-    });
-  } catch (e) {
-    logErr(e && e.name === "AbortError" ? "Resend, časový limit" : "Resend, chyba sítě");
-    return { retry: true };
-  } finally {
-    clearTimeout(timer);
-  }
-  try {
-    await res.arrayBuffer();
-  } catch {}
-  if (res.ok) return { ok: true };
-  logErr(`Resend, stav ${res.status}`);
-  return res.status >= 500 || res.status === 429 || res.status === 408 ? { retry: true } : { drop: true };
-}
-
 export default {
   async fetch(request) {
     if (request.method !== "POST") return chyba(405, "method");
@@ -207,7 +176,7 @@ export default {
     if (claim.dup) return odpoved(200, { ok: true, duplicate: true });
 
     const mail = sestavitEmail(claim.lang === "cs" ? "cs" : "en", data.otp_code, platnostMinut(data.expires_at));
-    const r = await poslatResend(eventId, to, mail);
+    const r = await poslatResend({ idempotencyKey: eventId, to, mail, log: logErr });
     if (r.retry) {
       // další pokus Neon Auth smí e-mail poslat znovu
       try {
