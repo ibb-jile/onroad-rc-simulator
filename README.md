@@ -44,12 +44,24 @@ It verifies `Stripe-Signature` (HMAC-SHA256 over the raw body bytes, constant-ti
 `checkout.session.completed` and `checkout.session.async_payment_succeeded` with `payment_status` paid, 4500 and `eur` and valid metadata (other events and payments
 on the same Stripe account, such as Ko-fi, get 200 and nothing happens), checks that the issue has `REQUESTS_LABEL` and the same request id in its body, adds `zaplaceno`
 and removes `nezaplaceno`. A repeated event is harmless, a half-done one is finished, a GitHub error answers 5xx so that Stripe retries.
+
+Confirmation email (webhook, after `zaplaceno` was added): the customer gets a confirmation of the contract with the terms of sale as an attachment (§ 1824 of the Czech
+Civil Code), sent through Resend (`api/_resend.js`, shared with the sign-in codes; text and HTML built by `api/_potvrzeni.js`). Recipient: `customer_details.email`, else
+`customer_email` of the Checkout Session (shape checked; without a valid address nothing is sent and the webhook answers 200). Language: metadata `lang` (`cs` or `en`, set by
+`track-request`; anything else means `cs`). The track name is the issue title without the prefix `Dráha na přání: `, cut to 120 characters and escaped in the HTML part. Reply-To is
+`info@onroadrc.cz`. Exactly once: after a successful send the webhook adds the label `potvrzeno`; an event whose issue already has it sends nothing, one with `zaplaceno` but no
+`potvrzeno` (the last send failed) sends the email. If Resend fails the webhook answers 502 `mail` (Stripe retries, `zaplaceno` stays, `potvrzeno` is not added); Resend gets
+`Idempotency-Key: track-confirm-<request id>`, so a retry after a failed label write does not send a second email. The log never contains the address or the name.
+The attachment (`obchodni-podminky.html` / `terms-of-sale.html`) is the whole `terms.html`, packed in `api/_terms.js` because Vercel does not guarantee static files to
+functions. After every change of `terms.html` run `node tools/generuj-terms.mjs`; a test fails when the module is out of date.
+Variables: `RESEND_API_KEY` is now required also here (missing: 503 `config` before any label is changed), `MAIL_FROM` and `RESEND_API_URL` as for the sign-in emails.
+Create the label `potvrzeno` in the requests repository before going live.
 In the queue an unpaid request younger than 65 minutes holds a place (counts in `open`, is not in `items`); an older unpaid one counts nowhere.
 Older requests without a payment label are free and count normally. Refunds are done by hand in the Stripe dashboard.
 
 Setup (values are not in this repository): Vercel variables `STRIPE_SECRET_KEY` (a restricted key that can only write Checkout Sessions), `STRIPE_PRICE_ID` (test and live mode have different prices; the webhook checks 4500 cents EUR, `CENA_CENTY` in `api/_github.js`, so keep them equal) and `STRIPE_WEBHOOK_SECRET`
 (the signing secret of the webhook endpoint), besides `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO`, `REQUESTS_BRANCH` and `REQUESTS_LABEL` (now required). Stripe webhook endpoint
-`https://onroadrc.cz/api/stripe-webhook` with the two events above. Labels in the requests repository: `nezaplaceno`, `zaplaceno`, `fronta: čeká`, `fronta: podklady`, `fronta: staví se`.
+`https://onroadrc.cz/api/stripe-webhook` with the two events above. Labels in the requests repository: `nezaplaceno`, `zaplaceno`, `potvrzeno`, `fronta: čeká`, `fronta: podklady`, `fronta: staví se`.
 Tests: `node --test tests/*.test.mjs` (fake GitHub and Stripe, no real calls).
 
 Flood limit: when `REQUESTS_LABEL` is set, the function refuses a request (HTTP 429, `busy`) if 10 or more issues
@@ -166,7 +178,7 @@ timeout). Extra environment variables on Vercel:
 - `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO` (the same as for track requests) for the nickname report issue (label
   `nahlášená přezdívka`), and `STATS_ADMIN_TOKEN` for the two admin routes.
 
-- `RESEND_API_KEY`: Resend API key for the sign-in emails (missing: `otp-hook` answers 503 and logs `config`).
+- `RESEND_API_KEY`: Resend API key for the sign-in emails and the track order confirmation (missing: `otp-hook` and `stripe-webhook` answer 503 `config`).
 - `MAIL_FROM`: sender of the emails, default `Onroad RC Simulator <noreply@onroadrc.cz>` (the domain must be verified in Resend).
 - `RESEND_API_URL`: base URL of the Resend API, default `https://api.resend.com` (only changed in tests).
 
