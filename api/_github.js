@@ -5,7 +5,7 @@ export const API = "https://api.github.com";
 export const STITEK_NEZAPLACENO = "nezaplaceno";
 export const STITEK_ZAPLACENO = "zaplaceno";
 // Cena je jen tady na serveru, z formuláře se nikdy nebere.
-export const CENA_CENTY = 2000;
+export const CENA_CENTY = 4500;
 export const MENA = "eur";
 // Nezaplacený požadavek drží místo ve frontě tak dlouho, než vyprší platební relace (60 min) a přibude rezerva.
 export const DRZENI_MS = 65 * 60 * 1000;

@@ -1,6 +1,6 @@
 // Webhook Stripe: potvrzuje zaplacení trati. Jediné místo, které přepne požadavek z „nezaplaceno“ na „zaplaceno“;
 // návrat zákazníka na stránku nic nedokazuje. Bez závislostí, Node 22+.
-// Zpracuje jen checkout.session.completed a checkout.session.async_payment_succeeded s paid, 2000 eur a platnými metadaty.
+// Zpracuje jen checkout.session.completed a checkout.session.async_payment_succeeded s paid, 4500 eur a platnými metadaty.
 // Cizí události a platby (stejný účet Stripe používá i Ko-fi) potvrdí 200 a nic neudělá. Do logu nepatří e-mail, jméno ani tělo události.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { gh, GhChyba, jmenaStitku, STITEK_NEZAPLACENO, STITEK_ZAPLACENO, CENA_CENTY, MENA } from "./_github.js";

@@ -177,7 +177,7 @@ function telo(id, p, repo, branch, pocet) {
     `Jméno: ${p.name}`,
     `E-mail: ${p.email}`,
     `Jazyk: ${p.lang}`,
-    "Cena: 20 € (odesílatel souhlasil)",
+    "Cena: 45 € (odesílatel souhlasil)",
     `Rozměry: ${p.size}`,
     `Směr a cíl: ${p.direction}`,
     `Odkazy:${p.links ? "\n" + p.links.replace(/^/gm, "  ") : " neuvedeno"}`,

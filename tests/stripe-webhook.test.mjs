@@ -44,7 +44,7 @@ afterEach(() => {
 
 const sessions = (o = {}) => ({
   type: "checkout.session.completed",
-  data: { object: { object: "checkout.session", mode: "payment", payment_status: "paid", amount_total: 2000, currency: "eur", client_reference_id: ID, metadata: { request_id: ID, issue: "77" }, customer_details: { email: "tajny@example.com", name: "Tajný Jan" }, ...o } },
+  data: { object: { object: "checkout.session", mode: "payment", payment_status: "paid", amount_total: 4500, currency: "eur", client_reference_id: ID, metadata: { request_id: ID, issue: "77" }, customer_details: { email: "tajny@example.com", name: "Tajný Jan" }, ...o } },
 });
 function podpis(telo, { t = Math.floor(Date.now() / 1000), secret = SECRET, navic = [] } = {}) {
   const v1 = createHmac("sha256", secret).update(`${t}.${telo}`).digest("hex");
@@ -100,7 +100,7 @@ test("chybný, chybějící, starý a budoucí podpis: 400 a nic se nevolá", as
 test("změněné tělo: 400", async () => {
   const telo = JSON.stringify(sessions());
   const hlavicka = podpis(telo);
-  const zmeneno = telo.replace('"amount_total":2000', '"amount_total":1');
+  const zmeneno = telo.replace('"amount_total":4500', '"amount_total":1');
   const res = await handler.fetch(new Request("https://x/", { method: "POST", headers: { "stripe-signature": hlavicka }, body: zmeneno }));
   assert.equal(res.status, 400);
   assert.equal(calls.length, 0);

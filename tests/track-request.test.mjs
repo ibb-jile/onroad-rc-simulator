@@ -94,7 +94,7 @@ test("úspěch: vznikne issue s novými i stávajícími řádky", async () => {
     "Jméno: Jan Test",
     "E-mail: jan@example.com",
     "Jazyk: cs",
-    "Cena: 20 € (odesílatel souhlasil)",
+    "Cena: 45 € (odesílatel souhlasil)",
     "Rozměry: plocha 50 × 22 m, pruh 3 m",
     "Směr a cíl: po směru hodin, cíl uprostřed rovinky",
     "Odkazy:\n  https://example.com/a\n  https://example.com/b",
@@ -360,7 +360,7 @@ test("platba: relace Stripe má pevnou cenu, měnu, návratové adresy a metadat
   assert.equal(v[0].headers["Content-Type"], "application/x-www-form-urlencoded");
   const t = new URLSearchParams(v[0].raw);
   assert.equal(t.get("mode"), "payment");
-  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "2000");
+  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "4500");
   assert.equal(t.get("line_items[0][price_data][currency]"), "eur");
   assert.equal(t.get("line_items[0][quantity]"), "1");
   assert.equal(t.get("customer_email"), "jan@example.com");
@@ -385,7 +385,7 @@ test("platba: částka, měna ani adresy z formuláře nejdou ovlivnit", async (
   const res = await handler.fetch(new Request("https://onroadrc.cz/api/track-request", { method: "POST", headers: { origin: ORIGIN, host: "evil.example", referer: "https://evil.example/x" }, body: fd }));
   assert.equal(res.status, 200);
   const t = new URLSearchParams(stripeVolani()[0].raw);
-  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "2000");
+  assert.equal(t.get("line_items[0][price_data][unit_amount]"), "4500");
   assert.equal(t.get("line_items[0][price_data][currency]"), "eur");
   assert.ok(t.get("success_url").startsWith("https://onroadrc.cz/"));
   assert.ok(t.get("cancel_url").startsWith("https://onroadrc.cz/"));
