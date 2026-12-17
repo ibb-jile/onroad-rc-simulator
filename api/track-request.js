@@ -127,6 +127,8 @@ async function fronta() {
   );
 }
 
+const STRIPE_VERZE = "2026-09-30.endive";
+
 // Stripe Checkout Session (bez knihovny). Vrací adresu platební stránky, nebo null. Cena je produkt ve Stripe (STRIPE_PRICE_ID,
 // 45 € včetně DPH; název, popis a obrázek bere Stripe z produktu), návratové adresy jsou pevné. Nic z toho nejde z formuláře.
 // Potvrzení o platbě dostane jen zákazník trati (receipt_email), ne lidé, kteří posílají tip přes Ko-fi.
@@ -135,7 +137,10 @@ async function zalozPlatbu(klic, cena, id, cisloIssue, p) {
   const nav = (stav) => `https://onroadrc.cz/track-request.html?platba=${stav}#${en ? "en" : "cs"}`;
   const t = new URLSearchParams({
     mode: "payment",
-    "payment_method_types[0]": "card",
+    // Jen karta (s Apple a Google Pay). Od verze API 2026-09-30.endive se píše allowed_payment_method_types a nejde dohromady
+    // s Managed Payments, které má účet zapnuté jako výchozí: prodávajícím jsme my (cena 45 € včetně české DPH), ne Stripe.
+    "allowed_payment_method_types[0]": "card",
+    "managed_payments[enabled]": "false",
     "line_items[0][quantity]": "1",
     "line_items[0][price]": cena,
     customer_email: p.email,
@@ -156,6 +161,8 @@ async function zalozPlatbu(klic, cena, id, cisloIssue, p) {
         Authorization: `Bearer ${klic}`,
         "Content-Type": "application/x-www-form-urlencoded",
         "Idempotency-Key": `track-request-${id}`,
+        // Pevná verze API: testovací a živý klíč mohou mít různou výchozí verzi (živý selhal na payment_method_types).
+        "Stripe-Version": STRIPE_VERZE,
       },
       body: t.toString(),
     });

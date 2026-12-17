@@ -363,6 +363,10 @@ test("platba: relace Stripe má pevnou cenu, měnu, návratové adresy a metadat
   assert.equal(t.get("mode"), "payment");
   assert.equal(t.get("line_items[0][price]"), "price_test45");
   assert.equal(t.get("line_items[0][quantity]"), "1");
+  assert.equal(t.get("allowed_payment_method_types[0]"), "card");
+  assert.equal(t.get("managed_payments[enabled]"), "false");
+  assert.equal(t.get("payment_method_types[0]"), null);
+  assert.equal(v[0].headers["Stripe-Version"], "2026-09-30.endive");
   assert.ok(![...t.keys()].some((k) => k.includes("price_data")), "cena jen z produktu ve Stripe");
   assert.equal(t.get("customer_email"), "jan@example.com");
   assert.equal(t.get("payment_intent_data[receipt_email]"), "jan@example.com");
