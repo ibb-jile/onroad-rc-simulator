@@ -4,8 +4,10 @@
 // Cizí události a platby (stejný účet Stripe používá i Ko-fi) potvrdí 200 a nic neudělá. Do logu nepatří e-mail, jméno ani tělo události.
 // Po zaplacení pošle zákazníkovi potvrzení smlouvy s obchodními podmínkami (api/_potvrzeni.js) a přidá štítek „potvrzeno“; bez něj
 // se e-mail pošle znovu při dalším pokusu Stripe, se štítkem už ne. Resend dostane Idempotency-Key z ID požadavku.
+// K požadavku zapíše i fakturační údaje z platební relace (štítek „faktura: vystavit“ + komentář, api/_faktura.js), také právě jednou.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { gh, GhChyba, jmenaStitku, STITEK_NEZAPLACENO, STITEK_ZAPLACENO, STITEK_POTVRZENO, cenaCenty, MENA } from "./_github.js";
+import { sestavitFakturacniKomentar, znackaFaktury, STITEK_FAKTURA } from "./_faktura.js";
 import { poslatResend } from "./_resend.js";
 import { sestavitPotvrzeni, PRIJEMCE_ODPOVEDI } from "./_potvrzeni.js";
 
@@ -16,6 +18,8 @@ const ID_TVAR = /^\d{8}-\d{6}-[0-9a-f]{6}$/;
 const EMAIL_TVAR = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const logMail = (druh) => console.error(`stripe-webhook: e-mail, ${druh}`);
+
+const logGh = (e) => console.error("stripe-webhook: chyba GitHubu", e instanceof GhChyba ? `${e.status} ${e.message}` : "neočekávaná chyba");
 
 const odpoved = (status, data) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 
@@ -88,19 +92,25 @@ export default {
       (s.client_reference_id === undefined || s.client_reference_id === null || s.client_reference_id === id);
     if (!platne) return odpoved(200, { ok: true, ignored: true });
 
+    // Tři na sobě nezávislé kroky: štítek platby, fakturační údaje, potvrzovací e-mail. Selhání jednoho ostatní nezastaví;
+    // po průchodu všemi se při jakékoli chybě odpoví 5xx a Stripe událost zopakuje (hotové kroky se pak přeskočí).
+    let issue;
     try {
-      let issue;
-      try {
-        issue = await gh(token, "GET", `/repos/${repo}/issues/${cislo}`);
-      } catch (e) {
-        if (e instanceof GhChyba && e.status === 404) return odpoved(200, { ok: true, ignored: true }); // cizí číslo
-        throw e;
-      }
-      // Musí to být náš požadavek: issue se štítkem požadavků a se stejným ID v těle.
-      if (!issue || issue.pull_request || !jmenaStitku(issue).includes(label) || typeof issue.body !== "string" || !issue.body.includes(`ID \`${id}\``)) {
-        return odpoved(200, { ok: true, ignored: true });
-      }
-      const jmena = jmenaStitku(issue);
+      issue = await gh(token, "GET", `/repos/${repo}/issues/${cislo}`);
+    } catch (e) {
+      if (e instanceof GhChyba && e.status === 404) return odpoved(200, { ok: true, ignored: true }); // cizí číslo
+      logGh(e);
+      return odpoved(502, { ok: false, error: "upstream" });
+    }
+    // Musí to být náš požadavek: issue se štítkem požadavků a se stejným ID v těle.
+    if (!issue || issue.pull_request || !jmenaStitku(issue).includes(label) || typeof issue.body !== "string" || !issue.body.includes(`ID \`${id}\``)) {
+      return odpoved(200, { ok: true, ignored: true });
+    }
+    const jmena = jmenaStitku(issue);
+    const chyby = [];
+    let vysledek = { ok: true };
+
+    try {
       if (!jmena.includes(STITEK_ZAPLACENO)) await gh(token, "POST", `/repos/${repo}/issues/${cislo}/labels`, { labels: [STITEK_ZAPLACENO] });
       if (jmena.includes(STITEK_NEZAPLACENO) || !jmena.includes(STITEK_ZAPLACENO)) {
         try {
@@ -109,28 +119,55 @@ export default {
           if (!(e instanceof GhChyba && e.status === 404)) throw e; // štítek už tam není
         }
       }
-      if (jmena.includes(STITEK_POTVRZENO)) return odpoved(200, { ok: true }); // potvrzení už odešlo
-      // Potvrzení smlouvy zákazníkovi. Adresa z platební relace, ne z formuláře.
-      const adresa = [s.customer_details?.email, s.customer_email].find((x) => typeof x === "string" && x.length <= 200 && EMAIL_TVAR.test(x.trim()));
-      if (!adresa) {
-        logMail("chybí platná adresa zákazníka"); // opakování nepomůže, štítek „potvrzeno“ zůstane chybět
-        return odpoved(200, { ok: true, mail: "skipped" });
-      }
-      const mail = sestavitPotvrzeni({ lang: meta.lang, id, title: issue.title, created: Number(s.created) || Number(udalost.created) });
-      const r = await poslatResend({
-        idempotencyKey: `track-confirm-${id}`,
-        to: adresa.trim(),
-        mail,
-        replyTo: PRIJEMCE_ODPOVEDI,
-        attachments: mail.attachments,
-        log: logMail,
-      });
-      if (!r.ok) return odpoved(502, { ok: false, error: "mail" }); // Stripe pokus zopakuje, „zaplaceno“ zůstává
-      await gh(token, "POST", `/repos/${repo}/issues/${cislo}/labels`, { labels: [STITEK_POTVRZENO] });
     } catch (e) {
-      console.error("stripe-webhook: chyba GitHubu", e instanceof GhChyba ? `${e.status} ${e.message}` : "neočekávaná chyba");
-      return odpoved(502, { ok: false, error: "upstream" });
+      logGh(e);
+      chyby.push("upstream");
     }
-    return odpoved(200, { ok: true });
+
+    // Fakturační údaje: štítek „faktura: vystavit“ a komentář s údaji právě jednou. Štítek se přidává první a komentář až po něm, takže
+    // značka v komentáři znamená „hotovo“ i poté, co autor štítek po vystavení faktury odebral (pozdní opakování od Stripe ho nevrátí).
+    // Štítek bez komentáře (komentář selhal) dokončí další pokus.
+    try {
+      const znacka = znackaFaktury(id);
+      const komentare = await gh(token, "GET", `/repos/${repo}/issues/${cislo}/comments?per_page=100`);
+      const uz = Array.isArray(komentare) && komentare.some((k) => typeof k?.body === "string" && k.body.includes(znacka));
+      if (!uz) {
+        if (!jmena.includes(STITEK_FAKTURA)) await gh(token, "POST", `/repos/${repo}/issues/${cislo}/labels`, { labels: [STITEK_FAKTURA] });
+        await gh(token, "POST", `/repos/${repo}/issues/${cislo}/comments`, {
+          body: sestavitFakturacniKomentar({ id, session: s, udalost, mena: MENA, issueCislo: cislo }),
+        });
+      }
+    } catch (e) {
+      logGh(e);
+      chyby.push("upstream");
+    }
+
+    if (!jmena.includes(STITEK_POTVRZENO)) {
+      try {
+        // Potvrzení smlouvy zákazníkovi. Adresa z platební relace, ne z formuláře.
+        const adresa = [s.customer_details?.email, s.customer_email].find((x) => typeof x === "string" && x.length <= 200 && EMAIL_TVAR.test(x.trim()));
+        if (!adresa) {
+          logMail("chybí platná adresa zákazníka"); // opakování nepomůže, štítek „potvrzeno“ zůstane chybět
+          vysledek = { ok: true, mail: "skipped" };
+        } else {
+          const mail = sestavitPotvrzeni({ lang: meta.lang, id, title: issue.title, created: Number(s.created) || Number(udalost.created) });
+          const r = await poslatResend({
+            idempotencyKey: `track-confirm-${id}`,
+            to: adresa.trim(),
+            mail,
+            replyTo: PRIJEMCE_ODPOVEDI,
+            attachments: mail.attachments,
+            log: logMail,
+          });
+          if (!r.ok) chyby.push("mail"); // „zaplaceno“ zůstává, potvrzeno se nepřidá
+          else await gh(token, "POST", `/repos/${repo}/issues/${cislo}/labels`, { labels: [STITEK_POTVRZENO] });
+        }
+      } catch (e) {
+        logGh(e);
+        chyby.push("upstream");
+      }
+    }
+    if (chyby.length) return odpoved(502, { ok: false, error: chyby.includes("upstream") ? "upstream" : "mail" });
+    return odpoved(200, vysledek);
   },
 };

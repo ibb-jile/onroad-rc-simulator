@@ -1,7 +1,7 @@
 // Příjem požadavku na dráhu z formuláře na webu: uloží ho jako issue do soukromého repozitáře
 // (fotky do zvláštní větve) a založí platbu přes Stripe Checkout. Bez závislostí, jen Node 22+ (fetch, FormData, Response).
 // Zaplacení potvrzuje jen webhook (api/stripe-webhook.js), návrat na stránku nic nedokazuje.
-import { gh, GhChyba, jmenaStitku, stavPlatby, mladeNezaplacene, STITEK_NEZAPLACENO } from "./_github.js";
+import { gh, GhChyba, jmenaStitku, stavPlatby, mladeNezaplacene, STITEK_NEZAPLACENO, cisti, ohrazeni } from "./_github.js";
 
 const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
@@ -28,22 +28,6 @@ function puvodOk(origin) {
     origin === "https://www.onroadrc.cz" ||
     /^https:\/\/onroad-rc-simulator(-[a-z0-9-]+)?\.vercel\.app$/.test(origin)
   );
-}
-
-// Řídicí znaky pryč, NFC, ořez; jednořádková pole mají bílé znaky sloučené.
-function cisti(v, jednoradek) {
-  let s = typeof v === "string" ? v : "";
-  s = s.normalize("NFC").replace(/\r\n?/g, "\n");
-  s = jednoradek
-    ? s.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ")
-    : s.replace(/[^\P{Cc}\n]|[\p{Zl}\p{Zp}]/gu, "");
-  return s.trim();
-}
-
-function ohrazeni(text) {
-  let nejdelsi = 0;
-  for (const m of text.match(/`+/g) || []) nejdelsi = Math.max(nejdelsi, m.length);
-  return "`".repeat(Math.max(3, nejdelsi + 1));
 }
 
 function idPozadavku() {
@@ -144,6 +128,13 @@ async function zalozPlatbu(klic, cena, id, cisloIssue, p) {
     "line_items[0][quantity]": "1",
     "line_items[0][price]": cena,
     customer_email: p.email,
+    // Fakturační údaje (vždy se vystavuje faktura, i soukromé osobě): Stripe je sebere na platební stránce, webhook je zapíše
+    // k požadavku. customer_creation=always je nutné, jinak Stripe sběr DIČ v režimu payment nedovolí. Pevné hodnoty, nic z formuláře.
+    billing_address_collection: "required",
+    "tax_id_collection[enabled]": "true",
+    customer_creation: "always",
+    "name_collection[business][enabled]": "true",
+    "name_collection[business][optional]": "true",
     "payment_intent_data[receipt_email]": p.email,
     locale: en ? "en" : "cs",
     client_reference_id: id,

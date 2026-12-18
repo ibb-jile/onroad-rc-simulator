@@ -58,3 +58,19 @@ export function mladeNezaplacene(issue, ted = Date.now()) {
   const vznik = Date.parse(issue?.created_at);
   return Number.isFinite(vznik) && ted - vznik < DRZENI_MS;
 }
+
+// Řídicí znaky pryč, NFC, ořez; jednořádková pole mají bílé znaky sloučené.
+export function cisti(v, jednoradek) {
+  let s = typeof v === "string" ? v : "";
+  s = s.normalize("NFC").replace(/\r\n?/g, "\n");
+  s = jednoradek
+    ? s.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ")
+    : s.replace(/[^\P{Cc}\n]|[\p{Zl}\p{Zp}]/gu, "");
+  return s.trim();
+}
+
+export function ohrazeni(text) {
+  let nejdelsi = 0;
+  for (const m of text.match(/`+/g) || []) nejdelsi = Math.max(nejdelsi, m.length);
+  return "`".repeat(Math.max(3, nejdelsi + 1));
+}

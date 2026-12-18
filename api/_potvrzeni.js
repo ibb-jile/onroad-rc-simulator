@@ -35,7 +35,7 @@ const T = {
     steps: [
       "Do 7 dnů od zaplacení ti napíšu, jestli podklady stačí.",
       "Trať postavím a vydám v nové verzi hry nejpozději do 30 dnů od chvíle, kdy mám kompletní podklady.",
-      "Potvrzení o platbě ti pošle Stripe zvlášť. Daňový doklad ti na požádání pošlu e-mailem.",
+      "Potvrzení o platbě ti pošle Stripe zvlášť. Fakturu ti pošlu e-mailem do 7 dnů.",
     ],
     withdrawH: "Odstoupení od smlouvy",
     withdraw:
@@ -62,7 +62,7 @@ const T = {
     steps: [
       "Within 7 days of your payment I will write to you whether the materials are enough.",
       "I will build the track and release it in a new version of the game within 30 days of receiving complete materials.",
-      "Stripe sends the payment receipt separately. I will send a tax document by e-mail on request.",
+      "Stripe sends the payment receipt separately. I will send you the invoice by e-mail within 7 days.",
     ],
     withdrawH: "Withdrawal from the contract",
     withdraw:

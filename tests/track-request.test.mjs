@@ -366,6 +366,12 @@ test("platba: relace Stripe má pevnou cenu, měnu, návratové adresy a metadat
   assert.equal(t.get("allowed_payment_method_types[0]"), "card");
   assert.equal(t.get("managed_payments[enabled]"), "false");
   assert.equal(t.get("payment_method_types[0]"), null);
+  // fakturační údaje (faktura se vystavuje vždy)
+  assert.equal(t.get("billing_address_collection"), "required");
+  assert.equal(t.get("tax_id_collection[enabled]"), "true");
+  assert.equal(t.get("customer_creation"), "always");
+  assert.equal(t.get("name_collection[business][enabled]"), "true");
+  assert.equal(t.get("name_collection[business][optional]"), "true");
   assert.equal(v[0].headers["Stripe-Version"], "2026-09-30.endive");
   assert.ok(![...t.keys()].some((k) => k.includes("price_data")), "cena jen z produktu ve Stripe");
   assert.equal(t.get("customer_email"), "jan@example.com");
@@ -384,6 +390,29 @@ test("platba: relace Stripe má pevnou cenu, měnu, návratové adresy a metadat
   assert.ok(issue().body.body.includes(`ID \`${id}\``), "stejné ID je v issue");
   // pořadí: nejdřív issue, potom Stripe
   assert.ok(calls.indexOf(issue()) < calls.indexOf(v[0]));
+});
+
+test("platba: parametry sběru fakturačních údajů z formuláře nejdou ovlivnit", async () => {
+  const fd = formular({ lang: "cs" });
+  for (const [k, v] of Object.entries({
+    billing_address_collection: "auto",
+    "tax_id_collection[enabled]": "false",
+    customer_creation: "if_required",
+    "name_collection[business][enabled]": "false",
+    "name_collection[business][optional]": "false",
+    tax_id_collection: "false",
+  })) fd.append(k, v);
+  const res = await posli(fd);
+  assert.equal(res.status, 200);
+  const raw = stripeVolani()[0].raw;
+  const t = new URLSearchParams(raw);
+  assert.equal(t.get("billing_address_collection"), "required");
+  assert.equal(t.get("tax_id_collection[enabled]"), "true");
+  assert.equal(t.get("customer_creation"), "always");
+  assert.equal(t.get("name_collection[business][enabled]"), "true");
+  assert.equal(t.get("name_collection[business][optional]"), "true");
+  assert.equal(t.getAll("billing_address_collection").length, 1);
+  assert.ok(!raw.includes("if_required") && !raw.includes("auto") && !t.has("tax_id_collection"));
 });
 
 test("platba: částka, měna ani adresy z formuláře nejdou ovlivnit", async () => {

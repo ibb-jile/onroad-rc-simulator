@@ -56,12 +56,27 @@ The attachment (`obchodni-podminky.html` / `terms-of-sale.html`) is the whole `t
 functions. After every change of `terms.html` run `node tools/generuj-terms.mjs`; a test fails when the module is out of date.
 Variables: `RESEND_API_KEY` is now required also here (missing: 503 `config` before any label is changed), `MAIL_FROM` and `RESEND_API_URL` as for the sign-in emails.
 Create the label `potvrzeno` in the requests repository before going live.
+
+Billing details (every order gets an invoice, also from a private person; the author issues it by hand in his accounting software, myUcto). `zalozPlatbu` adds fixed parameters to the
+Checkout Session (nothing from the form): `billing_address_collection=required`, `tax_id_collection[enabled]=true` (VAT ID optional), `customer_creation=always` (without it Stripe does not
+allow tax ID collection in payment mode) and `name_collection[business][enabled]=true` + `name_collection[business][optional]=true` (company or club name, optional). The webhook
+(`api/_faktura.js`) reads them from the Checkout Session of the event (`customer_details.name`, `address`, `email`, `tax_ids`; `collected_information.business_name` / `individual_name`, or
+the same names in `customer_details`) and, after the payment labels, writes one issue comment "Fakturační údaje": request id, amount and currency, payment date in Prague time
+(= date of the taxable supply; the time of the event), `payment_intent`, the buyer's data in a fenced code block (control and bidi characters removed, one line per field, cut to length, fence longer
+than any backtick run inside, as in `telo()` of `track-request.js`) and a note for the author about the VAT ID (none; Czech; other EU country = possible reverse charge, verify in VIES; non-EU).
+The webhook calculates nothing. It adds the label `faktura: vystavit` and then the comment. Exactly once: the comment starts with the marker `<!-- faktura-udaje:<request id> -->`; every event
+looks for the marker among the comments (first 100) and does nothing if it is there, whatever the labels say. Without the marker it adds the label (if missing), then the comment, so a label without a
+comment (the comment write failed) is completed by the next attempt, and a late retry from Stripe never brings the label back after the author removed it. The three steps (payment labels, billing comment, confirmation email) are independent: a failure of one does not skip the others,
+the webhook then answers 502 at the end and Stripe retries, finished steps are skipped. The log never contains the name, address or VAT ID.
+How the author works with it: filter issues by the label `faktura: vystavit`, issue and send the invoice (within 7 days of payment, as promised on the site, in the terms and in the confirmation email), then
+remove the label by hand. Do not delete the comment: its marker is what keeps a late retry from Stripe from creating it again.
+Labels to create: `faktura: vystavit`.
 In the queue an unpaid request younger than 65 minutes holds a place (counts in `open`, is not in `items`); an older unpaid one counts nowhere.
 Older requests without a payment label are free and count normally. Refunds are done by hand in the Stripe dashboard.
 
 Setup (values are not in this repository): Vercel variables `STRIPE_SECRET_KEY` (a restricted key that can only write Checkout Sessions), `STRIPE_PRICE_ID` (test and live mode have different prices; the webhook checks 4500 cents EUR, `CENA_CENTY` in `api/_github.js`, so keep them equal) and `STRIPE_WEBHOOK_SECRET`
 (the signing secret of the webhook endpoint), besides `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO`, `REQUESTS_BRANCH` and `REQUESTS_LABEL` (now required). Stripe webhook endpoint
-`https://onroadrc.cz/api/stripe-webhook` with the two events above. Labels in the requests repository: `nezaplaceno`, `zaplaceno`, `potvrzeno`, `fronta: čeká`, `fronta: podklady`, `fronta: staví se`.
+`https://onroadrc.cz/api/stripe-webhook` with the two events above. Labels in the requests repository: `nezaplaceno`, `zaplaceno`, `potvrzeno`, `faktura: vystavit`, `fronta: čeká`, `fronta: podklady`, `fronta: staví se`.
 Tests: `node --test tests/*.test.mjs` (fake GitHub and Stripe, no real calls).
 
 Flood limit: when `REQUESTS_LABEL` is set, the function refuses a request (HTTP 429, `busy`) if 10 or more issues
