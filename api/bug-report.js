@@ -1,7 +1,7 @@
 // Příjem hlášení chyby ze hry (POST /api/bug-report): z hlášení vznikne issue se štítkem „chyba ze hry“ v soukromém
 // repozitáři, snímek se uloží do větve s podklady. Rozhraní: docs/statistiky-rozhrani.md ve repozitáři hry (oddíl
 // „Hlášení chyby ze hry“). Bez závislostí, jen Node 22+.
-import { gh, GhChyba, zapisSoubory, cisti, ohrazeni } from "./_github.js";
+import { gh, GhChyba, jmenaStitku, zapisSoubory, cisti, ohrazeni } from "./_github.js";
 import { readBody, odpoved, chyba } from "./stats/_lib.js";
 
 const MAX_BODY = 2 * 1024 * 1024;
@@ -198,11 +198,13 @@ export default {
           snimek = "selhal";
         }
       }
-      await gh(token, "POST", `/repos/${repo}/issues`, {
+      const issue = await gh(token, "POST", `/repos/${repo}/issues`, {
         title: `Chyba ze hry (${cast(p.info.version)}, ${cast(p.info.track)})`,
         body: sestavTelo(p, repo, branch, snimek),
         labels: STITKY,
       });
+      // Bez štítku by přestal platit hodinový strop i kontrola opakovaného ID (obojí hledá podle štítku).
+      if (!jmenaStitku(issue).includes(STITEK_HLEDANI)) console.error("bug-report: issue nemá štítek, strop a opakování se nehlídají");
     } catch (e) {
       console.error("bug-report: chyba GitHubu", e instanceof GhChyba ? `${e.status} ${e.message}` : "neočekávaná chyba");
       return chyba(502, "upstream");
