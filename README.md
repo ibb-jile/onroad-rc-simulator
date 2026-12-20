@@ -86,6 +86,21 @@ Closing the intake: set `POZASTAVENO = true` in `api/track-request.js` (the func
 properly also hide the form in `track-request.html` and change the button text on the home page. Tests: `node --test tests/track-request.test.mjs`
 (fake GitHub, no real calls).
 
+## Bug reports from the game
+
+`POST /api/bug-report` (`api/bug-report.js`, JSON up to 2 MB, no `Origin` header, Node 22+, no dependencies) receives a bug report the player wrote in the
+game. It becomes an issue with the labels `chyba ze hry` and `bug` in the private requests repository; the screenshot (JPEG, up to 1 MB) is saved on the
+branch `REQUESTS_BRANCH` as `chyby/<id>.jpg` (the shared writer `zapisSoubory` is in `api/_github.js`, the track form uses it too). The contract is the last
+section of `docs/statistiky-rozhrani.md` in the game repository. Order of checks: method (405), `Origin` present (403), content type (415), configuration
+(503), size (413), strict validation of the fields (400 `fields`), then one read of the issues with the label from the last hour: an issue with the same
+`id` in its body gives 200 without creating anything, 20 or more created in the last hour give 429 `busy`; GitHub errors give 502 `upstream`. When only the
+screenshot cannot be saved, the issue is still created with a note. The title is fixed and built only from sanitized `[A-Za-z0-9._-]` characters
+(`Chyba ze hry (0.119, sokolik)`); everything the player wrote is in fenced blocks (the fence is longer than any backtick run inside), and the log is cut from
+the start when the body would exceed 60 000 characters (GitHub allows 65 536). Only a status is written to the log, never content, e-mail or token.
+Variables: `GITHUB_REQUESTS_TOKEN`, `REQUESTS_REPO`, `REQUESTS_BRANCH` (all three required; `REQUESTS_LABEL` is not used). The label `chyba ze hry` should exist
+in the repository. Tests: `node --test tests/bug-report.test.mjs` (fake GitHub, no real calls). The Vercel Hobby plan allows 12 functions; with this one
+there are 11 (`api/**/*.js` without a leading underscore).
+
 ## Thank-you list
 
 `thanks.json` holds the names shown in the game menu (game versions newer than 0.108, both the website and the Microsoft Store

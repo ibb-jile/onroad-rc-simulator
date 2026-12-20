@@ -74,3 +74,33 @@ export function ohrazeni(text) {
   for (const m of text.match(/`+/g) || []) nejdelsi = Math.max(nejdelsi, m.length);
   return "`".repeat(Math.max(3, nejdelsi + 1));
 }
+
+// Zapíše soubory do větve jedním commitem (bloby, strom, commit, posun větve; při souběhu až 3 pokusy).
+// soubory: [{ cesta, buf }], zprava: text commitu. Používá formulář na tratě i hlášení chyb ze hry.
+export async function zapisSoubory(token, repo, branch, soubory, zprava) {
+  const bloby = await Promise.all(
+    soubory.map(async ({ buf }) =>
+      (await gh(token, "POST", `/repos/${repo}/git/blobs`, { content: buf.toString("base64"), encoding: "base64" })).sha,
+    ),
+  );
+  for (let pokus = 1; pokus <= 3; pokus++) {
+    const ref = await gh(token, "GET", `/repos/${repo}/git/ref/heads/${branch}`);
+    const hlava = ref.object.sha;
+    const commit = await gh(token, "GET", `/repos/${repo}/git/commits/${hlava}`);
+    const strom = await gh(token, "POST", `/repos/${repo}/git/trees`, {
+      base_tree: commit.tree.sha,
+      tree: bloby.map((sha, i) => ({ path: soubory[i].cesta, mode: "100644", type: "blob", sha })),
+    });
+    const novy = await gh(token, "POST", `/repos/${repo}/git/commits`, {
+      message: zprava,
+      tree: strom.sha,
+      parents: [hlava],
+    });
+    try {
+      await gh(token, "PATCH", `/repos/${repo}/git/refs/heads/${branch}`, { sha: novy.sha, force: false });
+      return;
+    } catch (e) {
+      if (!(e instanceof GhChyba && (e.status === 409 || e.status === 422)) || pokus === 3) throw e;
+    }
+  }
+}

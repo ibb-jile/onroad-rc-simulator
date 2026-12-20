@@ -1,7 +1,7 @@
 // Příjem požadavku na dráhu z formuláře na webu: uloží ho jako issue do soukromého repozitáře
 // (fotky do zvláštní větve) a založí platbu přes Stripe Checkout. Bez závislostí, jen Node 22+ (fetch, FormData, Response).
 // Zaplacení potvrzuje jen webhook (api/stripe-webhook.js), návrat na stránku nic nedokazuje.
-import { gh, GhChyba, jmenaStitku, stavPlatby, mladeNezaplacene, STITEK_NEZAPLACENO, cisti, ohrazeni } from "./_github.js";
+import { gh, GhChyba, zapisSoubory, jmenaStitku, stavPlatby, mladeNezaplacene, STITEK_NEZAPLACENO, cisti, ohrazeni } from "./_github.js";
 
 const MAX_PHOTOS = 8;
 const MAX_ONE = 1500000;
@@ -39,31 +39,13 @@ function idPozadavku() {
 }
 
 async function zapisFotky(token, repo, branch, id, fotky) {
-  const bloby = await Promise.all(
-    fotky.map(async (buf) =>
-      (await gh(token, "POST", `/repos/${repo}/git/blobs`, { content: buf.toString("base64"), encoding: "base64" })).sha,
-    ),
+  await zapisSoubory(
+    token,
+    repo,
+    branch,
+    fotky.map((buf, i) => ({ cesta: `pozadavky/${id}/${i + 1}.jpg`, buf })),
+    `Požadavek na dráhu ${id}`,
   );
-  for (let pokus = 1; pokus <= 3; pokus++) {
-    const ref = await gh(token, "GET", `/repos/${repo}/git/ref/heads/${branch}`);
-    const hlava = ref.object.sha;
-    const commit = await gh(token, "GET", `/repos/${repo}/git/commits/${hlava}`);
-    const strom = await gh(token, "POST", `/repos/${repo}/git/trees`, {
-      base_tree: commit.tree.sha,
-      tree: bloby.map((sha, i) => ({ path: `pozadavky/${id}/${i + 1}.jpg`, mode: "100644", type: "blob", sha })),
-    });
-    const novy = await gh(token, "POST", `/repos/${repo}/git/commits`, {
-      message: `Požadavek na dráhu ${id}`,
-      tree: strom.sha,
-      parents: [hlava],
-    });
-    try {
-      await gh(token, "PATCH", `/repos/${repo}/git/refs/heads/${branch}`, { sha: novy.sha, force: false });
-      return;
-    } catch (e) {
-      if (!(e instanceof GhChyba && (e.status === 409 || e.status === 422)) || pokus === 3) throw e;
-    }
-  }
 }
 
 // Otevřené požadavky (bez pull requestů) se štítkem požadavku, které se počítají do fronty: zaplacené, bezplatné starší
