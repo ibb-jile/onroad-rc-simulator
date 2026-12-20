@@ -648,6 +648,16 @@ returns jsonb language sql stable as $$
            sum(d.dur_s) as dur_s, sum(d.dist_m) as dist_m
     from d group by d.day
   ),
+  -- verze po dnech: každý hráč jednou za den, s nejnovější verzí, se kterou ten den jel (jak hráči aktualizují)
+  vd as (
+    select distinct on (d.install, d.day) d.install, d.day, d.version
+    from d
+    order by d.install, d.day,
+      case when d.version ~ '^[0-9]{1,6}([.][0-9]{1,6})*$' then string_to_array(d.version, '.')::int[] end desc nulls last, d.version desc
+  ),
+  bv as (
+    select vd.day, vd.version, count(*) as players from vd group by vd.day, vd.version
+  ),
   nd as (
     select i.first_day as day, count(*) as n from stats_installs i, rng where i.first_day between rng.f and rng.t group by i.first_day
   )
@@ -676,6 +686,8 @@ returns jsonb language sql stable as $$
       from rng, generate_series(rng.f::timestamp, rng.t::timestamp, interval '1 day') as gs(ts)
       left join bd on bd.day = gs.ts::date
       left join nd on nd.day = gs.ts::date),
+    'by_day_version', coalesce((select jsonb_agg(jsonb_build_object('day', to_char(day, 'YYYY-MM-DD'), 'version', version, 'players', players)
+        order by day, version) from bv), '[]'::jsonb),
     'by_version', coalesce((select jsonb_agg(jsonb_build_object('key', k, 'players', players, 'drives', drives, 'laps', laps,
         'hours', round(dur_s / 3600.0, 1), 'km', round(dist_m / 1000.0, 1)) order by players desc, drives desc, k) from g where dim = 'version'), '[]'::jsonb),
     'by_os', coalesce((select jsonb_agg(jsonb_build_object('key', k, 'players', players, 'drives', drives, 'laps', laps,

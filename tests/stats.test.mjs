@@ -567,6 +567,21 @@ describe("databáze", { skip: MODE ? false : "databázové testy přeskočeny: n
       const pl = l.map((x) => x.players);
       assert.deepEqual(pl, [...pl].sort((a, b) => b - a));
     }
+    // verze po dnech: B dnes jel s 0.97 i 0.98, počítá se jen s novější; prázdné dny v seznamu nejsou
+    assert.deepEqual(o.by_day_version, [
+      { day: prague(2 * 86400 * 1000), version: "0.97", players: 1 },
+      { day: prague(0), version: "0.97", players: 1 },
+      { day: prague(0), version: "0.98", players: 1 },
+    ]);
+    for (const d of o.by_day) {
+      const s = o.by_day_version.filter((x) => x.day === d.day).reduce((a, x) => a + x.players, 0);
+      assert.equal(s, d.players, "součet verzí = hráči za den " + d.day);
+    }
+    // řazení verzí je číselné: 0.100 je novější než 0.99
+    await send(A, [D({ version: "0.99" }), D({ version: "0.100" })]);
+    const oV = await (await get(overview, bearer("t-admin"), "?days=1")).json();
+    assert.deepEqual(oV.by_day_version.map((x) => x.version), ["0.100", "0.98"]);
+    await raw("delete from stats_drives where version in ('0.99', '0.100')");
     const text = JSON.stringify(o);
     for (const x of made) assert.ok(!text.includes(x));
     // 365 dní zahrne i jízdu před 40 dny
