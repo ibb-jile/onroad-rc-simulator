@@ -27,7 +27,7 @@ function gh(url, init) {
   if (u.pathname.endsWith("/git/trees")) return json({ sha: "tree2" });
   if (u.pathname.endsWith("/git/commits")) return json({ sha: "commit2" });
   if (u.pathname.includes("/git/refs/heads/")) return json({});
-  if (u.pathname.endsWith("/issues") && method === "POST") return json({ number: 5 });
+  if (u.pathname.endsWith("/issues") && method === "POST") return json({ number: 5, labels: JSON.parse(init.body).labels });
   return new Response("nope", { status: 404 });
 }
 
