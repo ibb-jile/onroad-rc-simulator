@@ -183,7 +183,7 @@ test("validační chyby: 400 fields a nic se nevolá", async () => {
     "info source": hlaseni({ info: zmenInfo("source", "steam") }),
     "info lang": hlaseni({ info: zmenInfo("lang", "de") }),
     "info phys": hlaseni({ info: zmenInfo("phys", "x") }),
-    "info quality": hlaseni({ info: zmenInfo("quality", "ultra") }),
+    "info quality": hlaseni({ info: zmenInfo("quality", "best") }),
     "info není objekt": hlaseni({ info: [] }),
     "setup klíč velké písmeno": hlaseni({ setup: { Motor: 1 } }),
     "setup dlouhý klíč": hlaseni({ setup: { ["a".repeat(41)]: 1 } }),
@@ -257,7 +257,7 @@ test("injekce: ohrazení, zmínky, details a odkazy na issue nic nerozbijí", as
 
 test("maximální hlášení se vejde do limitu GitHubu (65 536 znaků), i s backticky", async () => {
   const setup = Object.fromEntries(Array.from({ length: 100 }, (_, n) => [`k${String(n).padStart(2, "0")}${"x".repeat(36)}`, "`".repeat(60)]));
-  const info = { version: "v".repeat(120), source: "store", lang: "en", os: "`".repeat(120), gpu: "`".repeat(120), track: "`".repeat(120), phys: "full", quality: "high", render: "`".repeat(120) };
+  const info = { version: "v".repeat(120), source: "store", lang: "en", os: "`".repeat(120), gpu: "`".repeat(120), track: "`".repeat(120), phys: "full", quality: "ultra", render: "`".repeat(120) };
   const varianty = [
     { text: "`".repeat(3000), log: "`".repeat(20000) },
     { text: "ř".repeat(3000), log: ("řádek ```` \n").repeat(1600).slice(0, 20000) },

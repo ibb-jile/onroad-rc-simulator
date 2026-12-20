@@ -59,7 +59,7 @@ function over(b) {
   if (!["web", "store"].includes(info.source)) return { res: pole("info") };
   if (!["cs", "en"].includes(info.lang)) return { res: pole("info") };
   if (!["full", "lite"].includes(info.phys)) return { res: pole("info") };
-  if (!["low", "medium", "high"].includes(info.quality)) return { res: pole("info") };
+  if (!["low", "medium", "high", "ultra"].includes(info.quality)) return { res: pole("info") };
 
   const setup = Object.create(null);
   if (Object.hasOwn(b, "setup")) {
