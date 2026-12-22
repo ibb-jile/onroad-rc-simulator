@@ -879,7 +879,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     assert.equal((await bestRows(u.id, t))[0].ms, 99999);
   });
 
-  test("žebříček: kola autopilota se nepočítají, třída open se nezapisuje", async () => {
+  test("žebříček: kola autopilota se nepočítají, třída open má vlastní žebříček", async () => {
     const u = await ucet();
     const t = trk();
     const i = newInstall();
@@ -889,13 +889,20 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     assert.equal((await bestRows(u.id, t))[0].ms, 21000);
     const t2 = trk();
     await poslat(i, [mkDrive({ track: t2, laps_ms: [15000], motor: 10, fdr: 4 }), mkDrive({ track: t2, laps_ms: [16000], grip_f: 90 })], u.h);
-    assert.deepEqual(await bestRows(u.id, t2), []);
-    assert.equal(await one("select count(*)::int from account_best where class = 'open'"), 0);
-    // žebříček a pořadí pro open jsou 400 fields
+    // obě jízdy jsou open: jeden řádek s rychlejším kolem
+    assert.deepEqual((await bestRows(u.id, t2)).map((x) => [x.class, x.ms]), [["open", 15000]]);
+    // žebříček a pořadí pro open odpovídají
+    await nastavNick(u);
     const l = await json(await board(Q(t2, { class: "open" })));
-    assert.deepEqual([l.status, l.body], [400, { ok: false, error: "fields" }]);
+    assert.equal(l.status, 200);
+    assert.equal(l.body.rows.length, 1);
+    assert.equal(l.body.rows[0].ms, 15000);
     const r = await json(await rankReq(Q(t2, { class: "open" }), u.h));
-    assert.deepEqual([r.status, r.body], [400, { ok: false, error: "fields" }]);
+    assert.equal(r.status, 200);
+    assert.equal(r.body.ms, 15000);
+    // čas ve třídě open se do 17.5T nepromítne
+    const c = await json(await board(Q(t2)));
+    assert.deepEqual(c.body.rows, []);
   });
 
   test("žebříček: přihlášení s adopt naplní rekordy z dřívějších jízd instalace", async () => {
@@ -911,7 +918,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     const v = await prihlas(email(), { install: i.install, key_hash: sha256hex(i.key), adopt: true });
     assert.equal(v.status, 200);
     assert.deepEqual(await bestRows(v.body.account.id, t), [{ class: "17.5T", ms: 19000, day: await dayAgo(4 * 86400) }]);
-    assert.deepEqual((await bestRows(v.body.account.id, t2)).map((x) => [x.class, x.ms]), [["21.5T", 25000]]);
+    assert.deepEqual((await bestRows(v.body.account.id, t2)).map((x) => [x.class, x.ms]), [["21.5T", 25000], ["open", 12000]]);
     // bez adopt se nic nepřevezme
     const j = newInstall();
     const t3 = trk();
@@ -1062,7 +1069,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     const t = trk();
     const ok = Q(t);
     const spatne = [
-      "", qs({ ...ok, extra: "1" }), qs({ ...ok, class: "open" }), qs({ ...ok, class: "17.5t" }), qs({ ...ok, phys: "x" }),
+      "", qs({ ...ok, extra: "1" }), qs({ ...ok, class: "OPEN" }), qs({ ...ok, class: "17.5t" }), qs({ ...ok, phys: "x" }),
       qs({ ...ok, phys_ver: "G4" }), qs({ ...ok, phys_ver: "a".repeat(13) }), qs({ ...ok, track: "Ab" }), qs({ ...ok, track: "a".repeat(41) }),
       qs({ ...ok, track: "" }), qs({ ...ok, geo: "abc" }), qs({ ...ok, geo: "-1" }), qs({ ...ok, geo: "1.5" }), qs({ ...ok, geo: "4294967296" }),
       qs({ ...ok, geo: "" }), qs({ ...ok, geo: "012" }), qs({ ...ok, geo: "99999999999" }),
@@ -1096,7 +1103,7 @@ describe("účet s databází", { skip: MODE ? false : "databázové testy přes
     const ok = await board(Q(t));
     assert.equal(ok.status, 200);
     assert.equal(ok.headers.get("cache-control"), "public, s-maxage=60, max-age=30");
-    const bad = await board(Q(t, { class: "open" }));
+    const bad = await board(Q(t, { class: "Open" }));
     assert.equal(bad.status, 400);
     assert.equal(bad.headers.get("cache-control"), "no-store");
     const u = await ucet();

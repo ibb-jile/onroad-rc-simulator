@@ -14,7 +14,7 @@ export function boardParams(request) {
   if (!/^(0|[1-9][0-9]{0,9})$/.test(geo) || Number(geo) > 4294967295) return { res: chyba(400, "fields") };
   if (phys !== "full" && phys !== "lite") return { res: chyba(400, "fields") };
   if (!/^[a-z0-9.]{1,12}$/.test(physVer)) return { res: chyba(400, "fields") };
-  if (cls !== "21.5T" && cls !== "17.5T") return { res: chyba(400, "fields") };
+  if (!["21.5T", "17.5T", "open"].includes(cls)) return { res: chyba(400, "fields") };
   return { params: [track, geo, phys, physVer, cls] };
 }
 

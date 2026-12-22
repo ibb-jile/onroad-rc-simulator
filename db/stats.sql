@@ -147,7 +147,7 @@ alter table stats_drives add column if not exists account uuid references accoun
 create index if not exists stats_drives_account_idx on stats_drives (account) where account is not null;
 -- @split
 -- ---------- Žebříčky (fáze 3) ----------
--- Nejlepší kolo účtu na trati, fyzice a třídě auta (třída open se nezapisuje). Zůstává, dokud existuje účet: úklid jízd
+-- Nejlepší kolo účtu na trati, fyzice a třídě auta (21.5T, 17.5T i open; open od 2026-12-22). Zůstává, dokud existuje účet: úklid jízd
 -- po 12 měsících a smazání dat instalace se jí netýkají, smazání účtu ji maže kaskádou.
 create table if not exists account_best (
   account uuid not null references accounts (id) on delete cascade,
@@ -164,7 +164,7 @@ create table if not exists account_best (
 create index if not exists account_best_board_idx on account_best (track, geo, phys, phys_ver, class, best_ms, day, account);
 -- @split
 -- Z jízd účtu (instalace p_install, čísla jízd p_ids) vylepší account_best: jen laps_ms (nikdy ap_laps_ms), třída ze
--- sloupce stats_drives.class, open se přeskočí. Řádek se přepíše jen přísně rychlejším časem, day je den té jízdy
+-- sloupce stats_drives.class včetně open. Řádek se přepíše jen přísně rychlejším časem, day je den té jízdy
 -- (při shodě v dávce nejdřívější).
 create or replace function account_best_apply(p_acc uuid, p_install uuid, p_ids uuid[])
 returns void language sql as $$
@@ -173,12 +173,25 @@ returns void language sql as $$
          p_acc, s.track, s.geo, s.phys, s.phys_ver, s.class, l.m, s.day
   from stats_drives s
   cross join lateral (select min(x) as m from unnest(s.laps_ms) as x) l
-  where s.install = p_install and s.id = any(p_ids) and s.account = p_acc and s.class <> 'open' and l.m is not null
+  where s.install = p_install and s.id = any(p_ids) and s.account = p_acc and l.m is not null
   order by s.track, s.geo, s.phys, s.phys_ver, s.class, l.m, s.day
   on conflict (account, track, geo, phys, phys_ver, class) do update
     set best_ms = excluded.best_ms, day = excluded.day
     where excluded.best_ms < b.best_ms
 $$;
+-- @split
+-- Jednorázové doplnění třídy open (2026-12-22): do té doby se open do account_best nezapisovala. Bere jen laps_ms jízd
+-- s účtem; existující řádek přepíše jen přísně rychlejší čas, takže opakované spuštění nic nemění.
+insert into account_best as b (account, track, geo, phys, phys_ver, class, best_ms, day)
+select distinct on (s.account, s.track, s.geo, s.phys, s.phys_ver)
+       s.account, s.track, s.geo, s.phys, s.phys_ver, 'open', l.m, s.day
+from stats_drives s
+cross join lateral (select min(x) as m from unnest(s.laps_ms) as x) l
+where s.account is not null and s.class = 'open' and l.m is not null
+order by s.account, s.track, s.geo, s.phys, s.phys_ver, l.m, s.day
+on conflict (account, track, geo, phys, phys_ver, class) do update
+  set best_ms = excluded.best_ms, day = excluded.day
+  where excluded.best_ms < b.best_ms;
 -- @split
 -- Ověří token (jeho otisk): platný vrátí číslo účtu, posune platnost na 12 měsíců a zapíše poslední použití, jinak null.
 create or replace function account_auth_id(p_hash text)

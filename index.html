@@ -470,6 +470,7 @@ details h3 { margin-top: 28px; }
           <div class="seg" id="board-class">
             <button type="button" data-v="17.5T" aria-pressed="true">17.5T</button>
             <button type="button" data-v="21.5T" aria-pressed="false">21.5T</button>
+            <button type="button" data-v="open" aria-pressed="false">Open</button>
           </div>
         </div>
         <div class="board-f" role="group" aria-labelledby="board-phys-l">
@@ -500,6 +501,7 @@ details h3 { margin-top: 28px; }
           <button class="btn-line" id="next-times" hidden><span lang="cs">Další časy</span><span lang="en">Show more</span></button>
         </div>
       </div>
+          <p class="facts" id="open-note" hidden><span lang="cs">Open: libovolný motor a převod, i nastavení mimo třídy 17.5T a 21.5T.</span><span lang="en">Open: any motor and gear ratio, including setups outside the 17.5T and 21.5T classes.</span></p>
           <p class="facts" id="settings-note"><span lang="cs">Autopilot jede s jiným nastavením.</span><span lang="en">Autopilot uses different settings.</span></p>
           <div id="result-count" role="status" class="sr"></div>
         </div>
@@ -1173,6 +1175,7 @@ details h3 { margin-top: 28px; }
     });
     sec.querySelector("abbr").title = en() ? "Rank" : "Pořadí";
     document.getElementById("settings-note").hidden = cls === "17.5T" && phys === "full";
+    document.getElementById("open-note").hidden = cls !== "open";
     var open = toggle.getAttribute("aria-expanded") === "true";
     toggle.textContent = en() ? (open ? "Hide track" : "Show track") : (open ? "Skrýt trať" : "Ukázat trať");
   }
